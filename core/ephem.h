@@ -141,4 +141,22 @@ void   ep_rise_transit_set(EpBody b, const EpSite *s, double from, double to, do
 /* Longitud eclíptica del Sol referida a J2000 (°): así se tabulan las lluvias de meteoros. */
 double ep_solar_longitude_j2000(double jd_utc);
 
+/* ------------------------------------------------------------------ objetos fijos */
+/* Para muchas posiciones de catálogo (J2000) en un mismo instante: la precesión y la nutación a la fecha y la vertical
+ * del sitio, calculadas una vez. Sin aberración ni movimiento propio (≲ 20″): alcanza para alturas y horarios. */
+typedef struct { double m[3][3], up[3], east[3], north[3]; double jd; } EpFrame;
+
+void ep_frame(double jd_utc, const EpSite *s, EpFrame *f);
+/* Altura geométrica y acimut (°) de una posición J2000 (°). az puede ser NULL. */
+void ep_frame_altaz(const EpFrame *f, double ra, double dec, double *alt, double *az);
+
+/* Separación angular entre dos posiciones ecuatoriales (°). */
+double ep_separation(double ra1, double dec1, double ra2, double dec2);
+/* Qué tanto mira a la Tierra un punto de la Luna: 1 en el centro del disco, 0 en el limbo, negativo detrás. */
+double ep_moon_facing(const EpLibration *lib, double lat, double lon);
+/* Ángulo de posición (°) del limbo iluminado de un cuerpo: hacia el Sol, desde el norte por el este. */
+double ep_bright_limb(EpBody b, double jd_utc);
+/* Semidiámetro del Sol (°) y distancia Tierra–Sol (UA). */
+double ep_sun_semidiameter(double jd_utc, double *r_au);
+
 #endif

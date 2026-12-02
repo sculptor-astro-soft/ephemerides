@@ -11,6 +11,9 @@
 #include "../core/lunecl.h"
 #include "../core/outlook.h"
 #include "../core/starplan.h"
+#include "../core/planner.h"
+#include "../core/forecast.h"
+#include <math.h>
 #include "../core/sastime.h"
 
 #include <stdio.h>
@@ -374,6 +377,7 @@ static void test_datasets(const char *data)
     near("datos: TT − UTC en 2031 con la incluida", sas_tt_utc(sas_jd(2031, 1, 1, 0, 0, 0)), 69.184, 0);
     for (int i = 0; i < ds_count(); i++) {
         ds_status(ds_at(i), &st);
+        if (!strcmp(ds_at(i)->id, "grs") || !strcmp(ds_at(i)->id, "comets")) continue;   /* se baja al iniciar; sin copia, la referencia del programa */
         char what[96];
         snprintf(what, sizeof what, "datos: %s incluido y válido", ds_at(i)->id);
         ok(what, st.exists && st.valid);
@@ -545,6 +549,169 @@ static void test_plans(void)
     near("America/Montevideo en 2026: UTC−3", sas_utc_offset_zone(sas_jd(2026, 7, 1, 0, 0, 0), "America/Montevideo"), -3, 0);
 }
 
+/* minutos entre jd y una hora local de Montevideo (UTC−3) en una fecha */
+static double mvd_min(double jd, int y, int mo, int d, int h, int m) { return (jd - sas_jd(y, mo, d, h + 3, m, 0)) * 1440; }
+
+static const PlCard *find_card(const PlReport *r, CardKind k, int index)
+{
+    for (int i = 0; i < r->ncards; i++)
+        if (r->card[i].kind == k && r->card[i].index == index) return &r->card[i];
+    return NULL;
+}
+
+static void test_planner(const char *data)
+{
+    /* el calendario contra Meeus: Luna nueva 1977-02-18 03:37:42 TD (ej. 49.a) y solsticio de junio 1962-06-21
+     * 21:24:42 TD (ej. 27.a); TT − UTC era 48.2 s y 34.2 s */
+    AlmMoment m[16];
+    int n = alm_moments(sas_jd(1977, 2, 17, 0, 0, 0), sas_jd(1977, 2, 19, 0, 0, 0), m, 16);
+    ok("almanaque: una Luna nueva el 18-feb-1977", n == 1 && m[0].kind == ALM_NEW_MOON);
+    if (n == 1) near("Luna nueva 1977-02-18 (Meeus 49.a, s)", (m[0].jd - sas_jd(1977, 2, 18, 3, 37, 42 - 48.2)) * 86400, 0, 5);
+    n = alm_moments(sas_jd(1962, 6, 20, 0, 0, 0), sas_jd(1962, 6, 23, 0, 0, 0), m, 16);
+    int k = -1;
+    for (int i = 0; i < n; i++)
+        if (m[i].kind == ALM_JUNE_SOLSTICE) k = i;
+    ok("almanaque: el solsticio de junio de 1962", k >= 0);
+    if (k >= 0) near("solsticio 1962-06-21 (Meeus 27.a, s)", (m[k].jd - sas_jd(1962, 6, 21, 21, 24, 42 - 34.2)) * 86400, 0, 5);
+    n = alm_moments(sas_jd(2027, 1, 1, 0, 0, 0), sas_jd(2027, 1, 6, 0, 0, 0), m, 16);
+    k = -1;
+    for (int i = 0; i < n; i++)
+        if (m[i].kind == ALM_PERIHELION) k = i;
+    ok("almanaque: perihelio a comienzos de enero de 2027", k >= 0 && m[k].value > 0.983 && m[k].value < 0.984);
+
+    /* las fichas contra el PDF de Star Planner (El Pinar, 23-nov-2026, Kasai 80/1200 y Vixen 15 mm) */
+    char path[1024];
+    snprintf(path, sizeof path, "%s/sky/dso.csv", data);
+    ok("cielo profundo: OpenNGC se lee", cat_dso_load(path) > 900);
+    EpPlan p;
+    char err[256];
+    if (!starplan_read("tests/data/star-party-test.starplan", &p, err, sizeof err)) { ok("planner: el plan", 0); return; }
+    PlReport *r = calloc(1, sizeof *r);
+    planner_build(&p, r);
+    ok("planner: el instrumento es el Kasai", r->scope && r->scope->aperture == 80);
+    ok("planner: muestras de 15:00 a 05:00 incluidas", r->nsamples == 85 && fabs(r->t[84] - r->to) < 1e-6);
+    ok("planner: ficha del Sol de 15:00 a 18:40", r->has_sun && fabs(mvd_min(r->sun.from, 2026, 11, 23, 15, 0)) < 1 &&
+       fabs(mvd_min(r->sun.to, 2026, 11, 23, 18, 40)) < 1);
+    /* los planetas: los siete, con Mercurio al borde (05:00, máxima elongación del 20-nov) y Urano en oposición */
+    ok("planner: siete planetas", r->nplanets == 7);
+    const PlPlanet *mer = NULL, *nep = NULL, *jup = NULL, *ura = NULL;
+    for (int i = 0; i < r->nplanets; i++) {
+        if (r->planet[i].body == EP_MERCURY) mer = &r->planet[i];
+        if (r->planet[i].body == EP_NEPTUNE) nep = &r->planet[i];
+        if (r->planet[i].body == EP_JUPITER) jup = &r->planet[i];
+        if (r->planet[i].body == EP_URANUS) ura = &r->planet[i];
+    }
+    ok("planner: Mercurio a las 05:00, cerca de la máxima elongación (19.6° el 20-nov)",
+       mer && fabs(mvd_min(mer->jd, 2026, 11, 24, 5, 0)) < 1 && mer->at_greatest && fabs(mer->greatest.angle - 19.6) < 0.1 &&
+       !mer->greatest.east);
+    ok("planner: Neptuno mejor a las 20:40", nep && fabs(mvd_min(nep->jd, 2026, 11, 23, 20, 40)) < 1);
+    ok("planner: Urano en oposición el 25-nov", ura && !isnan(ura->opposition) &&
+       fabs(ura->opposition - sas_jd(2026, 11, 25, 12, 0, 0)) < 1);
+    if (jup) {
+        near("planner: Júpiter, meridiano central II a las 05:00 (PDF 158°)", jup->jup.omega2, 158, 1);
+        static const int HM[3][2] = { { 2, 58 }, { 3, 32 }, { 4, 2 } };   /* Ío se oculta, Europa reaparece, Ío sale de la sombra */
+        ok("planner: tres fenómenos de las lunas de Júpiter", jup->njev == 3);
+        for (int i = 0; i < jup->njev && i < 3; i++)
+            near("planner: lunas de Júpiter contra Star Planner (min)", mvd_min(jup->jev[i].jd, 2026, 11, 24, HM[i][0], HM[i][1]), 0, 2);
+    } else ok("planner: Júpiter", 0);
+    /* las dobles: 21, la primera 41 Aquarii, 18 se separan; Algieba, Meissa y Acrux no */
+    ok("planner: 21 dobles", r->has_doubles && r->doubles.n == 21);
+    int split = 0;
+    for (int i = 0; i < r->doubles.n; i++) split += r->doubles.item[i].split != SPLIT_NO;
+    ok("planner: 18 dobles se separan", split == 18);
+    ok("planner: la primera doble, 41 Aquarii a las 20:10", r->doubles.n && !strcmp(r->doubles.item[0].d->name, "41 Aquarii") &&
+       fabs(mvd_min(r->doubles.item[0].jd, 2026, 11, 23, 20, 10)) < 1);
+    ok("planner: Algieba no se separa", r->doubles.n == 21 && r->doubles.item[18].split == SPLIT_NO &&
+       strstr(r->doubles.item[18].d->name, "Algieba"));
+    /* el cielo profundo: 12 abiertos (IC 2391 primero), 8 nebulosas (M 42 moderada primero), los globulares del PDF */
+    const PlDsoList *oc = NULL, *gc = NULL, *neb = NULL;
+    for (int i = 0; i < r->ndso; i++) {
+        if (r->dso[i].kind == DSO_OPEN_CLUSTER) oc = &r->dso[i];
+        if (r->dso[i].kind == DSO_GLOBULAR) gc = &r->dso[i];
+        if (r->dso[i].kind == DSO_NEBULA) neb = &r->dso[i];
+    }
+    ok("planner: 12 cúmulos abiertos, IC 2391 primero", oc && oc->n == 12 && !strcmp(oc->item[0].o->id, "IC2391"));
+    ok("planner: 8 nebulosas, M 42 primero y moderada", neb && neb->n == 8 && !strcmp(neb->item[0].o->messier, "42") &&
+       neb->item[0].difficulty == 1);
+    near("planner: magnitud límite del telescopio en el mejor momento (PDF 10.0)", oc ? oc->limit : 0, 10.0, 0.06);
+    static const char *GC[] = { "NGC7078", "NGC7089", "NGC6752", "NGC0104", "NGC0362", "NGC5139" };
+    int found = 0;
+    for (int g = 0; gc && g < 6; g++)
+        for (int i = 0; i < gc->n; i++) found += !strcmp(gc->item[i].o->id, GC[g]);
+    ok("planner: los seis globulares del PDF (M 15, M 2, NGC 6752, 104, 362, 5139)", found == 6);
+    /* la lluvia: Táuridas del Norte, THZ 3, a las 03:30 */
+    ok("planner: Táuridas del Norte a las 03:30, THZ 3", r->nshowers == 1 && !strcmp(r->showers[0].shower->code, "NTA") &&
+       fabs(r->showers[0].zhr - 3) < 0.5 && fabs(mvd_min(r->showers[0].best, 2026, 11, 24, 3, 30)) < 1);
+    ok("planner: la Luna llena sin formaciones en el terminador", r->has_moon && r->moon.nfeat == 0 &&
+       find_card(r, CARD_MOON, 0));
+    ok("planner: las fichas en orden horario", r->ncards > 10);
+    for (int i = 1; i < r->ncards; i++)
+        if (r->card[i].jd < r->card[i - 1].jd) { ok("planner: orden", 0); break; }
+    free(r);
+    plan_free(&p);
+
+    /* la Luna en cuarto creciente: formaciones cerca del terminador; la X lunar el 2026-12-17 (colongitud ~358.6°) */
+    EpPlan q;
+    plan_init(&q);
+    q.lat = -34.9;
+    q.lon = -56.16;
+    snprintf(q.tz, sizeof q.tz, "America/Montevideo");
+    snprintf(q.date, sizeof q.date, "2026-12-17");
+    snprintf(q.start, sizeof q.start, "20:00");
+    snprintf(q.end, sizeof q.end, "02:00");
+    q.topics = TOPIC_MOON;
+    r = calloc(1, sizeof *r);
+    planner_build(&q, r);
+    ok("planner: cuarto creciente con formaciones en el terminador", r->has_moon && r->moon.nfeat >= 10);
+    free(r);
+    plan_free(&q);
+    cat_dso_free();
+}
+
+static void test_comets(void)
+{
+    /* Halley en 1986 (como en Star Planner): 0.587 UA en el perihelio; el 10-mar r entre 0.7 y 0.9, mag 1–5 */
+    Comet c = { "1P/Halley", 2446470.95, 0.5871, 0.9673, 111.8657, 58.8601, 162.2422, 5.5, 8.0 };
+    double p[3];
+    comets_helio(&c, c.tp, p);
+    near("cometas: Halley en el perihelio (UA)", sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]), 0.5871, 1e-4);
+    CometSeen s;
+    ok("cometas: Halley el 10-mar-1986", comets_seen(&c, sas_jd(1986, 3, 10, 0, 0, 0), &s) && s.r > 0.7 && s.r < 0.9 &&
+       s.mag > 1 && s.mag < 5 && comets_tail(&s));
+    /* el 10-mar-1986 Halley estaba en Sagitario/Capricornio, unos 20° S de declinación (de madrugada) */
+    ok("cometas: Halley en el sur", s.dec < -10 && s.dec > -30);
+    /* una línea con el formato del MPC */
+    FILE *f = fopen("/tmp/ephemerides-comets.txt", "w");
+    fputs("    PK13A010  2015 07  6.7500  1.330400  0.666280  255.1350  248.8290    3.8000  20250101  10.0  4.0  1P/Halley-like test                                       MPC 12345\n", f);
+    fclose(f);
+    ok("cometas: una línea del MPC se lee", comets_count_file("/tmp/ephemerides-comets.txt") == 1);
+}
+
+static void test_forecast(void)
+{
+    /* respuestas de muestra con el formato de Open-Meteo (timezone=GMT) y de 7Timer */
+    FILE *f = fopen("/tmp/ephemerides-om.json", "w");
+    fputs("{\"utc_offset_seconds\":0,\"hourly\":{\"time\":[\"2026-12-24T23:00\",\"2026-12-25T00:00\",\"2026-12-25T01:00\"],"
+          "\"cloud_cover\":[10,null,80],\"cloud_cover_low\":[0,0,50],\"cloud_cover_mid\":[5,0,20],\"cloud_cover_high\":[5,0,10],"
+          "\"temperature_2m\":[18.5,17.0,16.2],\"relative_humidity_2m\":[70,85,92],\"dew_point_2m\":[13.0,14.6,15.0],"
+          "\"wind_speed_10m\":[12,8,5]}}", f);
+    fclose(f);
+    f = fopen("/tmp/ephemerides-7t.json", "w");
+    fputs("{\"init\":\"2026122418\",\"dataseries\":[{\"timepoint\":3,\"cloudcover\":2,\"seeing\":3,\"transparency\":4},"
+          "{\"timepoint\":6,\"cloudcover\":1,\"seeing\":0,\"transparency\":3},{\"timepoint\":9,\"cloudcover\":1,\"seeing\":5,\"transparency\":2}]}", f);
+    fclose(f);
+    Forecast fc;
+    memset(&fc, 0, sizeof fc);
+    double from = sas_jd(2026, 12, 24, 23, 0, 0), to = sas_jd(2026, 12, 25, 3, 0, 0);
+    ok("pronóstico: Open-Meteo se lee", fc_parse_openmeteo("/tmp/ephemerides-om.json", from, to, &fc) == 3);
+    ok("pronóstico: nube que falta = −1", fc.hour[1].cloud == -1 && fc.hour[0].cloud == 10);
+    ok("pronóstico: rocío a la 01 UT (16.2 y 15.0)", fc_dew_risk(&fc.hour[2]) && !fc_dew_risk(&fc.hour[0]));
+    ok("pronóstico: 7Timer se lee y descarta el seeing 0", fc_parse_seventimer("/tmp/ephemerides-7t.json", from, to, &fc) == 2);
+    near("pronóstico: seeing 3 de 7Timer (″)", fc_seeing_arcsec(fc.seeing[0].seeing), 0.87, 0);
+    ok("pronóstico: el dato más cercano", fc_hour_at(&fc, sas_jd(2026, 12, 25, 0, 20, 0)) == &fc.hour[1]);
+    ok("pronóstico: un archivo que no es JSON no sirve", fc_parse_openmeteo("data/sky/dso.csv", from, to, &fc) < 0);
+}
+
 int main(int argc, char **argv)
 {
     const char *data = argc > 1 ? argv[1] : "data";
@@ -562,6 +729,9 @@ int main(int argc, char **argv)
     test_datasets(data);
     test_eclipses();
     test_plans();
+    test_planner(data);
+    test_forecast();
+    test_comets();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     return fails ? 1 : 0;
 }

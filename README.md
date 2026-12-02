@@ -23,6 +23,8 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
 
 ![Ephemerides 0.1: Inicio con los eclipses desde Montevideo](docs/captura.png)
 
+![La noche de un plan: la franja de las horas, las fichas y el detalle de Júpiter](docs/captura-plan.png)
+
 ## Qué hace (versión 0.1, en desarrollo)
 
 - **Inicio: los eclipses para tu sitio**, sin internet. Los eclipses de Sol y de Luna de los próximos tres años, por
@@ -35,12 +37,24 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
   Luna; el Sol eclipsado como se ve desde el sitio (sur arriba en el hemisferio sur); el mapa del mundo sombreado por
   la magnitud visible, con la línea central, el máximo general y el sitio; de los de Luna, el paso por la sombra con
   P1, U1, el máximo, U4 y P4.
-- **Nuevo ▸ Planificar noche de observación** (N): el nombre, quién organiza, la fecha y el horario; el lugar (un sitio
-  guardado o a mano, con su huso horario); **el instrumento** (a simple vista, unos binoculares o un telescopio) y los
-  oculares y Barlows de esa noche; el cielo (urbano, suburbano o rural, Bortle, seeing) y qué mirar. La noche del plan:
-  los crepúsculos, la Luna y los planetas dentro de su horario, con la franja de las horas, la lista de eventos y el
-  detalle (fase y libración de la Luna, la mejor hora de cada planeta, Júpiter con sus lunas y meridianos centrales,
-  Saturno con sus anillos). Al costado, el plan con el instrumento, su límite de Dawes y la magnitud límite a ojo.
+- **Nuevo ▸ Planificar noche de observación** (N), lo que era Star Planner: el nombre, quién organiza, la fecha y el
+  horario; el lugar (un sitio guardado o a mano, con su huso horario); **el instrumento** (a simple vista, unos
+  binoculares o un telescopio) y los oculares y Barlows de esa noche; el cielo (urbano, suburbano o rural, Bortle,
+  seeing) y qué mirar. La noche del plan, dentro de su horario, en **fichas** ordenadas por hora:
+  - **la Luna** en su mejor hora, con las formaciones cerca del terminador (el Sol a pocos grados) y la X y la V lunares;
+  - **cada planeta** en su mejor hora, con el aumento que vale la pena según la abertura y el seeing, la oposición o la
+    máxima elongación cuando está cerca, los anillos de Saturno, y de Júpiter los meridianos centrales, los pasos de
+    la Gran Mancha Roja y los fenómenos de sus lunas (tránsitos, sombras, ocultaciones y eclipses);
+  - **el cielo profundo** al alcance del instrumento bajo ese cielo (OpenNGC: cúmulos abiertos y globulares,
+    nebulosas, galaxias), con visibilidad **estricta** (fácil, moderado, difícil) y el ocular que lo encuadra;
+  - **las estrellas dobles** que se separan con ese equipo y seeing (y unas que no), con el aumento mínimo;
+  - **las lluvias de meteoros** activas, con la tasa que puede ver un observador bajo ese cielo y esa Luna;
+  - **las conjunciones**, los eclipses, las fases exactas de la Luna, equinoccios, solsticios, perihelio y afelio;
+  - **los cometas** más brillantes que el instrumento alcanza (elementos del MPC);
+  - **el Sol** de día, con las regiones activas y el número de manchas previsto de la NOAA.
+  Además, **el pronóstico** de la noche, hasta 15 días antes: las nubes de cada hora sobre la franja, rocío, viento y
+  temperatura (Open-Meteo), y el seeing y la transparencia hasta 3 días antes (7Timer). La lista de salidas y puestas
+  sigue en la pestaña **Horarios**.
 - **Planes de Star Planner**: **Importar** y **Exportar un `.starplan`**, el mismo archivo que comparte Star Planner
   entre teléfonos (`ephemerides plan.starplan` también lo abre). Los planes quedan en
   `~/.local/share/ephemerides/plans/`, con el formato del `plan.json` de Star Planner.
@@ -51,11 +65,10 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
 - **Una tecla por control** (F1 las lista), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
-Próximos pasos: lo que falta de Star Planner dentro del plan (cielo profundo con visibilidad estricta para 80 mm,
-dobles, meteoros, el Sol, el pronóstico del tiempo), los PDF para imprimir o tipo infografía, y en **Nuevo** las
-efemérides de precisión: ocultaciones por la Luna y por asteroides, fases y perihelios, las lunas de Júpiter y la Gran
-Mancha Roja con los diagramas en S, los anillos de Saturno, las fases y elongaciones de Venus y Mercurio, Marte
-(oposiciones y la cara visible) y la resolución simulada según la abertura y el seeing.
+Próximos pasos: los PDF para imprimir o tipo infografía, y en **Nuevo** las efemérides de precisión: ocultaciones por
+la Luna y por asteroides, fases y perihelios, las lunas de Júpiter y la Gran Mancha Roja con los diagramas en S, los
+anillos de Saturno, las fases y elongaciones de Venus y Mercurio, Marte (oposiciones y la cara visible) y la resolución
+simulada según la abertura y el seeing.
 
 ### El motor de efemérides
 
@@ -65,7 +78,8 @@ Une el de las dos apps Android y se queda con lo más preciso de cada una:
   1900–2100: a lo sumo 0.07″ contra la serie completa.
 - **El Sol y los planetas de VSOP87A** (Bretagnon y Francou 1988), truncada: 0.07″ en las direcciones geocéntricas.
 - **Reducciones**: precesión IAU 1976, nutación, aberración anual, tiempo de luz, sitio WGS 84 con altura, TT − UTC con
-  los segundos intercalares.
+  los segundos intercalares. A la Luna no se le suma la aberración anual: con el tiempo de luz geocéntrico ya es la
+  dirección aparente (Meeus cap. 47).
 - La libración (Meeus cap. 53), los anillos de Saturno (cap. 45), Júpiter y sus lunas (caps. 43 y 44) y las
   magnitudes (Astronomical Almanac) son los de Star Planner.
 - **Eclipses de Sol** con los elementos besselianos del *Five Millennium Canon* de Fred Espenak (2000–2100): las
@@ -76,14 +90,16 @@ Une el de las dos apps Android y se queda con lo más preciso de cada una:
 Júpiter 43.a y 44.a, la libración 53.a), contra las series completas de ELP/MPP02 y VSOP87A en varias fechas, y los
 crepúsculos contra un cálculo independiente de baja precisión. Los eclipses y las noches se comparan con los PDF de
 Ephem Calc y de Star Planner (el eclipse anular de febrero de 2027 desde La Paloma, una noche en El Pinar): los
-contactos dentro del minuto y los crepúsculos y la Luna dentro de 1.5 min.
+contactos dentro del minuto y los crepúsculos y la Luna dentro de 1.5 min; las fichas de esa noche (las 21 dobles, los
+cúmulos y nebulosas, los planetas, los fenómenos de las lunas de Júpiter al minuto, la lluvia) coinciden con las de
+Star Planner. La Luna nueva y el solsticio de los ejemplos 49.a y 27.a de Meeus salen a pocos segundos.
 
 ## Línea de comandos
 
 ```
 ephemerides --eclipses                   # los eclipses de los próximos 3 años desde el sitio de Preferencias
 ephemerides --eclipses 10 --site -34.66,-54.16
-ephemerides --plan star-party.starplan   # la noche de un plan, en su lugar y su horario
+ephemerides --plan star-party.starplan   # la noche de un plan, en su lugar y su horario, con sus fichas
 ephemerides --night 2026-12-24 --site -34.90,-56.16,30
 ephemerides --night "2026-12-24 23:00" --tz -3
 ephemerides star-party.starplan          # abre la ventana e importa el plan
@@ -106,11 +122,15 @@ usarlo: si lo que llega es una página de error, sigue la copia anterior.
 | La Luna (ELP/MPP02 truncada), los planetas (VSOP87A truncada) | con el programa | `data/moon`, `data/planets` |
 | Elementos besselianos de los eclipses de Sol 2000–2100 (Espenak) | con el programa | `data/eclipse/besselian.csv` |
 | Natural Earth: el mundo (costas y fronteras) y el detalle (costas, límites, lagos, localidades) | con el programa | `data/eclipse/world.txt`, `detail.txt` |
+| Cielo profundo: OpenNGC (el recorte de Star Planner y Uranographia, ~1000 objetos) | con el programa | `data/sky/dso.csv` |
+| Estrellas dobles (WDS), formaciones lunares (IAU) y lluvias de meteoros (IMO) | con el programa | en el código, `core/catalog_tables.h` |
 | Segundos intercalares (IERS, Bulletin C) | al iniciar, si venció | `data/time/Leap_Second.dat` |
+| La Gran Mancha Roja: longitud y deriva (JUPOS, tabla de Project Pluto); sin ella, una referencia del programa | al iniciar, si venció (60 días) | `sky/grs_lon.txt` (solo la copia propia) |
+| Cometas: elementos orbitales del MPC (CometEls.txt, ~1 MB) | al iniciar, cada semana | `sky/CometEls.txt` (solo la copia propia) |
+| El pronóstico de cada plan (Open-Meteo, 7Timer) y el Sol (NOAA SWPC) | al abrir el plan, si tiene más de una hora; o con Actualizar | `~/.cache/ephemerides/` |
 
-A medida que lleguen: OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU, lluvias de la IMO y XZ80Q van
-**incluidos**; el pronóstico (Open-Meteo, 7Timer) y las manchas previstas (NOAA)
-se bajan **al iniciar**; los elementos de asteroides para sus ocultaciones, **a demanda**.
+Más adelante van **incluidos** HYG hasta 4.5 y XZ80Q (para las ocultaciones), y los elementos de asteroides se bajan
+**a demanda**.
 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y sitios
@@ -175,6 +195,10 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel g
 - Los eclipses de Sol: F. Espenak y J. Meeus, *Five Millennium Canon of Solar Eclipses* (NASA TP-2006-214141),
   elementos besselianos de NASA GSFC. Los mapas: Natural Earth (dominio público).
 - J. Meeus, *Astronomical Algorithms*, 2.ª ed. (Willmann-Bell, 1998).
+- Cielo profundo: OpenNGC, M. Verga (CC BY-SA 4.0). Dobles: valores aproximados del *Washington Double Star Catalog*.
+  Formaciones lunares: IAU, *Gazetteer of Planetary Nomenclature*. Lluvias: lista de trabajo de la IMO.
+- Cometas: Minor Planet Center. La Gran Mancha Roja: mediciones de JUPOS, tabla de Bill Gray (Project Pluto).
+- Pronóstico: Open-Meteo (CC BY 4.0) y 7Timer. El Sol: NOAA Space Weather Prediction Center.
 - El motor viene de las apps Android Star Planner y Ephem Calc; las fechas julianas, de Heliographia.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia (iguales en todas las apps): `src/splash.*` y `src/splash_img.h` (el medallón de

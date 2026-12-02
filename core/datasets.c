@@ -1,6 +1,8 @@
 /* Ephemerides — los datos del programa (ver datasets.h).
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "datasets.h"
+#include "almanac.h"
+#include "comets.h"
 #include "sastime.h"
 #include "gettext.h"
 
@@ -72,6 +74,31 @@ static int check_detail(const char *path, char *info, size_t n, double *expires)
     return count_lines(path, "P ", 100, N_("%d localidades"), info, n);
 }
 
+static int check_dso(const char *path, char *info, size_t n, double *expires)
+{
+    *expires = NAN;
+    return count_lines(path, NULL, 500, N_("%d objetos"), info, n);
+}
+
+static int check_grs(const char *path, char *info, size_t n, double *expires)
+{
+    PhenGrs g;
+    if (!phen_grs_parse(path, sas_jd_now(), &g, expires)) return 0;
+    snprintf(info, n, _("%.0f° (Sistema II), %+.1f° por mes; %s"), g.ref_lon, g.drift, g.source);
+    return 1;
+}
+
+static int check_comets(const char *path, char *info, size_t n, double *expires)
+{
+    int k = comets_count_file(path);
+    if (k < 100) return 0;
+    struct stat sb;
+    /* los elementos cambian (cometas nuevos, órbitas mejoradas): se renuevan cada semana */
+    *expires = stat(path, &sb) == 0 ? sb.st_mtime / 86400.0 + 2440587.5 + 7 : NAN;
+    snprintf(info, n, _("%d cometas"), k);
+    return 1;
+}
+
 static const Dataset SETS[] = {
     { "moon", N_("La Luna: ELP/MPP02 truncada"), "Chapront & Francou 2003; tools/elp_trim.py", "moon/elpmpp02.txt",
       NULL, DS_BUNDLED, check_elp },
@@ -83,6 +110,12 @@ static const Dataset SETS[] = {
       check_world },
     { "detail", N_("Mapas de detalle (costas, límites, lagos y localidades)"), "Natural Earth 1:10m", "eclipse/detail.txt",
       NULL, DS_BUNDLED, check_detail },
+    { "dso", N_("Cielo profundo: OpenNGC (el recorte de Star Planner)"), "OpenNGC (M. Verga), CC BY-SA 4.0",
+      "sky/dso.csv", NULL, DS_BUNDLED, check_dso },
+    { "grs", N_("La Gran Mancha Roja de Júpiter: longitud y deriva (JUPOS)"), "Bill Gray, Project Pluto (JUPOS)",
+      "sky/grs_lon.txt", "https://www.projectpluto.com/grs_lon.txt", DS_ON_START, check_grs },
+    { "comets", N_("Cometas: elementos orbitales del Minor Planet Center"), "MPC, CometEls.txt", "sky/CometEls.txt",
+      "https://www.minorplanetcenter.net/iau/MPCORB/CometEls.txt", DS_ON_START, check_comets },
     { "leap-seconds", N_("Segundos intercalares (TAI − UTC)"), "IERS, Bulletin C", "time/Leap_Second.dat",
       "https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat", DS_ON_START, check_leap },
 };

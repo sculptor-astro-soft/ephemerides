@@ -109,7 +109,11 @@ void pr_moon(double jd, const double vel[3], double frame, double out[3])
     double r = pr_len(m);
     elp_position(t - r / PR_C_KMS / 86400.0 / 36525.0, p);
     pr_ecl_to_eq(p, m);
-    pr_aberrate(m, vel, d);
+    /* Sin aberración anual: la posición astrométrica es M(t−τ) − E(t) = G(t−τ) − vE·τ, y la aberración le suma
+     * +vE·τ; se cancelan, y queda la geocéntrica de t−τ (Meeus cap. 47: a la Luna no se le corrige la aberración).
+     * Sumársela la corría ~20″ hacia el ápex del movimiento de la Tierra. */
+    (void)vel;
+    pr_unit(m, d);
     pr_scale(d, r / PR_A_E, d);
     pr_to_date(d, frame, out);
 }

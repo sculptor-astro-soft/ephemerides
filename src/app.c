@@ -12,6 +12,7 @@
 #include "splash.h"
 #include "version.h"
 #include "../core/sastime.h"
+#include "../core/sastime.h"
 #include "../core/starplan.h"
 
 #include <gdk/gdkkeysyms.h>
@@ -89,7 +90,10 @@ void app_show_page(App *a, int page)
 {
     gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center), page);
     int night = page == PAGE_NIGHT;
-    GtkWidget *plan_ws[] = { a->plan_frame, a->moon_frame, a->planets_frame };
+    /* los planetas de la noche ya están en las fichas: su marco queda oculto */
+    gtk_widget_hide(a->planets_frame);
+    gtk_widget_set_no_show_all(a->planets_frame, TRUE);
+    GtkWidget *plan_ws[] = { a->plan_frame, a->fc_frame, a->moon_frame };
     for (int i = 0; i < 3; i++) {
         if (night) gtk_widget_show(plan_ws[i]); else gtk_widget_hide(plan_ws[i]);
     }
@@ -296,11 +300,19 @@ void app_data_changed(App *a, const Dataset *d)
 {
     ds_apply(d);
     /* la escala de tiempo cambia las horas de todo; las series y los catálogos se leen al iniciar */
+    char path[1200];
     if (!strcmp(d->id, "leap-seconds")) {
         app_refresh_home(a);
         if (a->cur_plan >= 0) nightview_open(a, a->cur_plan);
+    } else if (!strcmp(d->id, "grs") || !strcmp(d->id, "dso") || !strcmp(d->id, "comets")) {
+        if (!strcmp(d->id, "grs")) phen_grs_load(ds_path(d, path, sizeof path), sas_jd_now());
+        else if (!strcmp(d->id, "comets")) comets_load(ds_path(d, path, sizeof path));
+        else cat_dso_load(ds_path(d, path, sizeof path));
+        if (a->cur_plan >= 0) nightview_open(a, a->cur_plan);
     } else app_status(a, _("«%s» se usará la próxima vez que se abra el programa."), _(d->name));
 }
+
+static void on_forecast_refresh(App *a) { nightview_forecast(a, 1); }
 
 /* Lo que cambia seguido, al iniciar: solo lo que falta o venció, y en segundo plano. */
 static void on_start_fetched(const Dataset *d, int ok, const char *msg, gpointer p)
@@ -542,6 +554,16 @@ static void build(App *a)
     a->plan_frame = frame_box(_("El plan"), pb);
     gtk_box_pack_start(GTK_BOX(rv), a->plan_frame, FALSE, FALSE, 0);
 
+    GtkWidget *fb = gtk_vbox_new(FALSE, 3);
+    a->fc_label = wrap_label(260);
+    gtk_box_pack_start(GTK_BOX(fb), a->fc_label, FALSE, FALSE, 0);
+    GtkWidget *fbtn = gtk_button_new_with_mnemonic(_("_Actualizar"));
+    gtk_widget_set_tooltip_text(fbtn, _("Volver a pedir el pronóstico (Open-Meteo, 7Timer) y el Sol (NOAA)"));
+    g_signal_connect_swapped(fbtn, "clicked", G_CALLBACK(on_forecast_refresh), a);
+    gtk_box_pack_start(GTK_BOX(fb), fbtn, FALSE, FALSE, 0);
+    a->fc_frame = frame_box(_("El pronóstico"), fb);
+    gtk_box_pack_start(GTK_BOX(rv), a->fc_frame, FALSE, FALSE, 0);
+
     GtkWidget *sb = gtk_vbox_new(FALSE, 3);
     a->site_label = wrap_label(260);
     gtk_box_pack_start(GTK_BOX(sb), a->site_label, FALSE, FALSE, 0);
@@ -581,6 +603,8 @@ int main(int argc, char **argv)
 
     App *a = g_new0(App, 1);
     a->selected = -1;
+    a->sel_card = -1;
+    a->rep = g_new0(PlReport, 1);
     a->cur_plan = -1;
     a->cur_ecl = -1;
     a->pointer_jd = NAN;
@@ -608,6 +632,13 @@ int main(int argc, char **argv)
         splash_close();
         ep_message(a, GTK_MESSAGE_ERROR, _("No se pudieron leer los datos del programa:\n%s"), err);
         return 1;
+    }
+    {
+        char path[1200];
+        const Dataset *d = ds_find("dso");
+        if (d && cat_dso_load(ds_path(d, path, sizeof path)) < 0) g_warning("cielo profundo: %s", path);
+        if ((d = ds_find("grs"))) phen_grs_load(ds_path(d, path, sizeof path), sas_jd_now());
+        if ((d = ds_find("comets"))) comets_load(ds_path(d, path, sizeof path));
     }
     splash_step(0.6, _("Calculando los eclipses para tu sitio…"));
     app_refresh_home(a);
