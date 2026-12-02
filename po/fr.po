@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Ephemerides\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/issues\n"
-"POT-Creation-Date: 2026-12-02 14:37-0300\n"
+"POT-Creation-Date: 2026-12-02 14:48-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -13,6 +13,43 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: core/datasets.c:24
+#, c-format
+msgid "TAI − UTC = %.0f s desde el %04d-%02d-%02d"
+msgstr "TAI − UTC = %.0f s depuis le %04d-%02d-%02d"
+
+#: core/datasets.c:47 core/datasets.c:53 core/datasets.c:54
+#, c-format
+msgid "%d términos"
+msgstr "%d termes"
+
+#: core/datasets.c:58
+msgid "La Luna: ELP/MPP02 truncada"
+msgstr "La Lune : ELP/MPP02 tronquée"
+
+#: core/datasets.c:60
+msgid "Los planetas: VSOP87A truncada"
+msgstr "Les planètes : VSOP87A tronquée"
+
+#: core/datasets.c:62
+msgid "Segundos intercalares (TAI − UTC)"
+msgstr "Secondes intercalaires (TAI − UTC)"
+
+#: core/datasets.c:155
+#, c-format
+msgid "%s no es un archivo válido de «%s»"
+msgstr "%s n’est pas un fichier valide de « %s »"
+
+#: core/datasets.c:161
+#, c-format
+msgid "no se pudo crear la carpeta de %s"
+msgstr "impossible de créer le dossier de %s"
+
+#: core/datasets.c:165 core/datasets.c:178
+#, c-format
+msgid "no se pudo escribir %s"
+msgstr "impossible d’écrire %s"
 
 #: core/elp.c:88 core/vsop.c:58
 #, c-format
@@ -24,39 +61,39 @@ msgstr "impossible d'ouvrir : %s"
 msgid "%s: línea %d mal formada"
 msgstr "%s : ligne %d mal formée"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Sol"
 msgstr "Soleil"
 
-#: core/ephem.c:15 src/cli.c:116
+#: core/ephem.c:16 src/cli.c:119
 msgid "Luna"
 msgstr "Lune"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Mercurio"
 msgstr "Mercure"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Venus"
 msgstr "Vénus"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Marte"
 msgstr "Mars"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Júpiter"
 msgstr "Jupiter"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Saturno"
 msgstr "Saturne"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Urano"
 msgstr "Uranus"
 
-#: core/ephem.c:16
+#: core/ephem.c:17
 msgid "Neptuno"
 msgstr "Neptune"
 
@@ -104,47 +141,47 @@ msgstr "Passage au méridien"
 msgid "Puesta"
 msgstr "Coucher"
 
-#: src/app.c:244
+#: src/app.c:245
 #, c-format
 msgid "Luna %d %%"
 msgstr "Lune %d %%"
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "de día"
 msgstr "jour"
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "crepúsculo civil"
 msgstr "crépuscule civil"
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "crepúsculo náutico"
 msgstr "crépuscule nautique"
 
-#: src/app.c:294
+#: src/app.c:295
 msgid "crepúsculo astronómico"
 msgstr "crépuscule astronomique"
 
-#: src/app.c:294
+#: src/app.c:295
 msgid "noche cerrada"
 msgstr "nuit noire"
 
-#: src/app.c:296
+#: src/app.c:297
 #, c-format
 msgid "%s · Sol a %.1f° (%s) · Luna a %.0f°"
 msgstr "%s · Soleil à %.1f° (%s) · Lune à %.0f°"
 
-#: src/app.c:350
+#: src/app.c:351
 #, c-format
 msgid " · altura %.1f°, acimut %.1f° (%s)"
 msgstr " · hauteur %.1f°, azimut %.1f° (%s)"
 
-#: src/app.c:380
+#: src/app.c:381
 #, c-format
 msgid "<b>Noche del %s</b> (%s)"
 msgstr "<b>Nuit du %s</b> (%s)"
 
-#: src/app.c:387
+#: src/app.c:388
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -155,11 +192,11 @@ msgstr ""
 "%s\n"
 "heure locale %s%s"
 
-#: src/app.c:388
+#: src/app.c:389
 msgid " (del sistema)"
 msgstr " (du système)"
 
-#: src/app.c:396
+#: src/app.c:397
 #, c-format
 msgid ""
 "%s.\n"
@@ -168,7 +205,7 @@ msgstr ""
 "%s.\n"
 "Se lève %s · se couche %s"
 
-#: src/app.c:561
+#: src/app.c:562
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -177,7 +214,7 @@ msgstr ""
 "<b>%s</b>\n"
 "<small>aujourd’hui · Lune %d %%</small>"
 
-#: src/app.c:562
+#: src/app.c:563
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -186,156 +223,179 @@ msgstr ""
 "<b>%s</b>\n"
 "<small>Lune %d %%</small>"
 
-#: src/app.c:602
+#: src/app.c:603
 #, c-format
 msgid "Fecha no válida: %s (2026-12-24)"
 msgstr "Date non valide : %s (2026-12-24)"
 
-#: src/app.c:651
+#: src/app.c:623
+#, c-format
+msgid "«%s» se usará la próxima vez que se abra el programa."
+msgstr "« %s » sera utilisé à la prochaine ouverture du programme."
+
+#: src/app.c:632
+#, c-format
+msgid "Datos al día: «%s»."
+msgstr "Données à jour : « %s »."
+
+#: src/app.c:633
+#, c-format
+msgid "No se pudo bajar «%s»: %s"
+msgstr "Impossible de télécharger « %s » : %s"
+
+#: src/app.c:678
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:652
+#: src/app.c:679
 msgid "_Noche"
 msgstr "_Nuit"
 
-#: src/app.c:653
+#: src/app.c:680
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:654
+#: src/app.c:681
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:655
+#: src/app.c:682
 msgid "Ay_uda"
 msgstr "_Aide"
 
-#: src/app.c:656
+#: src/app.c:683
+msgid "_Datos…"
+msgstr "_Données…"
+
+#: src/app.c:683
+msgid "Los datos del programa: incluidos, bajados o cargados"
+msgstr "Les données du programme : incluses, téléchargées ou chargées"
+
+#: src/app.c:684
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:657
+#: src/app.c:685
 msgid "_Esta noche"
 msgstr "_Cette nuit"
 
-#: src/app.c:657
+#: src/app.c:685
 msgid "La noche de hoy (T)"
 msgstr "La nuit d’aujourd’hui (T)"
 
-#: src/app.c:658
+#: src/app.c:686
 msgid "Noche _anterior"
 msgstr "Nuit _précédente"
 
-#: src/app.c:658
+#: src/app.c:686
 msgid "La noche anterior (← o RePág)"
 msgstr "La nuit précédente (← ou Pg préc)"
 
-#: src/app.c:659
+#: src/app.c:687
 msgid "Noche _siguiente"
 msgstr "Nuit _suivante"
 
-#: src/app.c:659
+#: src/app.c:687
 msgid "La noche siguiente (→ o AvPág)"
 msgstr "La nuit suivante (→ ou Pg suiv)"
 
-#: src/app.c:660
+#: src/app.c:688
 msgid "_Sitio…"
 msgstr "_Site…"
 
-#: src/app.c:660
+#: src/app.c:688
 msgid "El lugar del observador y su hora (S)"
 msgstr "Le lieu de l’observateur et son heure (S)"
 
-#: src/app.c:661
+#: src/app.c:689
 msgid "_Pantalla completa"
 msgstr "_Plein écran"
 
-#: src/app.c:661
+#: src/app.c:689
 msgid "P o F11; Esc para salir"
 msgstr "P ou F11 ; Échap pour sortir"
 
-#: src/app.c:662
+#: src/app.c:690
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:662
+#: src/app.c:690
 msgid "Sitio, hora local, idioma, tema"
 msgstr "Site, heure locale, langue, thème"
 
-#: src/app.c:663
+#: src/app.c:691
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:664
+#: src/app.c:692
 msgid "_Acerca de Ephemerides"
 msgstr "_À propos d’Ephemerides"
 
-#: src/app.c:668
+#: src/app.c:696
 msgid "Visión _nocturna"
 msgstr "Vision de _nuit"
 
-#: src/app.c:668
+#: src/app.c:696
 msgid "Rojo sobre negro (V o F12)"
 msgstr "Rouge sur noir (V ou F12)"
 
-#: src/app.c:785
+#: src/app.c:813
 msgid "Esta noche"
 msgstr "Cette nuit"
 
-#: src/app.c:785
+#: src/app.c:813
 msgid "Anterior"
 msgstr "Précédente"
 
-#: src/app.c:786
+#: src/app.c:814
 msgid "Siguiente"
 msgstr "Suivante"
 
-#: src/app.c:786 src/app.c:884
+#: src/app.c:814 src/app.c:912
 msgid "Sitio"
 msgstr "Site"
 
-#: src/app.c:786 src/app.c:878
+#: src/app.c:814 src/app.c:906
 msgid "Noche"
 msgstr "Nuit"
 
-#: src/app.c:820
+#: src/app.c:848
 msgid "Noches"
 msgstr "Nuits"
 
-#: src/app.c:842 src/cli.c:100
+#: src/app.c:870 src/cli.c:103
 msgid "Hora"
 msgstr "Heure"
 
-#: src/app.c:843 src/cli.c:101
+#: src/app.c:871 src/cli.c:104
 msgid "Evento"
 msgstr "Événement"
 
-#: src/app.c:844 src/cli.c:102
+#: src/app.c:872 src/cli.c:105
 msgid "Objeto"
 msgstr "Objet"
 
-#: src/app.c:845 src/cli.c:103
+#: src/app.c:873 src/cli.c:106
 msgid "Altura"
 msgstr "Hauteur"
 
-#: src/app.c:846 src/cli.c:103
+#: src/app.c:874 src/cli.c:106
 msgid "Acimut"
 msgstr "Azimut"
 
-#: src/app.c:870
+#: src/app.c:898
 msgid "La fecha de la tarde: 2026-12-24 (F)"
 msgstr "La date du soir : 2026-12-24 (F)"
 
-#: src/app.c:887
+#: src/app.c:915
 msgid "La Luna"
 msgstr "La Lune"
 
-#: src/app.c:889
+#: src/app.c:917
 msgid "Planetas"
 msgstr "Planètes"
 
-#: src/app.c:922
+#: src/app.c:950
 msgid ""
 "La noche y sus eventos para el sitio del observador: crepúsculos, la Luna y "
 "los planetas, y más adelante eclipses y ocultaciones."
@@ -343,15 +403,15 @@ msgstr ""
 "La nuit et ses événements pour le site de l’observateur : crépuscules, la "
 "Lune et les planètes, et plus tard éclipses et occultations."
 
-#: src/app.c:925
+#: src/app.c:953
 msgid "Leyendo la Luna (ELP/MPP02) y los planetas (VSOP87)…"
 msgstr "Lecture de la Lune (ELP/MPP02) et des planètes (VSOP87)…"
 
-#: src/app.c:928
+#: src/app.c:956
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:932
+#: src/app.c:960
 #, c-format
 msgid ""
 "No se pudieron leer las series de la Luna y los planetas:\n"
@@ -360,20 +420,20 @@ msgstr ""
 "Impossible de lire les séries de la Lune et des planètes :\n"
 "%s"
 
-#: src/app.c:935
+#: src/app.c:963
 msgid "Calculando la noche…"
 msgstr "Calcul de la nuit…"
 
-#: src/app.c:953
+#: src/app.c:982
 #, c-format
 msgid "Ephemerides %s — F1 muestra las teclas%s"
 msgstr "Ephemerides %s — F1 affiche les touches%s"
 
-#: src/app.c:954
+#: src/app.c:983
 msgid " · sitio de omisión: Montevideo (Sitio… para cambiarlo)"
 msgstr " · site par défaut : Montevideo (Site… pour le changer)"
 
-#: src/cli.c:19
+#: src/cli.c:20
 #, c-format
 msgid ""
 "Ephemerides %s — la noche y sus eventos.\n"
@@ -384,7 +444,9 @@ msgid ""
 "                              tránsitos y puestas, y la mejor hora de cada planeta\n"
 "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
 "  --tz HORAS                  diferencia de la hora local con UTC (por defecto la del sistema)\n"
-"  --data DIR                  carpeta de los datos del programa (series de la Luna y los planetas)\n"
+"  --data DIR                  carpeta de los datos incluidos (series de la Luna y los planetas)\n"
+"  --data-status               qué datos usa: la copia incluida o la propia, su contenido y vencimiento\n"
+"  --update-data [ID]          baja los datos que cambian seguido (todos, o solo ID) con curl o wget\n"
 "  --version, --help\n"
 "\n"
 "FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 23:30\" (hora local); por defecto, hoy.\n"
@@ -398,13 +460,15 @@ msgstr ""
 "                              passages et couchers, et la meilleure heure de chaque planète\n"
 "  --site LAT,LON[,ALT]        site de l'observateur (par défaut celui des Préférences)\n"
 "  --tz HEURES                 décalage de l'heure locale avec UTC (par défaut celui du système)\n"
-"  --data DIR                  dossier des données du programme (séries de la Lune et des planètes)\n"
+"  --data DIR                  dossier des données incluses (séries de la Lune et des planètes)\n"
+"  --data-status               quelles données il utilise : la copie incluse ou la propre, contenu et expiration\n"
+"  --update-data [ID]          télécharge les données qui changent souvent (toutes, ou seulement ID) avec curl ou wget\n"
 "  --version, --help\n"
 "\n"
 "DATE : 2026-12-24 (la nuit qui commence ce soir-là) ou \"2026-12-24 23:30\" (heure locale) ; par défaut, aujourd'hui.\n"
 "Longitudes du site positives vers l'Est (Montevideo : -34.90,-56.16).\n"
 
-#: src/cli.c:98
+#: src/cli.c:101
 #, c-format
 msgid ""
 "Noche del %s · %s (%s) · hora local %s\n"
@@ -413,7 +477,7 @@ msgstr ""
 "Nuit du %s · %s (%s) · heure locale %s\n"
 "\n"
 
-#: src/cli.c:99
+#: src/cli.c:102
 #, c-format
 msgid ""
 "Noche del %s · %s · hora local %s\n"
@@ -422,19 +486,170 @@ msgstr ""
 "Nuit du %s · %s · heure locale %s\n"
 "\n"
 
-#: src/cli.c:117
+#: src/cli.c:120
 msgid "Planetas (la mejor hora de la noche):"
 msgstr "Planètes (la meilleure heure de la nuit) :"
 
-#: src/cli.c:139
+#: src/cli.c:144 src/datadlg.c:57
+#, c-format
+msgid "venció el %04d-%02d-%02d"
+msgstr "expiré le %04d-%02d-%02d"
+
+#: src/cli.c:147
+#, c-format
+msgid "               copia: %s (%s)\n"
+msgstr "               copie : %s (%s)\n"
+
+#: src/cli.c:147
+msgid "propia"
+msgstr "propre"
+
+#: src/cli.c:147
+msgid "incluida"
+msgstr "incluse"
+
+#: src/cli.c:148
+#, c-format
+msgid "               contenido: %s · vence: %s\n"
+msgstr "               contenu : %s · expire : %s\n"
+
+#: src/cli.c:148 src/datadlg.c:60
+msgid "no válida"
+msgstr "non valide"
+
+#: src/cli.c:149
+#, c-format
+msgid "               se baja de: %s\n"
+msgstr "               téléchargé de : %s\n"
+
+#: src/cli.c:162
+#, c-format
+msgid "%s: al día\n"
+msgstr "%s : à jour\n"
+
+#: src/cli.c:165
+#, c-format
+msgid "ephemerides: no hay datos «%s» (ver --data-status)\n"
+msgstr "ephemerides : pas de données « %s » (voir --data-status)\n"
+
+#: src/cli.c:178
 #, c-format
 msgid "ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"
 msgstr "ephemerides : site non valide : %s (LAT,LON[,ALT])\n"
 
-#: src/cli.c:151
+#: src/cli.c:192
 #, c-format
 msgid "ephemerides: fecha no válida: %s\n"
 msgstr "ephemerides : date non valide : %s\n"
+
+#: src/datadlg.c:26
+msgid "con el programa"
+msgstr "avec le programme"
+
+#: src/datadlg.c:27
+msgid "al iniciar, si venció"
+msgstr "au démarrage, si expiré"
+
+#: src/datadlg.c:28
+msgid "a demanda"
+msgstr "à la demande"
+
+#: src/datadlg.c:46
+msgid "falta"
+msgstr "manquant"
+
+#: src/datadlg.c:50
+#, c-format
+msgid "la propia, del %s"
+msgstr "la propre, du %s"
+
+#: src/datadlg.c:51
+msgid "la incluida"
+msgstr "l’incluse"
+
+#: src/datadlg.c:98
+#, c-format
+msgid "Se bajó «%s»."
+msgstr "« %s » a été téléchargé."
+
+#: src/datadlg.c:112
+msgid "Hace falta curl o wget para bajar datos."
+msgstr "Il faut curl ou wget pour télécharger des données."
+
+#: src/datadlg.c:114
+#, c-format
+msgid "Bajando %s…"
+msgstr "Téléchargement de %s…"
+
+#: src/datadlg.c:125
+msgid "Cargar desde un archivo"
+msgstr "Charger depuis un fichier"
+
+#: src/datadlg.c:132
+#, c-format
+msgid "«%s» cargado desde %s."
+msgstr "« %s » chargé depuis %s."
+
+#: src/datadlg.c:151
+msgid "De vuelta a la copia incluida."
+msgstr "Retour à la copie incluse."
+
+#: src/datadlg.c:166 src/datadlg.c:185
+msgid "Datos"
+msgstr "Données"
+
+#: src/datadlg.c:173
+msgid ""
+"<small>Lo que cambia poco viene con el programa y se renueva con él. Lo que "
+"cambia seguido se baja (al iniciar o cuando lo pidas), y cualquier conjunto "
+"se puede cargar desde un archivo. La copia propia tiene prioridad sobre la "
+"incluida.</small>"
+msgstr ""
+"<small>Ce qui change peu vient avec le programme et se renouvelle avec lui. "
+"Ce qui change souvent se télécharge (au démarrage ou à la demande), et tout "
+"jeu peut être chargé depuis un fichier. La copie propre a priorité sur "
+"l’incluse.</small>"
+
+#: src/datadlg.c:186
+msgid "Copia en uso"
+msgstr "Copie utilisée"
+
+#: src/datadlg.c:187
+msgid "Contenido"
+msgstr "Contenu"
+
+#: src/datadlg.c:188
+msgid "Vence"
+msgstr "Expire"
+
+#: src/datadlg.c:189
+msgid "Se renueva"
+msgstr "Renouvellement"
+
+#: src/datadlg.c:198
+msgid "Bajar ahora"
+msgstr "Télécharger maintenant"
+
+#: src/datadlg.c:199
+msgid "Cargar desde un archivo…"
+msgstr "Charger depuis un fichier…"
+
+#: src/datadlg.c:200
+msgid "Volver al incluido"
+msgstr "Revenir à l’inclus"
+
+#: src/datadlg.c:208
+msgid "Bajar al iniciar lo que cambia seguido"
+msgstr "Télécharger au démarrage ce qui change souvent"
+
+#: src/datadlg.c:211
+#, c-format
+msgid "Copias propias en %s"
+msgstr "Copies propres dans %s"
+
+#: src/datadlg.c:225
+msgid "Esperando que termine la descarga…"
+msgstr "En attente de la fin du téléchargement…"
 
 #: src/dialogs.c:127
 msgid "Preferencias"
@@ -619,6 +834,30 @@ msgstr ""
 "Sculptor Astro Soft · logiciel libre, GPL v3 ou ultérieure.\n"
 "La Lune d’ELP/MPP02 (Chapront et Francou) et les planètes de VSOP87A (Bretagnon et Francou), avec précession, nutation, aberration et temps de lumière. Libration, anneaux de Saturne et satellites de Jupiter d’après J. Meeus, Astronomical Algorithms.\n"
 "Réunit Star Planner et Ephem Calc d’Android."
+
+#: src/download.c:46
+#, c-format
+msgid "no se pudo bajar %s (sin red, o el servidor no respondió)"
+msgstr ""
+"impossible de télécharger %s (pas de réseau, ou le serveur n’a pas répondu)"
+
+#: src/download.c:48
+#, c-format
+msgid ""
+"lo que llegó de %s no es un archivo válido de «%s»; sigue la copia anterior"
+msgstr ""
+"ce qui est arrivé de %s n’est pas un fichier valide de « %s » ; la copie "
+"précédente reste"
+
+#: src/download.c:95
+#, c-format
+msgid "«%s» viene con el programa y no se baja"
+msgstr "« %s » vient avec le programme et ne se télécharge pas"
+
+#: src/download.c:99
+#, c-format
+msgid "hace falta curl o wget para bajar datos"
+msgstr "il faut curl ou wget pour télécharger des données"
 
 #: src/i18n.c:95
 msgid "Automático (el del sistema)"

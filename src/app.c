@@ -4,6 +4,7 @@
 #include "app.h"
 #include "app_icon.h"
 #include "cli.h"
+#include "download.h"
 #include "ep_icons.h"
 #include "i18n.h"
 #include "nighttext.h"
@@ -612,6 +613,32 @@ static void act_tonight(GtkAction *x, App *a) { (void)x; app_set_night(a, sas_jd
 static void act_prev(GtkAction *x, App *a) { (void)x; step_night(a, -1); }
 static void act_next(GtkAction *x, App *a) { (void)x; step_night(a, 1); }
 static void act_quit(GtkAction *x, App *a) { (void)x; (void)a; gtk_main_quit(); }
+static void act_data(GtkAction *x, App *a) { (void)x; ep_data_dialog(a); }
+
+void app_data_changed(App *a, const Dataset *d)
+{
+    ds_apply(d);
+    /* la escala de tiempo cambia las horas de todo; la Luna y los planetas se leen al iniciar */
+    if (!strcmp(d->id, "leap-seconds")) app_set_night(a, a->night_jd);
+    else status(a, _("«%s» se usará la próxima vez que se abra el programa."), _(d->name));
+}
+
+/* Lo que cambia seguido, al iniciar: solo lo que falta o venció, y en segundo plano. */
+static void on_start_fetched(const Dataset *d, int ok, const char *msg, gpointer p)
+{
+    App *a = p;
+    if (ok) {
+        app_data_changed(a, d);
+        status(a, _("Datos al día: «%s»."), _(d->name));
+    } else status(a, _("No se pudo bajar «%s»: %s"), _(d->name), msg);
+}
+
+static void fetch_at_start(App *a)
+{
+    if (!a->st.auto_download) return;
+    for (int i = 0; i < ds_count(); i++)
+        if (dl_wanted_at_start(ds_at(i))) dl_fetch_async(ds_at(i), on_start_fetched, a);
+}
 static void act_keys(GtkAction *x, App *a) { (void)x; ep_keys_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; ep_about_dialog(a); }
 
@@ -653,6 +680,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "ViewMenu", NULL, N_("_Ver"), NULL, NULL, NULL },
     { "EditMenu", NULL, N_("_Preferencias"), NULL, NULL, NULL },
     { "HelpMenu", NULL, N_("Ay_uda"), NULL, NULL, NULL },
+    { "Data", NULL, N_("_Datos…"), NULL, N_("Los datos del programa: incluidos, bajados o cargados"), G_CALLBACK(act_data) },
     { "Quit", NULL, N_("_Salir"), "<control>q", NULL, G_CALLBACK(act_quit) },
     { "Tonight", "ep-tonight", N_("_Esta noche"), NULL, N_("La noche de hoy (T)"), G_CALLBACK(act_tonight) },
     { "Prev", GTK_STOCK_GO_BACK, N_("Noche _anterior"), NULL, N_("La noche anterior (← o RePág)"), G_CALLBACK(act_prev) },
@@ -670,7 +698,7 @@ static const GtkToggleActionEntry TOGGLE_ACTIONS[] = {
 
 static const char *UI =
     "<ui><menubar name='Menu'>"
-    "<menu action='FileMenu'><menuitem action='Quit'/></menu>"
+    "<menu action='FileMenu'><menuitem action='Data'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='NightMenu'><menuitem action='Tonight'/><menuitem action='Prev'/><menuitem action='Next'/>"
     "<separator/><menuitem action='Site'/></menu>"
     "<menu action='ViewMenu'><menuitem action='Night'/><menuitem action='Full'/></menu>"
@@ -950,6 +978,7 @@ int main(int argc, char **argv)
     gtk_widget_show_all(a->win);
     refresh_cards(a);
     gtk_widget_grab_focus(a->band);
+    fetch_at_start(a);
     status(a, _("Ephemerides %s — F1 muestra las teclas%s"), EP_VERSION,
            a->st.has_site ? "" : _(" · sitio de omisión: Montevideo (Sitio… para cambiarlo)"));
     gtk_main();

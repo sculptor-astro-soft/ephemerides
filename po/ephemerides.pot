@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Ephemerides\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/"
 "issues\n"
-"POT-Creation-Date: 2026-12-02 14:37-0300\n"
+"POT-Creation-Date: 2026-12-02 14:48-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,43 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: core/datasets.c:24
+#, c-format
+msgid "TAI − UTC = %.0f s desde el %04d-%02d-%02d"
+msgstr ""
+
+#: core/datasets.c:47 core/datasets.c:53 core/datasets.c:54
+#, c-format
+msgid "%d términos"
+msgstr ""
+
+#: core/datasets.c:58
+msgid "La Luna: ELP/MPP02 truncada"
+msgstr ""
+
+#: core/datasets.c:60
+msgid "Los planetas: VSOP87A truncada"
+msgstr ""
+
+#: core/datasets.c:62
+msgid "Segundos intercalares (TAI − UTC)"
+msgstr ""
+
+#: core/datasets.c:155
+#, c-format
+msgid "%s no es un archivo válido de «%s»"
+msgstr ""
+
+#: core/datasets.c:161
+#, c-format
+msgid "no se pudo crear la carpeta de %s"
+msgstr ""
+
+#: core/datasets.c:165 core/datasets.c:178
+#, c-format
+msgid "no se pudo escribir %s"
+msgstr ""
 
 #: core/elp.c:88 core/vsop.c:58
 #, c-format
@@ -28,39 +65,39 @@ msgstr ""
 msgid "%s: línea %d mal formada"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Sol"
 msgstr ""
 
-#: core/ephem.c:15 src/cli.c:116
+#: core/ephem.c:16 src/cli.c:119
 msgid "Luna"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Mercurio"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Venus"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Marte"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Júpiter"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Saturno"
 msgstr ""
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Urano"
 msgstr ""
 
-#: core/ephem.c:16
+#: core/ephem.c:17
 msgid "Neptuno"
 msgstr ""
 
@@ -108,47 +145,47 @@ msgstr ""
 msgid "Puesta"
 msgstr ""
 
-#: src/app.c:244
+#: src/app.c:245
 #, c-format
 msgid "Luna %d %%"
 msgstr ""
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "de día"
 msgstr ""
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "crepúsculo civil"
 msgstr ""
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "crepúsculo náutico"
 msgstr ""
 
-#: src/app.c:294
+#: src/app.c:295
 msgid "crepúsculo astronómico"
 msgstr ""
 
-#: src/app.c:294
+#: src/app.c:295
 msgid "noche cerrada"
 msgstr ""
 
-#: src/app.c:296
+#: src/app.c:297
 #, c-format
 msgid "%s · Sol a %.1f° (%s) · Luna a %.0f°"
 msgstr ""
 
-#: src/app.c:350
+#: src/app.c:351
 #, c-format
 msgid " · altura %.1f°, acimut %.1f° (%s)"
 msgstr ""
 
-#: src/app.c:380
+#: src/app.c:381
 #, c-format
 msgid "<b>Noche del %s</b> (%s)"
 msgstr ""
 
-#: src/app.c:387
+#: src/app.c:388
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -156,215 +193,238 @@ msgid ""
 "hora local %s%s"
 msgstr ""
 
-#: src/app.c:388
+#: src/app.c:389
 msgid " (del sistema)"
 msgstr ""
 
-#: src/app.c:396
+#: src/app.c:397
 #, c-format
 msgid ""
 "%s.\n"
 "Sale %s · se pone %s"
 msgstr ""
 
-#: src/app.c:561
+#: src/app.c:562
 #, c-format
 msgid ""
 "<b>%s</b>\n"
 "<small>hoy · Luna %d %%</small>"
 msgstr ""
 
-#: src/app.c:562
+#: src/app.c:563
 #, c-format
 msgid ""
 "<b>%s</b>\n"
 "<small>Luna %d %%</small>"
 msgstr ""
 
-#: src/app.c:602
+#: src/app.c:603
 #, c-format
 msgid "Fecha no válida: %s (2026-12-24)"
 msgstr ""
 
-#: src/app.c:651
+#: src/app.c:623
+#, c-format
+msgid "«%s» se usará la próxima vez que se abra el programa."
+msgstr ""
+
+#: src/app.c:632
+#, c-format
+msgid "Datos al día: «%s»."
+msgstr ""
+
+#: src/app.c:633
+#, c-format
+msgid "No se pudo bajar «%s»: %s"
+msgstr ""
+
+#: src/app.c:678
 msgid "_Archivo"
 msgstr ""
 
-#: src/app.c:652
+#: src/app.c:679
 msgid "_Noche"
 msgstr ""
 
-#: src/app.c:653
+#: src/app.c:680
 msgid "_Ver"
 msgstr ""
 
-#: src/app.c:654
+#: src/app.c:681
 msgid "_Preferencias"
 msgstr ""
 
-#: src/app.c:655
+#: src/app.c:682
 msgid "Ay_uda"
 msgstr ""
 
-#: src/app.c:656
+#: src/app.c:683
+msgid "_Datos…"
+msgstr ""
+
+#: src/app.c:683
+msgid "Los datos del programa: incluidos, bajados o cargados"
+msgstr ""
+
+#: src/app.c:684
 msgid "_Salir"
 msgstr ""
 
-#: src/app.c:657
+#: src/app.c:685
 msgid "_Esta noche"
 msgstr ""
 
-#: src/app.c:657
+#: src/app.c:685
 msgid "La noche de hoy (T)"
 msgstr ""
 
-#: src/app.c:658
+#: src/app.c:686
 msgid "Noche _anterior"
 msgstr ""
 
-#: src/app.c:658
+#: src/app.c:686
 msgid "La noche anterior (← o RePág)"
 msgstr ""
 
-#: src/app.c:659
+#: src/app.c:687
 msgid "Noche _siguiente"
 msgstr ""
 
-#: src/app.c:659
+#: src/app.c:687
 msgid "La noche siguiente (→ o AvPág)"
 msgstr ""
 
-#: src/app.c:660
+#: src/app.c:688
 msgid "_Sitio…"
 msgstr ""
 
-#: src/app.c:660
+#: src/app.c:688
 msgid "El lugar del observador y su hora (S)"
 msgstr ""
 
-#: src/app.c:661
+#: src/app.c:689
 msgid "_Pantalla completa"
 msgstr ""
 
-#: src/app.c:661
+#: src/app.c:689
 msgid "P o F11; Esc para salir"
 msgstr ""
 
-#: src/app.c:662
+#: src/app.c:690
 msgid "_Preferencias…"
 msgstr ""
 
-#: src/app.c:662
+#: src/app.c:690
 msgid "Sitio, hora local, idioma, tema"
 msgstr ""
 
-#: src/app.c:663
+#: src/app.c:691
 msgid "_Teclas"
 msgstr ""
 
-#: src/app.c:664
+#: src/app.c:692
 msgid "_Acerca de Ephemerides"
 msgstr ""
 
-#: src/app.c:668
+#: src/app.c:696
 msgid "Visión _nocturna"
 msgstr ""
 
-#: src/app.c:668
+#: src/app.c:696
 msgid "Rojo sobre negro (V o F12)"
 msgstr ""
 
-#: src/app.c:785
+#: src/app.c:813
 msgid "Esta noche"
 msgstr ""
 
-#: src/app.c:785
+#: src/app.c:813
 msgid "Anterior"
 msgstr ""
 
-#: src/app.c:786
+#: src/app.c:814
 msgid "Siguiente"
 msgstr ""
 
-#: src/app.c:786 src/app.c:884
+#: src/app.c:814 src/app.c:912
 msgid "Sitio"
 msgstr ""
 
-#: src/app.c:786 src/app.c:878
+#: src/app.c:814 src/app.c:906
 msgid "Noche"
 msgstr ""
 
-#: src/app.c:820
+#: src/app.c:848
 msgid "Noches"
 msgstr ""
 
-#: src/app.c:842 src/cli.c:100
+#: src/app.c:870 src/cli.c:103
 msgid "Hora"
 msgstr ""
 
-#: src/app.c:843 src/cli.c:101
+#: src/app.c:871 src/cli.c:104
 msgid "Evento"
 msgstr ""
 
-#: src/app.c:844 src/cli.c:102
+#: src/app.c:872 src/cli.c:105
 msgid "Objeto"
 msgstr ""
 
-#: src/app.c:845 src/cli.c:103
+#: src/app.c:873 src/cli.c:106
 msgid "Altura"
 msgstr ""
 
-#: src/app.c:846 src/cli.c:103
+#: src/app.c:874 src/cli.c:106
 msgid "Acimut"
 msgstr ""
 
-#: src/app.c:870
+#: src/app.c:898
 msgid "La fecha de la tarde: 2026-12-24 (F)"
 msgstr ""
 
-#: src/app.c:887
+#: src/app.c:915
 msgid "La Luna"
 msgstr ""
 
-#: src/app.c:889
+#: src/app.c:917
 msgid "Planetas"
 msgstr ""
 
-#: src/app.c:922
+#: src/app.c:950
 msgid ""
 "La noche y sus eventos para el sitio del observador: crepúsculos, la Luna y "
 "los planetas, y más adelante eclipses y ocultaciones."
 msgstr ""
 
-#: src/app.c:925
+#: src/app.c:953
 msgid "Leyendo la Luna (ELP/MPP02) y los planetas (VSOP87)…"
 msgstr ""
 
-#: src/app.c:928
+#: src/app.c:956
 msgid "Armando la ventana…"
 msgstr ""
 
-#: src/app.c:932
+#: src/app.c:960
 #, c-format
 msgid ""
 "No se pudieron leer las series de la Luna y los planetas:\n"
 "%s"
 msgstr ""
 
-#: src/app.c:935
+#: src/app.c:963
 msgid "Calculando la noche…"
 msgstr ""
 
-#: src/app.c:953
+#: src/app.c:982
 #, c-format
 msgid "Ephemerides %s — F1 muestra las teclas%s"
 msgstr ""
 
-#: src/app.c:954
+#: src/app.c:983
 msgid " · sitio de omisión: Montevideo (Sitio… para cambiarlo)"
 msgstr ""
 
-#: src/cli.c:19
+#: src/cli.c:20
 #, c-format
 msgid ""
 "Ephemerides %s — la noche y sus eventos.\n"
@@ -379,8 +439,12 @@ msgid ""
 "Preferencias)\n"
 "  --tz HORAS                  diferencia de la hora local con UTC (por "
 "defecto la del sistema)\n"
-"  --data DIR                  carpeta de los datos del programa (series de "
-"la Luna y los planetas)\n"
+"  --data DIR                  carpeta de los datos incluidos (series de la "
+"Luna y los planetas)\n"
+"  --data-status               qué datos usa: la copia incluida o la propia, "
+"su contenido y vencimiento\n"
+"  --update-data [ID]          baja los datos que cambian seguido (todos, o "
+"solo ID) con curl o wget\n"
 "  --version, --help\n"
 "\n"
 "FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 "
@@ -388,32 +452,179 @@ msgid ""
 "Longitudes del sitio positivas al Este (Montevideo: -34.90,-56.16).\n"
 msgstr ""
 
-#: src/cli.c:98
+#: src/cli.c:101
 #, c-format
 msgid ""
 "Noche del %s · %s (%s) · hora local %s\n"
 "\n"
 msgstr ""
 
-#: src/cli.c:99
+#: src/cli.c:102
 #, c-format
 msgid ""
 "Noche del %s · %s · hora local %s\n"
 "\n"
 msgstr ""
 
-#: src/cli.c:117
+#: src/cli.c:120
 msgid "Planetas (la mejor hora de la noche):"
 msgstr ""
 
-#: src/cli.c:139
+#: src/cli.c:144 src/datadlg.c:57
+#, c-format
+msgid "venció el %04d-%02d-%02d"
+msgstr ""
+
+#: src/cli.c:147
+#, c-format
+msgid "               copia: %s (%s)\n"
+msgstr ""
+
+#: src/cli.c:147
+msgid "propia"
+msgstr ""
+
+#: src/cli.c:147
+msgid "incluida"
+msgstr ""
+
+#: src/cli.c:148
+#, c-format
+msgid "               contenido: %s · vence: %s\n"
+msgstr ""
+
+#: src/cli.c:148 src/datadlg.c:60
+msgid "no válida"
+msgstr ""
+
+#: src/cli.c:149
+#, c-format
+msgid "               se baja de: %s\n"
+msgstr ""
+
+#: src/cli.c:162
+#, c-format
+msgid "%s: al día\n"
+msgstr ""
+
+#: src/cli.c:165
+#, c-format
+msgid "ephemerides: no hay datos «%s» (ver --data-status)\n"
+msgstr ""
+
+#: src/cli.c:178
 #, c-format
 msgid "ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"
 msgstr ""
 
-#: src/cli.c:151
+#: src/cli.c:192
 #, c-format
 msgid "ephemerides: fecha no válida: %s\n"
+msgstr ""
+
+#: src/datadlg.c:26
+msgid "con el programa"
+msgstr ""
+
+#: src/datadlg.c:27
+msgid "al iniciar, si venció"
+msgstr ""
+
+#: src/datadlg.c:28
+msgid "a demanda"
+msgstr ""
+
+#: src/datadlg.c:46
+msgid "falta"
+msgstr ""
+
+#: src/datadlg.c:50
+#, c-format
+msgid "la propia, del %s"
+msgstr ""
+
+#: src/datadlg.c:51
+msgid "la incluida"
+msgstr ""
+
+#: src/datadlg.c:98
+#, c-format
+msgid "Se bajó «%s»."
+msgstr ""
+
+#: src/datadlg.c:112
+msgid "Hace falta curl o wget para bajar datos."
+msgstr ""
+
+#: src/datadlg.c:114
+#, c-format
+msgid "Bajando %s…"
+msgstr ""
+
+#: src/datadlg.c:125
+msgid "Cargar desde un archivo"
+msgstr ""
+
+#: src/datadlg.c:132
+#, c-format
+msgid "«%s» cargado desde %s."
+msgstr ""
+
+#: src/datadlg.c:151
+msgid "De vuelta a la copia incluida."
+msgstr ""
+
+#: src/datadlg.c:166 src/datadlg.c:185
+msgid "Datos"
+msgstr ""
+
+#: src/datadlg.c:173
+msgid ""
+"<small>Lo que cambia poco viene con el programa y se renueva con él. Lo que "
+"cambia seguido se baja (al iniciar o cuando lo pidas), y cualquier conjunto "
+"se puede cargar desde un archivo. La copia propia tiene prioridad sobre la "
+"incluida.</small>"
+msgstr ""
+
+#: src/datadlg.c:186
+msgid "Copia en uso"
+msgstr ""
+
+#: src/datadlg.c:187
+msgid "Contenido"
+msgstr ""
+
+#: src/datadlg.c:188
+msgid "Vence"
+msgstr ""
+
+#: src/datadlg.c:189
+msgid "Se renueva"
+msgstr ""
+
+#: src/datadlg.c:198
+msgid "Bajar ahora"
+msgstr ""
+
+#: src/datadlg.c:199
+msgid "Cargar desde un archivo…"
+msgstr ""
+
+#: src/datadlg.c:200
+msgid "Volver al incluido"
+msgstr ""
+
+#: src/datadlg.c:208
+msgid "Bajar al iniciar lo que cambia seguido"
+msgstr ""
+
+#: src/datadlg.c:211
+#, c-format
+msgid "Copias propias en %s"
+msgstr ""
+
+#: src/datadlg.c:225
+msgid "Esperando que termine la descarga…"
 msgstr ""
 
 #: src/dialogs.c:127
@@ -591,6 +802,27 @@ msgid ""
 "Libración, anillos de Saturno y lunas de Júpiter según J. Meeus, "
 "Astronomical Algorithms.\n"
 "Une Star Planner y Ephem Calc de Android."
+msgstr ""
+
+#: src/download.c:46
+#, c-format
+msgid "no se pudo bajar %s (sin red, o el servidor no respondió)"
+msgstr ""
+
+#: src/download.c:48
+#, c-format
+msgid ""
+"lo que llegó de %s no es un archivo válido de «%s»; sigue la copia anterior"
+msgstr ""
+
+#: src/download.c:95
+#, c-format
+msgid "«%s» viene con el programa y no se baja"
+msgstr ""
+
+#: src/download.c:99
+#, c-format
+msgid "hace falta curl o wget para bajar datos"
 msgstr ""
 
 #: src/i18n.c:95

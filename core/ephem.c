@@ -1,6 +1,7 @@
 /* El cielo de la noche desde el sitio (ver ephem.h).
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "ephem.h"
+#include "datasets.h"
 #include "elp.h"
 #include "sastime.h"
 #include "gettext.h"
@@ -45,11 +46,12 @@ static VsopBody vsop_of(EpBody b)
 
 int ep_load(const char *datadir, char *err, int errlen)
 {
-    char path[4096];
-    snprintf(path, sizeof path, "%s/moon/elpmpp02.txt", datadir);
-    if (!elp_loaded() && !elp_load(path, err, errlen)) return 0;
-    snprintf(path, sizeof path, "%s/planets/vsop87a.txt", datadir);
-    if (!vsop_loaded() && !vsop_load(path, err, errlen)) return 0;
+    char path[1200];
+    ds_set_dirs(datadir, NULL);
+    /* las copias bajadas o cargadas por el usuario tienen prioridad sobre las incluidas */
+    if (!elp_loaded() && !elp_load(ds_path(ds_find("moon"), path, sizeof path), err, errlen)) return 0;
+    if (!vsop_loaded() && !vsop_load(ds_path(ds_find("planets"), path, sizeof path), err, errlen)) return 0;
+    ds_apply(ds_find("leap-seconds"));
     return 1;
 }
 

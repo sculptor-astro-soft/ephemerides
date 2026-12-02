@@ -24,8 +24,18 @@ void   sas_fmt_iso(double jd, char *out, int len, char sep);
 void   sas_fmt_hm(double jd, char *out, int len, int secs);
 double sas_jd_now(void);
 
-/* TT − UTC (s): los segundos intercalares desde 1972 + 32.184 s. */
+/* TT − UTC (s): los segundos intercalares desde 1972 + 32.184 s. Usa la tabla leída con sas_leap_load, o la que trae
+ * el programa (hasta los 37 s de 2017) si no se leyó ninguna. */
 double sas_tt_utc(double jd_utc);
+/* Lee una tabla de segundos intercalares en el formato del Leap_Second.dat del IERS ("MJD día mes año TAI−UTC" por
+ * línea, comentarios con #). expires: el JD de la línea «File expires on 28 June 2027», o NAN si no la tiene.
+ * Devuelve cuántos valores leyó (0 si el archivo no sirve: menos de 28 valores, fuera de orden o sin los 37 s). */
+int    sas_leap_parse(const char *path, double *jd, double *tai_utc, int max, double *expires);
+/* La deja en uso. Devuelve cuántos valores tiene, o 0 (y sigue la anterior). */
+int    sas_leap_load(const char *path);
+/* El último valor de TAI − UTC en uso, desde cuándo rige (JD) y cuándo vence la tabla (NAN: no se sabe). */
+void   sas_leap_info(double *tai_utc, double *since, double *expires);
+
 /* Siglos julianos de TT desde J2000.0. */
 double sas_centuries_tt(double jd_utc);
 
