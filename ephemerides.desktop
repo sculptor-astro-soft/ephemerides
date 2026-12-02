@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Ephemerides
+GenericName=Observing night planner
+GenericName[es]=Planificador de la noche
+GenericName[fr]=Planificateur de la nuit
+GenericName[pt]=Planejador da noite
+Comment=The night ahead, computed: twilight, the Moon and the planets for your site
+Comment[es]=La noche calculada: crepúsculos, la Luna y los planetas para tu sitio
+Comment[fr]=La nuit calculée : crépuscules, la Lune et les planètes pour votre site
+Comment[pt]=A noite calculada: crepúsculos, a Lua e os planetas para o seu local
+Exec=ephemerides
+Icon=sculptor-astro-soft
+Terminal=false
+Categories=Education;Science;Astronomy;

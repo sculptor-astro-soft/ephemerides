@@ -1,0 +1,689 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Ephemerides package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Ephemerides\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/"
+"issues\n"
+"POT-Creation-Date: 2026-12-02 13:25-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: core/elp.c:88 core/vsop.c:58
+#, c-format
+msgid "no se pudo abrir: %s"
+msgstr ""
+
+#: core/elp.c:141 core/vsop.c:74
+#, c-format
+msgid "%s: línea %d mal formada"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Sol"
+msgstr ""
+
+#: core/ephem.c:15 src/cli.c:116
+msgid "Luna"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Mercurio"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Venus"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Marte"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Júpiter"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Saturno"
+msgstr ""
+
+#: core/ephem.c:15
+msgid "Urano"
+msgstr ""
+
+#: core/ephem.c:16
+msgid "Neptuno"
+msgstr ""
+
+#: core/night.c:16
+msgid "Puesta del Sol"
+msgstr ""
+
+#: core/night.c:16
+msgid "Fin del crepúsculo civil"
+msgstr ""
+
+#: core/night.c:16
+msgid "Fin del crepúsculo náutico"
+msgstr ""
+
+#: core/night.c:17
+msgid "Fin del crepúsculo astronómico"
+msgstr ""
+
+#: core/night.c:17
+msgid "Comienzo del crepúsculo astronómico"
+msgstr ""
+
+#: core/night.c:18
+msgid "Comienzo del crepúsculo náutico"
+msgstr ""
+
+#: core/night.c:18
+msgid "Comienzo del crepúsculo civil"
+msgstr ""
+
+#: core/night.c:18
+msgid "Salida del Sol"
+msgstr ""
+
+#: core/night.c:19
+msgid "Salida"
+msgstr ""
+
+#: core/night.c:19
+msgid "Tránsito"
+msgstr ""
+
+#: core/night.c:19
+msgid "Puesta"
+msgstr ""
+
+#: src/app.c:244
+#, c-format
+msgid "Luna %d %%"
+msgstr ""
+
+#: src/app.c:293
+msgid "de día"
+msgstr ""
+
+#: src/app.c:293
+msgid "crepúsculo civil"
+msgstr ""
+
+#: src/app.c:293
+msgid "crepúsculo náutico"
+msgstr ""
+
+#: src/app.c:294
+msgid "crepúsculo astronómico"
+msgstr ""
+
+#: src/app.c:294
+msgid "noche cerrada"
+msgstr ""
+
+#: src/app.c:296
+#, c-format
+msgid "%s · Sol a %.1f° (%s) · Luna a %.0f°"
+msgstr ""
+
+#: src/app.c:350
+#, c-format
+msgid " · altura %.1f°, acimut %.1f° (%s)"
+msgstr ""
+
+#: src/app.c:380
+#, c-format
+msgid "<b>Noche del %s</b> (%s)"
+msgstr ""
+
+#: src/app.c:387
+#, c-format
+msgid ""
+"<b>%s</b>\n"
+"%s\n"
+"hora local %s%s"
+msgstr ""
+
+#: src/app.c:388
+msgid " (del sistema)"
+msgstr ""
+
+#: src/app.c:396
+#, c-format
+msgid ""
+"%s.\n"
+"Sale %s · se pone %s"
+msgstr ""
+
+#: src/app.c:561
+#, c-format
+msgid ""
+"<b>%s</b>\n"
+"<small>hoy · Luna %d %%</small>"
+msgstr ""
+
+#: src/app.c:562
+#, c-format
+msgid ""
+"<b>%s</b>\n"
+"<small>Luna %d %%</small>"
+msgstr ""
+
+#: src/app.c:602
+#, c-format
+msgid "Fecha no válida: %s (2026-12-24)"
+msgstr ""
+
+#: src/app.c:651
+msgid "_Archivo"
+msgstr ""
+
+#: src/app.c:652
+msgid "_Noche"
+msgstr ""
+
+#: src/app.c:653
+msgid "_Ver"
+msgstr ""
+
+#: src/app.c:654
+msgid "_Preferencias"
+msgstr ""
+
+#: src/app.c:655
+msgid "Ay_uda"
+msgstr ""
+
+#: src/app.c:656
+msgid "_Salir"
+msgstr ""
+
+#: src/app.c:657
+msgid "_Esta noche"
+msgstr ""
+
+#: src/app.c:657
+msgid "La noche de hoy (T)"
+msgstr ""
+
+#: src/app.c:658
+msgid "Noche _anterior"
+msgstr ""
+
+#: src/app.c:658
+msgid "La noche anterior (← o RePág)"
+msgstr ""
+
+#: src/app.c:659
+msgid "Noche _siguiente"
+msgstr ""
+
+#: src/app.c:659
+msgid "La noche siguiente (→ o AvPág)"
+msgstr ""
+
+#: src/app.c:660
+msgid "_Sitio…"
+msgstr ""
+
+#: src/app.c:660
+msgid "El lugar del observador y su hora (S)"
+msgstr ""
+
+#: src/app.c:661
+msgid "_Pantalla completa"
+msgstr ""
+
+#: src/app.c:661
+msgid "P o F11; Esc para salir"
+msgstr ""
+
+#: src/app.c:662
+msgid "_Preferencias…"
+msgstr ""
+
+#: src/app.c:662
+msgid "Sitio, hora local, idioma, tema"
+msgstr ""
+
+#: src/app.c:663
+msgid "_Teclas"
+msgstr ""
+
+#: src/app.c:664
+msgid "_Acerca de Ephemerides"
+msgstr ""
+
+#: src/app.c:668
+msgid "Visión _nocturna"
+msgstr ""
+
+#: src/app.c:668
+msgid "Rojo sobre negro (V o F12)"
+msgstr ""
+
+#: src/app.c:785
+msgid "Esta noche"
+msgstr ""
+
+#: src/app.c:785
+msgid "Anterior"
+msgstr ""
+
+#: src/app.c:786
+msgid "Siguiente"
+msgstr ""
+
+#: src/app.c:786 src/app.c:884
+msgid "Sitio"
+msgstr ""
+
+#: src/app.c:786 src/app.c:878
+msgid "Noche"
+msgstr ""
+
+#: src/app.c:820
+msgid "Noches"
+msgstr ""
+
+#: src/app.c:842 src/cli.c:100
+msgid "Hora"
+msgstr ""
+
+#: src/app.c:843 src/cli.c:101
+msgid "Evento"
+msgstr ""
+
+#: src/app.c:844 src/cli.c:102
+msgid "Objeto"
+msgstr ""
+
+#: src/app.c:845 src/cli.c:103
+msgid "Altura"
+msgstr ""
+
+#: src/app.c:846 src/cli.c:103
+msgid "Acimut"
+msgstr ""
+
+#: src/app.c:870
+msgid "La fecha de la tarde: 2026-12-24 (F)"
+msgstr ""
+
+#: src/app.c:887
+msgid "La Luna"
+msgstr ""
+
+#: src/app.c:889
+msgid "Planetas"
+msgstr ""
+
+#: src/app.c:922
+msgid ""
+"La noche y sus eventos para el sitio del observador: crepúsculos, la Luna y "
+"los planetas, y más adelante eclipses y ocultaciones."
+msgstr ""
+
+#: src/app.c:925
+msgid "Leyendo la Luna (ELP/MPP02) y los planetas (VSOP87)…"
+msgstr ""
+
+#: src/app.c:928
+msgid "Armando la ventana…"
+msgstr ""
+
+#: src/app.c:932
+#, c-format
+msgid ""
+"No se pudieron leer las series de la Luna y los planetas:\n"
+"%s"
+msgstr ""
+
+#: src/app.c:935
+msgid "Calculando la noche…"
+msgstr ""
+
+#: src/app.c:953
+#, c-format
+msgid "Ephemerides %s — F1 muestra las teclas%s"
+msgstr ""
+
+#: src/app.c:954
+msgid " · sitio de omisión: Montevideo (Sitio… para cambiarlo)"
+msgstr ""
+
+#: src/cli.c:19
+#, c-format
+msgid ""
+"Ephemerides %s — la noche y sus eventos.\n"
+"\n"
+"Uso: ephemerides [opciones]          (sin acciones abre la ventana)\n"
+"\n"
+"  --night [FECHA]             la noche: crepúsculos, la Luna y los planetas "
+"con sus salidas,\n"
+"                              tránsitos y puestas, y la mejor hora de cada "
+"planeta\n"
+"  --site LAT,LON[,ALT]        sitio del observador (por defecto el de "
+"Preferencias)\n"
+"  --tz HORAS                  diferencia de la hora local con UTC (por "
+"defecto la del sistema)\n"
+"  --data DIR                  carpeta de los datos del programa (series de "
+"la Luna y los planetas)\n"
+"  --version, --help\n"
+"\n"
+"FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 "
+"23:30\" (hora local); por defecto, hoy.\n"
+"Longitudes del sitio positivas al Este (Montevideo: -34.90,-56.16).\n"
+msgstr ""
+
+#: src/cli.c:98
+#, c-format
+msgid ""
+"Noche del %s · %s (%s) · hora local %s\n"
+"\n"
+msgstr ""
+
+#: src/cli.c:99
+#, c-format
+msgid ""
+"Noche del %s · %s · hora local %s\n"
+"\n"
+msgstr ""
+
+#: src/cli.c:117
+msgid "Planetas (la mejor hora de la noche):"
+msgstr ""
+
+#: src/cli.c:139
+#, c-format
+msgid "ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"
+msgstr ""
+
+#: src/cli.c:151
+#, c-format
+msgid "ephemerides: fecha no válida: %s\n"
+msgstr ""
+
+#: src/dialogs.c:66
+msgid "Preferencias"
+msgstr ""
+
+#: src/dialogs.c:72
+msgid "Sitio del observador"
+msgstr ""
+
+#: src/dialogs.c:79
+msgid "Nombre:"
+msgstr ""
+
+#: src/dialogs.c:81
+msgid "Latitud (°, sur negativa):"
+msgstr ""
+
+#: src/dialogs.c:82
+msgid "Longitud (°, oeste negativa):"
+msgstr ""
+
+#: src/dialogs.c:83
+msgid "Altura (m):"
+msgstr ""
+
+#: src/dialogs.c:84
+msgid "La hora local del sistema"
+msgstr ""
+
+#: src/dialogs.c:86
+msgid "Hora local:"
+msgstr ""
+
+#: src/dialogs.c:92
+msgid "Diferencia con UTC (h):"
+msgstr ""
+
+#: src/dialogs.c:94
+msgid "Programa"
+msgstr ""
+
+#: src/dialogs.c:100 src/i18n.c:128
+msgid "Idioma:"
+msgstr ""
+
+#: src/dialogs.c:101
+msgid "Sur arriba (hemisferio sur)"
+msgstr ""
+
+#: src/dialogs.c:104
+msgid "Tema «Clásico Unix» (Motif / NeXT)"
+msgstr ""
+
+#: src/dialogs.c:107
+msgid "Mostrar la presentación al iniciar"
+msgstr ""
+
+#: src/dialogs.c:117
+msgid "Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."
+msgstr ""
+
+#: src/dialogs.c:143
+msgid "esta noche"
+msgstr ""
+
+#: src/dialogs.c:144
+msgid "← / →"
+msgstr ""
+
+#: src/dialogs.c:144
+msgid "la noche anterior / siguiente (también RePág / AvPág)"
+msgstr ""
+
+#: src/dialogs.c:145
+msgid "↑ / ↓"
+msgstr ""
+
+#: src/dialogs.c:145
+msgid "el evento anterior / siguiente"
+msgstr ""
+
+#: src/dialogs.c:146
+msgid "escribir una fecha"
+msgstr ""
+
+#: src/dialogs.c:147
+msgid "el sitio y la hora local"
+msgstr ""
+
+#: src/dialogs.c:148
+msgid "clic en la franja"
+msgstr ""
+
+#: src/dialogs.c:148
+msgid "el evento más cercano a esa hora"
+msgstr ""
+
+#: src/dialogs.c:149
+msgid "V / F12"
+msgstr ""
+
+#: src/dialogs.c:149
+msgid "visión nocturna"
+msgstr ""
+
+#: src/dialogs.c:149
+msgid "P / F11"
+msgstr ""
+
+#: src/dialogs.c:149
+msgid "pantalla completa"
+msgstr ""
+
+#: src/dialogs.c:150
+msgid "Esc"
+msgstr ""
+
+#: src/dialogs.c:150
+msgid "salir de la pantalla completa, o soltar el evento"
+msgstr ""
+
+#: src/dialogs.c:150
+msgid "salir"
+msgstr ""
+
+#: src/dialogs.c:159
+msgid ""
+"\n"
+"Las teclas de una letra no actúan mientras se escribe en un campo."
+msgstr ""
+
+#: src/dialogs.c:161
+msgid "Teclas"
+msgstr ""
+
+#: src/dialogs.c:171
+#, c-format
+msgid ""
+"Ephemerides %s\n"
+"The night ahead, computed\n"
+"\n"
+"La noche y sus eventos para el sitio del observador: crepúsculos, la Luna y "
+"los planetas; más adelante, el cielo profundo, las dobles, los meteoros, los "
+"eclipses y las ocultaciones.\n"
+"\n"
+"Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
+"La Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A "
+"(Bretagnon y Francou), con precesión, nutación, aberración y tiempo de luz. "
+"Libración, anillos de Saturno y lunas de Júpiter según J. Meeus, "
+"Astronomical Algorithms.\n"
+"Une Star Planner y Ephem Calc de Android."
+msgstr ""
+
+#: src/i18n.c:95
+msgid "Automático (el del sistema)"
+msgstr ""
+
+#: src/i18n.c:98
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+
+#: src/i18n.c:105
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
+msgstr ""
+
+#: src/i18n.c:123
+msgid "Idioma"
+msgstr ""
+
+#: src/i18n.c:124
+msgid "Cancelar"
+msgstr ""
+
+#: src/i18n.c:124
+msgid "_Aceptar"
+msgstr ""
+
+#: src/nighttext.c:59
+#, c-format
+msgid "; culmina a las %s a %.0f°"
+msgstr ""
+
+#: src/nighttext.c:60
+#, c-format
+msgid ""
+"%d %% iluminada, %s, %.1f días; colongitud %.1f°; libración %+.1f° en "
+"longitud y %+.1f° en latitud%s"
+msgstr ""
+
+#: src/nighttext.c:62
+msgid "creciente"
+msgstr ""
+
+#: src/nighttext.c:62
+msgid "menguante"
+msgstr ""
+
+#: src/nighttext.c:73
+#, c-format
+msgid "; sobre 10°: %s–%s"
+msgstr ""
+
+#: src/nighttext.c:76
+#, c-format
+msgid ""
+"mag %+.1f, %.1f″, %.0f %%; bajo el horizonte de noche (elongación %.0f°)"
+msgstr ""
+
+#: src/nighttext.c:79
+#, c-format
+msgid "mag %+.1f, %.1f″, %.0f %%; mejor a las %s a %.0f° (%s)%s"
+msgstr ""
+
+#: src/nighttext.c:89
+msgid "Ío"
+msgstr ""
+
+#: src/nighttext.c:89
+msgid "Europa"
+msgstr ""
+
+#: src/nighttext.c:89
+msgid "Ganímedes"
+msgstr ""
+
+#: src/nighttext.c:89
+msgid "Calisto"
+msgstr ""
+
+#: src/nighttext.c:92
+#, c-format
+msgid "ω I %.1f°, ω II %.1f°; lunas (radios de Júpiter, + al oeste):"
+msgstr ""
+
+#: src/nighttext.c:95
+msgid " en tránsito"
+msgstr ""
+
+#: src/nighttext.c:95
+msgid " oculta"
+msgstr ""
+
+#: src/nighttext.c:95
+msgid " eclipsada"
+msgstr ""
+
+#: src/nighttext.c:97
+msgid ", su sombra en el disco"
+msgstr ""
+
+#: src/nighttext.c:102
+#, c-format
+msgid "anillos inclinados %+.2f° hacia la Tierra; eje mayor %.1f″, menor %.1f″"
+msgstr ""
+
+#: src/splash.c:138
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr ""
+
+#: src/splash.c:178
+#, c-format
+msgid "Iniciando…"
+msgstr ""
+
+#: src/splash.c:195
+msgid "Listo."
+msgstr ""
