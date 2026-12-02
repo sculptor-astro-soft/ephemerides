@@ -39,6 +39,7 @@ typedef struct {
 typedef struct {
     EpSite site;
     EpNight n;
+    double win_from, win_to;      /* el horario de la noche: el del plan, o de la puesta a la salida del Sol */
     double dark_from, dark_to;    /* la noche para observar: del fin del crepúsculo civil al comienzo del del
                                      amanecer (con el Sol bajo −6°); de la puesta a la salida si no lo hay */
     EpMoonPhase phase;            /* a la mitad de la noche */
@@ -54,6 +55,8 @@ typedef struct {
 
 /* La noche que contiene jd_utc (antes del mediodía local, la anterior). Hay que cargar las series (ep_load). */
 void ep_night_plan(double jd_utc, const EpSite *s, EpNightPlan *out);
+/* La misma, con el horario de un plan (JD UTC): los eventos y la mejor hora de cada planeta, dentro de él. */
+void ep_night_plan_window(const EpSite *s, double from, double to, EpNightPlan *out);
 
 /* El nombre del evento, en español sin traducir (la interfaz lo pasa por _()). */
 const char *ep_event_name(EpEventKind k);

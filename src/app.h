@@ -1,50 +1,102 @@
 /* Ephemerides — ventana principal.
- * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior.
+ *
+ * Como Ephem Calc en Android: al abrir, lo único que se calcula para el sitio son los eclipses de Sol y de Luna
+ * (Inicio). Todo lo demás lo genera el usuario con «Nuevo» (por ahora, planificar una noche de observación, que es lo
+ * de Star Planner), y queda como ficha en la barra de la izquierda, «Mis efemérides».
+ */
 #ifndef EP_APP_H
 #define EP_APP_H
 
 #include <gtk/gtk.h>
-#include "../core/night.h"
-#include "settings.h"
 #include "../core/datasets.h"
+#include "../core/night.h"
+#include "../core/outlook.h"
+#include "../core/plan.h"
+#include "settings.h"
 
-#define EP_CARD_NIGHTS 21   /* las fichas de las próximas noches */
+enum { PAGE_HOME, PAGE_NIGHT, PAGE_ECLIPSE };
+
+#define EP_MAX_ECLIPSES 64
+#define EP_OUTLOOK_YEARS 3
 
 typedef struct {
     GtkWidget *win, *menubar, *toolbar, *statusbar, *info_label;
     GtkWidget *paned_l, *paned_r, *left_nb, *right_scroll, *center;
-    GtkWidget *band;                 /* la franja de las horas */
-    GtkWidget *events_view, *cards_view;
-    GtkListStore *events, *cards;
-    GtkWidget *date_entry, *title_label, *site_label, *moon_label, *planets_label;
     GtkActionGroup *actions;
     GtkUIManager *ui;
+    GtkWidget *new_menu;
 
-    Settings st;
-    EpNightPlan plan;
-    double night_jd;                 /* un instante de la noche mostrada (UTC) */
-    double today_jd;                 /* la tarde de hoy, para las fichas */
+    /* izquierda: lo que genera el usuario */
+    GtkWidget *items_view;
+    GtkTreeStore *items;
+    EpPlan *plans;
+    int nplans, cur_plan;            /* el plan abierto, −1 ninguno */
+
+    /* centro: Inicio (eclipses), la noche de un plan, un eclipse */
+    GtkWidget *home_next, *ecl_view, *home_sub;
+    GtkTreeStore *ecl_store;
+    OutEclipse ecl[EP_MAX_ECLIPSES];
+    int necl, cur_ecl;
+    GtkWidget *ecl_draw, *ecl_title, *ecl_text;
+
+    GtkWidget *band, *events_view;
+    GtkListStore *events;
+    EpNightPlan plan;                /* la noche calculada del plan abierto */
     int    selected;                 /* evento elegido, −1 ninguno */
     double pointer_jd;               /* el puntero sobre la franja, NAN fuera */
-    guint  cards_idle;
-    int    cards_done;
+
+    /* derecha */
+    GtkWidget *plan_frame, *plan_label, *site_frame, *site_label, *moon_frame, *moon_label, *planets_frame,
+              *planets_label, *ecl_frame, *ecl_side_label;
+
+    Settings st;
     int    full, filling;
     char   rc_default[8][512];
     int    n_rc_default;
 } App;
 
+/* app.c */
+void app_apply_theme(App *a);
+void app_status(App *a, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+void app_show_page(App *a, int page);
+/* Después de bajar, cargar o volver al incluido un conjunto de datos: lo pone en uso y recalcula lo que dependa. */
+void app_data_changed(App *a, const Dataset *d);
+/* Recalcula los eclipses del sitio y la lista de Inicio. */
+void app_refresh_home(App *a);
+/* Vuelve a leer los planes y la barra izquierda; deja elegido el de id (o ninguno). */
+void app_reload_items(App *a, const char *select_id);
+
+/* nightview.c: la noche de un plan */
+GtkWidget *nightview_build(App *a);
+void nightview_open(App *a, int plan);
+void nightview_side(App *a);
+int  nightview_key(App *a, GdkEventKey *e);
+/* La miniatura de un plan: el cielo por el crepúsculo, la curva de la Luna y su fase. */
+GdkPixbuf *nightview_thumb(App *a, const EpPlan *p);
+
+/* eclview.c: Inicio y un eclipse */
+GtkWidget *eclview_home_build(App *a);
+GtkWidget *eclview_detail_build(App *a);
+void eclview_fill(App *a);
+void eclview_open(App *a, int i);
+void eclview_side(App *a);
+
 /* dialogs.c */
 void ep_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+int  ep_confirm(App *a, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 int  ep_prefs_dialog(App *a);       /* 1 si cambió el sitio */
 void ep_keys_dialog(App *a);
 void ep_about_dialog(App *a);
 /* datadlg.c: Archivo → Datos */
 void ep_data_dialog(App *a);
+/* plandlg.c: un plan nuevo (is_new) o editar uno; 1 si se aceptó */
+int  ep_plan_dialog(App *a, EpPlan *p, int is_new);
+/* geardlg.c: el equipo del perfil compartido */
+void ep_gear_dialog(App *a);
 
-/* app.c */
-void app_apply_theme(App *a);
-void app_set_night(App *a, double jd);
-/* Después de bajar, cargar o volver al incluido un conjunto de datos: lo pone en uso y recalcula lo que dependa. */
-void app_data_changed(App *a, const Dataset *d);
+/* textos comunes */
+void ep_fmt_day(double jd, const EpSite *s, char *out, size_t n);   /* "mié 24 dic" en la hora del sitio */
+int  ep_spanish_compass(void);
 
 #endif

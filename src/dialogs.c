@@ -24,6 +24,21 @@ void ep_message(App *a, GtkMessageType t, const char *fmt, ...)
     g_free(s);
 }
 
+int ep_confirm(App *a, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    char *s = g_strdup_vprintf(fmt, ap);
+    va_end(ap);
+    GtkWidget *d = gtk_message_dialog_new(a && a->win ? GTK_WINDOW(a->win) : NULL, GTK_DIALOG_MODAL,
+                                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_OK_CANCEL, "%s", s);
+    gtk_window_set_title(GTK_WINDOW(d), "Ephemerides");
+    int r = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK;
+    gtk_widget_destroy(d);
+    g_free(s);
+    return r;
+}
+
 static GtkWidget *row(GtkWidget *table, int r, const char *label, GtkWidget *w)
 {
     GtkWidget *l = gtk_label_new(label);
@@ -228,14 +243,16 @@ int ep_prefs_dialog(App *a)
 void ep_keys_dialog(App *a)
 {
     static const char *K[][2] = {
-        { "T", N_("esta noche") },
-        { N_("← / →"), N_("la noche anterior / siguiente (también RePág / AvPág)") },
-        { N_("↑ / ↓"), N_("el evento anterior / siguiente") },
-        { "F /", N_("escribir una fecha") },
+        { "H", N_("Inicio: los eclipses para tu sitio") },
+        { "N", N_("planificar una noche de observación") },
+        { "E", N_("editar el plan abierto") },
+        { N_("Supr"), N_("eliminar el plan abierto") },
+        { N_("↑ / ↓"), N_("el evento anterior / siguiente de la noche") },
         { "S", N_("el sitio y la hora local") },
+        { "Q", N_("el equipo") },
         { N_("clic en la franja"), N_("el evento más cercano a esa hora") },
-        { N_("V / F12"), N_("visión nocturna") }, { N_("P / F11"), N_("pantalla completa") },
-        { N_("Esc"), N_("salir de la pantalla completa, o soltar el evento") }, { "Ctrl+Q", N_("salir") },
+        { N_("P / F11"), N_("pantalla completa") },
+        { N_("Esc"), N_("salir de la pantalla completa, soltar el evento o volver de un eclipse a Inicio") }, { "Ctrl+Q", N_("salir") },
     };
     GString *s = g_string_new("");
     for (size_t i = 0; i < sizeof K / sizeof *K; i++) {
@@ -257,12 +274,14 @@ void ep_about_dialog(App *a)
 {
     ep_message(a, GTK_MESSAGE_INFO,
                _("Ephemerides %s\nThe night ahead, computed\n\n"
-               "La noche y sus eventos para el sitio del observador: crepúsculos, la Luna y los planetas; más adelante, "
-               "el cielo profundo, las dobles, los meteoros, los eclipses y las ocultaciones.\n\n"
+               "Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que planifiques: crepúsculos, la "
+               "Luna y los planetas; más adelante, el cielo profundo, las dobles, los meteoros, las ocultaciones y las "
+               "efemérides planetarias de precisión.\n\n"
                "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
                "La Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A (Bretagnon y Francou), con "
                "precesión, nutación, aberración y tiempo de luz. Libración, anillos de Saturno y lunas de Júpiter "
                "según J. Meeus, Astronomical Algorithms.\n"
+               "Eclipses de Sol con los elementos besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth.\n"
                "Une Star Planner y Ephem Calc de Android."),
                EP_VERSION);
 }

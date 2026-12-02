@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -169,6 +170,20 @@ double sas_tt_utc(double jd)
 double sas_centuries_tt(double jd)
 {
     return (jd + sas_tt_utc(jd) / 86400.0 - SAS_J2000) / 36525.0;
+}
+
+double sas_utc_offset_zone(double jd, const char *zone)
+{
+    /* TZ por un momento: localtime_r la lee con tzset */
+    const char *old = getenv("TZ");
+    char *saved = old ? strdup(old) : NULL;
+    setenv("TZ", zone, 1);
+    tzset();
+    double off = sas_utc_offset(jd, NAN);
+    if (saved) { setenv("TZ", saved, 1); free(saved); }
+    else unsetenv("TZ");
+    tzset();
+    return off;
 }
 
 double sas_utc_offset(double jd, double tz_hours)

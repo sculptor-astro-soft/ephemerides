@@ -11,14 +11,14 @@
 void ep_fmt_local(double jd, const EpSite *s, char *out, size_t n)
 {
     if (isnan(jd)) { snprintf(out, n, "—"); return; }
-    sas_fmt_hm(jd + sas_utc_offset(jd, s->tz_hours) / 24.0, out, (int)n, 0);
+    sas_fmt_hm(jd + ep_site_offset(s, jd) / 24.0, out, (int)n, 0);
 }
 
 void ep_fmt_night_date(const EpNightPlan *p, char *out, size_t n)
 {
     int y, mo, d, h, mi;
     double sec;
-    sas_cal(p->n.from + sas_utc_offset(p->n.from, p->site.tz_hours) / 24.0, &y, &mo, &d, &h, &mi, &sec);
+    sas_cal(p->n.from + ep_site_offset(&p->site, p->n.from) / 24.0, &y, &mo, &d, &h, &mi, &sec);
     snprintf(out, n, "%04d-%02d-%02d", y, mo, d);
 }
 

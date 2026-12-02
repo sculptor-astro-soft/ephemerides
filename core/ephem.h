@@ -25,13 +25,17 @@ const char *ep_body_name(EpBody b);
 const char *ep_body_key(EpBody b);
 int         ep_body_from_key(const char *key);
 
-/* El observador. Latitud y longitud en grados (Este positiva), altura en metros; tz_hours: la diferencia de la
- * hora local con UTC, o NAN para la del sistema. */
+/* El observador. Latitud y longitud en grados (Este positiva), altura en metros. La hora local: el huso con nombre
+ * tz_name ("America/Montevideo") si lo hay; si no, tz_hours (la diferencia con UTC), o la del sistema si es NAN. */
 typedef struct {
     char   name[64];
     double lat, lon, height;
     double tz_hours;
+    char   tz_name[48];
 } EpSite;
+
+/* La diferencia de la hora local del sitio con UTC (horas) en jd_utc. */
+double ep_site_offset(const EpSite *s, double jd_utc);
 
 /* Lee la Luna, los planetas y los segundos intercalares (core/datasets: la copia del usuario o la de DATADIR). 1 si
  * se pudo. */

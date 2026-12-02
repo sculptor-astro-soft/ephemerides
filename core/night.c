@@ -115,7 +115,20 @@ static int cmp_ev(const void *x, const void *y)
 
 static int in(double jd, double a, double b) { return !isnan(jd) && jd >= a && jd <= b; }
 
+static void plan_night(const EpSite *s, double jd, double wfrom, double wto, EpNightPlan *p);
+
 void ep_night_plan(double jd, const EpSite *s, EpNightPlan *p)
+{
+    plan_night(s, jd, NAN, NAN, p);
+}
+
+void ep_night_plan_window(const EpSite *s, double from, double to, EpNightPlan *p)
+{
+    /* la noche del mediodía local anterior al comienzo; un horario que empieza de mañana es de la noche anterior */
+    plan_night(s, from + 1e-6, from, to, p);
+}
+
+static void plan_night(const EpSite *s, double jd, double wfrom, double wto, EpNightPlan *p)
 {
     memset(p, 0, sizeof *p);
     p->site = *s;
@@ -123,8 +136,15 @@ void ep_night_plan(double jd, const EpSite *s, EpNightPlan *p)
     const EpNight *n = &p->n;
     double w0 = isnan(n->sunset) ? n->from : n->sunset;
     double w1 = isnan(n->sunrise) ? n->to : n->sunrise;
+    if (!isnan(wfrom)) { w0 = wfrom < n->from ? n->from : wfrom; w1 = wto > n->to ? n->to : wto; }
+    p->win_from = w0;
+    p->win_to = w1;
     p->dark_from = !isnan(n->civil_dusk) ? n->civil_dusk : w0;
     p->dark_to = !isnan(n->civil_dawn) ? n->civil_dawn : w1;
+    /* la mejor hora, dentro del horario */
+    if (p->dark_from < w0) p->dark_from = w0;
+    if (p->dark_to > w1) p->dark_to = w1;
+    if (p->dark_to <= p->dark_from) { p->dark_from = w0; p->dark_to = w1; }
     double mid = (p->dark_from + p->dark_to) / 2;
     ep_moon_phase(mid, &p->phase);
     ep_libration(mid, &p->lib);
@@ -136,15 +156,12 @@ void ep_night_plan(double jd, const EpSite *s, EpNightPlan *p)
         p->moon_alt[i] = ep_altitude(EP_MOON, p->t[i], s);
     }
 
-    /* los crepúsculos */
-    add_pos(p, n->sunset, EV_SUNSET, EP_SUN);
-    add_pos(p, n->civil_dusk, EV_CIVIL_DUSK, EP_SUN);
-    add_pos(p, n->nautical_dusk, EV_NAUTICAL_DUSK, EP_SUN);
-    add_pos(p, n->astro_dusk, EV_ASTRO_DUSK, EP_SUN);
-    add_pos(p, n->astro_dawn, EV_ASTRO_DAWN, EP_SUN);
-    add_pos(p, n->nautical_dawn, EV_NAUTICAL_DAWN, EP_SUN);
-    add_pos(p, n->civil_dawn, EV_CIVIL_DAWN, EP_SUN);
-    add_pos(p, n->sunrise, EV_SUNRISE, EP_SUN);
+    /* los crepúsculos (en un horario de plan, también los de un rato antes y después) */
+    double t0 = isnan(wfrom) ? n->from : w0 - 1.0 / 24, t1 = isnan(wfrom) ? n->to : w1 + 1.0 / 24;
+    const double tw[8] = { n->sunset, n->civil_dusk, n->nautical_dusk, n->astro_dusk,
+                           n->astro_dawn, n->nautical_dawn, n->civil_dawn, n->sunrise };
+    for (int k = 0; k < 8; k++)
+        if (in(tw[k], t0, t1)) add_pos(p, tw[k], (EpEventKind)(EV_SUNSET + k), EP_SUN);
 
     /* la Luna */
     if (in(n->moonrise, w0, w1)) add_pos(p, n->moonrise, EV_RISE, EP_MOON);
@@ -200,7 +217,7 @@ void ep_night_plan(double jd, const EpSite *s, EpNightPlan *p)
         double best_len = 0;
         int i0 = -1;
         for (int i = 0; i <= EP_NIGHT_SAMPLES; i++) {
-            int ok = i < EP_NIGHT_SAMPLES && p->sun_alt[i] < -6 && p->planet_alt[k][i] > 10;
+            int ok = i < EP_NIGHT_SAMPLES && p->sun_alt[i] < -6 && p->planet_alt[k][i] > 10 && in(p->t[i], w0, w1);
             if (ok && i0 < 0) i0 = i;
             if (!ok && i0 >= 0) {
                 double len = p->t[i - 1] - p->t[i0];

@@ -24,6 +24,9 @@ void settings_load(Settings *s);
 void settings_save(const Settings *s);
 /* El perfil compartido, con site como sitio en uso; vuelve a leerlo antes por si otra app lo cambió. 1 si se pudo. */
 int  settings_save_profile(Settings *s);
+/* Lo mismo para el equipo: guarda el equipo de s->profile y conserva lo demás (sitios, observador) como está en el
+ * archivo. 1 si se pudo. */
+int  settings_save_profile_gear(Settings *s);
 
 /* Carpeta de los datos del programa (data/moon, data/planets, data/fonts, data/themes): $EPHEMERIDES_SHARE, junto
  * al ejecutable (data/, ../data, ../share/ephemerides; por /proc/self/exe en Linux y /proc/curproc/exe en los BSD)

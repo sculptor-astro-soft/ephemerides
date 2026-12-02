@@ -153,6 +153,21 @@ int settings_save_profile(Settings *s)
     return sas_profile_save(&s->profile, sas_profile_path(), "ephemerides");
 }
 
+int settings_save_profile_gear(Settings *s)
+{
+    SasProfile fresh;
+    if (sas_profile_load(&fresh, sas_profile_path())) {
+        free(fresh.gear);
+        fresh.gear = s->profile.gear;
+        fresh.ngear = s->profile.ngear;
+        s->profile.gear = NULL;
+        s->profile.ngear = 0;
+        sas_profile_free(&s->profile);
+        s->profile = fresh;
+    }
+    return sas_profile_save(&s->profile, sas_profile_path(), "ephemerides");
+}
+
 static int has_data(const char *dir)
 {
     char p[1200];

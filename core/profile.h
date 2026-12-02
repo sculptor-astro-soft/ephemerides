@@ -17,7 +17,9 @@
  *                 "aperture": 80, "focal": 1200 },                      mm
  *               { "id": "…", "kind": "eyepiece", "name": "12.5 mm", "focal": 12.5, "afov": 52 },
  *               { "id": "…", "kind": "barlow", "name": "Barlow 2×", "factor": 2 } ],
- *               kind: telescope, eyepiece, barlow, filter, camera, mount, other
+ *               { "id": "…", "kind": "binoculars", "name": "10×50", "aperture": 50, "magnification": 10,
+ *                 "afov": 6.5 },     binoculares: solo en escritorio (las apps Android los ven como "other")
+ *               kind: telescope, binoculars, eyepiece, barlow, filter, camera, mount, other
  *     "sites": [ { "name": "Montevideo", "lat": -34.9, "lon": -56.16, "height": 30, "tz": -3 } ],
  *               lat y lon en grados (WGS 84, Este positiva), height en m; tz en horas, sin la clave = la del sistema
  *     "site": "Montevideo"               el sitio en uso
@@ -32,11 +34,12 @@
 
 typedef struct {
     char   id[48];
-    char   kind[16];          /* "telescope", "eyepiece", "barlow", "filter", "camera", "mount", "other" */
+    char   kind[16];          /* "telescope", "binoculars", "eyepiece", "barlow", "filter", "camera", "mount", "other" */
     char   name[96];
     double aperture, focal;   /* mm; NAN si no se sabe */
-    double afov;              /* campo aparente de un ocular (°); NAN si no */
+    double afov;              /* campo aparente de un ocular, o real de unos binoculares (°); NAN si no */
     double factor;            /* de una Barlow o un reductor; NAN si no */
+    double magnification;     /* aumento de unos binoculares ("binoculars", solo escritorio); NAN si no */
 } SasGear;
 
 typedef struct {
