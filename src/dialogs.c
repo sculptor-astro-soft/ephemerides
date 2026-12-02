@@ -7,6 +7,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 void ep_message(App *a, GtkMessageType t, const char *fmt, ...)
@@ -61,6 +62,66 @@ static void on_auto_tz(GtkToggleButton *b, GtkWidget *spin)
     gtk_widget_set_sensitive(spin, !gtk_toggle_button_get_active(b));
 }
 
+/* Los campos del sitio, para llenarlos desde la lista de sitios guardados. */
+typedef struct {
+    App *a;
+    GtkWidget *combo, *name, *lat, *lon, *alt, *autotz, *spin, *remove;
+} SiteForm;
+
+static void set_number(GtkWidget *e, const char *fmt, double v)
+{
+    char b[32];
+    snprintf(b, sizeof b, fmt, v);
+    gtk_entry_set_text(GTK_ENTRY(e), b);
+}
+
+static void fill_site(SiteForm *f, const EpSite *s)
+{
+    gtk_entry_set_text(GTK_ENTRY(f->name), s->name);
+    set_number(f->lat, "%.4f", s->lat);
+    set_number(f->lon, "%.4f", s->lon);
+    set_number(f->alt, "%.0f", s->height);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(f->autotz), !isfinite(s->tz_hours));
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(f->spin), isfinite(s->tz_hours) ? s->tz_hours : -3);
+    gtk_widget_set_sensitive(f->spin, isfinite(s->tz_hours));
+}
+
+static void fill_combo(SiteForm *f)
+{
+    const SasProfile *p = &f->a->st.profile;
+    GtkListStore *m = GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(f->combo)));
+    gtk_list_store_clear(m);
+    for (int i = 0; i < p->nsites; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(f->combo), p->sites[i].name);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(f->combo), p->current);
+    gtk_widget_set_sensitive(f->combo, p->nsites > 0);
+    gtk_widget_set_sensitive(f->remove, p->nsites > 0);
+}
+
+static void on_site_pick(GtkComboBox *c, SiteForm *f)
+{
+    int i = gtk_combo_box_get_active(c);
+    const SasProfile *p = &f->a->st.profile;
+    if (i < 0 || i >= p->nsites) return;
+    const SasSite *e = &p->sites[i];
+    EpSite s;
+    memset(&s, 0, sizeof s);
+    snprintf(s.name, sizeof s.name, "%s", e->name);
+    s.lat = e->lat;
+    s.lon = e->lon;
+    s.height = e->height;
+    s.tz_hours = e->tz_hours;
+    fill_site(f, &s);
+}
+
+static void on_site_remove(GtkButton *b, SiteForm *f)
+{
+    (void)b;
+    int i = gtk_combo_box_get_active(GTK_COMBO_BOX(f->combo));
+    if (i < 0) return;
+    sas_profile_remove_site(&f->a->st.profile, i);
+    fill_combo(f);
+}
+
 int ep_prefs_dialog(App *a)
 {
     GtkWidget *dlg = gtk_dialog_new_with_buttons(_("Preferencias"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL,
@@ -68,28 +129,44 @@ int ep_prefs_dialog(App *a)
     GtkWidget *box = gtk_vbox_new(FALSE, 8);
     gtk_container_set_border_width(GTK_CONTAINER(box), 8);
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(dlg)->vbox), box, TRUE, TRUE, 0);
+    /* se edita una copia: con Cancelar, los sitios quitados vuelven */
+    SasProfile saved = a->st.profile;
+    size_t bytes = sizeof(SasSite) * (size_t)(a->st.profile.nsites ? a->st.profile.nsites : 1);
+    saved.sites = malloc(bytes);
+    if (saved.sites && a->st.profile.sites) memcpy(saved.sites, a->st.profile.sites, sizeof(SasSite) * (size_t)a->st.profile.nsites);
+    int saved_n = a->st.profile.nsites, saved_cur = a->st.profile.current;
 
-    GtkWidget *f = gtk_frame_new(_("Sitio del observador"));
-    GtkWidget *t = gtk_table_new(6, 2, FALSE);
+    GtkWidget *f = gtk_frame_new(_("Observador y sitio (compartidos con las otras apps de la familia)"));
+    GtkWidget *t = gtk_table_new(8, 2, FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(t), 4);
     gtk_container_add(GTK_CONTAINER(f), t);
     gtk_box_pack_start(GTK_BOX(box), f, FALSE, FALSE, 0);
-    const EpSite *s = &a->st.site;
+    SiteForm sf = { a, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
     int r = 0;
-    GtkWidget *name = row(t, r++, _("Nombre:"), gtk_entry_new());
-    gtk_entry_set_text(GTK_ENTRY(name), s->name);
-    GtkWidget *lat = row(t, r++, _("Latitud (°, sur negativa):"), number_entry(s->lat, "%.4f"));
-    GtkWidget *lon = row(t, r++, _("Longitud (°, oeste negativa):"), number_entry(s->lon, "%.4f"));
-    GtkWidget *alt = row(t, r++, _("Altura (m):"), number_entry(s->height, "%.0f"));
-    GtkWidget *autotz = gtk_check_button_new_with_label(_("La hora local del sistema"));
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(autotz), !isfinite(s->tz_hours));
-    row(t, r++, _("Hora local:"), autotz);
-    GtkWidget *spin = gtk_spin_button_new_with_range(-12, 14, 0.25);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(spin), 2);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(spin), isfinite(s->tz_hours) ? s->tz_hours : -3);
-    gtk_widget_set_sensitive(spin, isfinite(s->tz_hours));
-    g_signal_connect(autotz, "toggled", G_CALLBACK(on_auto_tz), spin);
-    row(t, r++, _("Diferencia con UTC (h):"), spin);
+    GtkWidget *observer = row(t, r++, _("Observador:"), gtk_entry_new());
+    gtk_entry_set_text(GTK_ENTRY(observer), a->st.profile.observer);
+    GtkWidget *sh = gtk_hbox_new(FALSE, 4);
+    sf.combo = gtk_combo_box_new_text();
+    sf.remove = gtk_button_new_with_label(_("Quitar"));
+    gtk_widget_set_tooltip_text(sf.remove, _("Quita el sitio elegido de la lista"));
+    gtk_box_pack_start(GTK_BOX(sh), sf.combo, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(sh), sf.remove, FALSE, FALSE, 0);
+    row(t, r++, _("Sitios guardados:"), sh);
+    sf.name = row(t, r++, _("Nombre:"), gtk_entry_new());
+    gtk_widget_set_tooltip_text(sf.name, _("Con otro nombre se guarda como un sitio nuevo"));
+    sf.lat = row(t, r++, _("Latitud (°, sur negativa):"), number_entry(0, "%.4f"));
+    sf.lon = row(t, r++, _("Longitud (°, oeste negativa):"), number_entry(0, "%.4f"));
+    sf.alt = row(t, r++, _("Altura (m):"), number_entry(0, "%.0f"));
+    sf.autotz = gtk_check_button_new_with_label(_("La hora local del sistema"));
+    row(t, r++, _("Hora local:"), sf.autotz);
+    sf.spin = gtk_spin_button_new_with_range(-12, 14, 0.25);
+    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(sf.spin), 2);
+    g_signal_connect(sf.autotz, "toggled", G_CALLBACK(on_auto_tz), sf.spin);
+    row(t, r++, _("Diferencia con UTC (h):"), sf.spin);
+    fill_site(&sf, &a->st.site);
+    fill_combo(&sf);
+    g_signal_connect(sf.combo, "changed", G_CALLBACK(on_site_pick), &sf);
+    g_signal_connect(sf.remove, "clicked", G_CALLBACK(on_site_remove), &sf);
 
     f = gtk_frame_new(_("Programa"));
     t = gtk_table_new(4, 2, FALSE);
@@ -109,30 +186,41 @@ int ep_prefs_dialog(App *a)
     row(t, r++, "", splash);
 
     gtk_widget_show_all(dlg);
-    int changed = 0;
-    while (gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK) {
-        EpSite n = *s;
-        if (!read_number(lat, -90, 90, &n.lat) || !read_number(lon, -180, 360, &n.lon) ||
-            !read_number(alt, -500, 9000, &n.height)) {
+    int changed = 0, done = 0;
+    while (!done && gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK) {
+        EpSite n = a->st.site;
+        if (!read_number(sf.lat, -90, 90, &n.lat) || !read_number(sf.lon, -180, 360, &n.lon) ||
+            !read_number(sf.alt, -500, 9000, &n.height)) {
             ep_message(a, GTK_MESSAGE_WARNING, _("Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."));
             continue;
         }
         if (n.lon > 180) n.lon -= 360;
-        snprintf(n.name, sizeof n.name, "%s", gtk_entry_get_text(GTK_ENTRY(name)));
+        snprintf(n.name, sizeof n.name, "%s", gtk_entry_get_text(GTK_ENTRY(sf.name)));
+        g_strstrip(n.name);
         if (!n.name[0]) snprintf(n.name, sizeof n.name, "%.3f, %.3f", n.lat, n.lon);
-        n.tz_hours = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(autotz)) ? NAN :
-                     gtk_spin_button_get_value(GTK_SPIN_BUTTON(spin));
-        changed = memcmp(&n, s, sizeof n) != 0 || !a->st.has_site || a->st.south_up !=
-                  gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(south));
+        n.tz_hours = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sf.autotz)) ? NAN :
+                     gtk_spin_button_get_value(GTK_SPIN_BUTTON(sf.spin));
+        int south_up = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(south));
+        changed = memcmp(&n, &a->st.site, sizeof n) != 0 || !a->st.has_site || a->st.south_up != south_up;
         a->st.site = n;
         a->st.has_site = 1;
-        a->st.south_up = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(south));
+        a->st.south_up = south_up;
         a->st.classic_theme = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(classic));
         a->st.splash = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(splash));
+        snprintf(a->st.profile.observer, sizeof a->st.profile.observer, "%s", gtk_entry_get_text(GTK_ENTRY(observer)));
         settings_save(&a->st);
+        if (!settings_save_profile(&a->st))
+            ep_message(a, GTK_MESSAGE_WARNING, _("No se pudo guardar el perfil compartido en %s."), sas_profile_path());
         if (i18n_combo_apply(lang)) i18n_restart_notice(GTK_WINDOW(dlg));
-        break;
+        done = 1;
     }
+    if (!done) {
+        /* cancelado: los sitios como estaban */
+        free(a->st.profile.sites);
+        a->st.profile.sites = saved.sites;
+        a->st.profile.nsites = saved_n;
+        a->st.profile.current = saved_cur;
+    } else free(saved.sites);
     gtk_widget_destroy(dlg);
     return changed;
 }
