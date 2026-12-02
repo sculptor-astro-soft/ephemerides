@@ -1,6 +1,7 @@
 /* Ephemerides — línea de comandos sin ventana.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "cli.h"
+#include "download.h"
 #include "i18n.h"
 #include "nighttext.h"
 #include "settings.h"
@@ -22,7 +23,9 @@ static void usage(FILE *f)
         "                              tránsitos y puestas, y la mejor hora de cada planeta\n"
         "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
         "  --tz HORAS                  diferencia de la hora local con UTC (por defecto la del sistema)\n"
-        "  --data DIR                  carpeta de los datos del programa (series de la Luna y los planetas)\n"
+        "  --data DIR                  carpeta de los datos incluidos (series de la Luna y los planetas)\n"
+        "  --data-status               qué datos usa: la copia incluida o la propia, su contenido y vencimiento\n"
+        "  --update-data [ID]          baja los datos que cambian seguido (todos, o solo ID) con curl o wget\n"
         "  --version, --help\n\n"
         "FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 23:30\" (hora local); por defecto, hoy.\n"
         "Longitudes del sitio positivas al Este (Montevideo: -34.90,-56.16).\n"), EP_VERSION);
@@ -30,7 +33,7 @@ static void usage(FILE *f)
 
 int ep_cli_wants(int argc, char **argv)
 {
-    static const char *acts[] = { "--night", "--version", "--help", "-h", NULL };
+    static const char *acts[] = { "--night", "--data-status", "--update-data", "--version", "--help", "-h", NULL };
     for (int i = 1; i < argc; i++)
         for (int k = 0; acts[k]; k++)
             if (!strcmp(argv[i], acts[k])) return 1;
@@ -127,6 +130,42 @@ static int print_night(const EpNightPlan *p)
     return 0;
 }
 
+static int data_status(void)
+{
+    for (int i = 0; i < ds_count(); i++) {
+        const Dataset *d = ds_at(i);
+        DsStatus st;
+        ds_status(d, &st);
+        char exp[48] = "—";
+        if (isfinite(st.expires)) {
+            int y, mo, dd, h, mi;
+            double s;
+            sas_cal(st.expires, &y, &mo, &dd, &h, &mi, &s);
+            snprintf(exp, sizeof exp, ds_expired(&st) ? _("venció el %04d-%02d-%02d") : "%04d-%02d-%02d", y, mo, dd);
+        }
+        printf("%-14s %s\n", d->id, _(d->name));
+        printf(_("               copia: %s (%s)\n"), st.user ? _("propia") : _("incluida"), st.path);
+        printf(_("               contenido: %s · vence: %s\n"), st.valid ? st.info : _("no válida"), exp);
+        if (d->url) printf(_("               se baja de: %s\n"), d->url);
+    }
+    return 0;
+}
+
+static int update_data(const char *id)
+{
+    int bad = 0, any = 0;
+    for (int i = 0; i < ds_count(); i++) {
+        const Dataset *d = ds_at(i);
+        if (id ? strcmp(id, d->id) : !d->url) continue;
+        any = 1;
+        char err[512];
+        if (dl_fetch_sync(d, err, sizeof err)) printf(_("%s: al día\n"), d->id);
+        else { fprintf(stderr, "ephemerides: %s: %s\n", d->id, err); bad = 1; }
+    }
+    if (!any) { fprintf(stderr, _("ephemerides: no hay datos «%s» (ver --data-status)\n"), id ? id : ""); return 2; }
+    return bad;
+}
+
 int ep_cli_run(int argc, char **argv)
 {
     if (flag(argc, argv, "--help") || flag(argc, argv, "-h")) { usage(stdout); return 0; }
@@ -145,6 +184,8 @@ int ep_cli_run(int argc, char **argv)
         fprintf(stderr, "ephemerides: %s\n", err);
         return 1;
     }
+    if (flag(argc, argv, "--data-status")) return data_status();
+    if (flag(argc, argv, "--update-data")) return update_data(arg_after(argc, argv, "--update-data"));
     if (flag(argc, argv, "--night")) {
         double jd = sas_jd_now();
         if ((v = arg_after(argc, argv, "--night")) && !parse_local(v, &site, &jd)) {

@@ -33,7 +33,8 @@ typedef struct {
     double tz_hours;
 } EpSite;
 
-/* Lee DATADIR/moon/elpmpp02.txt y DATADIR/planets/vsop87a.txt. 1 si se pudo. */
+/* Lee la Luna, los planetas y los segundos intercalares (core/datasets: la copia del usuario o la de DATADIR). 1 si
+ * se pudo. */
 int  ep_load(const char *datadir, char *err, int errlen);
 
 /* Dónde está un cuerpo, visto desde el sitio. */

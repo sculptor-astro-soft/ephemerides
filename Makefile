@@ -38,10 +38,11 @@ I18N    = -DGETTEXT_PACKAGE='"ephemerides"' -DLOCALEDIR='"$(LOCALEDIR)"'
 
 APP  = ephemerides
 # core/: sin GTK. sastime viene de Heliographia; elp, vsop y precise de Ephem Calc; ephem une el Ephem.kt de las dos
-# apps Android con ese motor; night es el plan de la noche.
-CORE = core/sastime.o core/elp.o core/vsop.o core/precise.o core/ephem.o core/night.o
+# apps Android con ese motor; night es el plan de la noche; json viene de Uranographia; profile es el perfil del
+# observador compartido por la familia (~/.config/sculptor-astro-soft/profile.json).
+CORE = core/sastime.o core/elp.o core/vsop.o core/precise.o core/ephem.o core/night.o core/json.o core/profile.o core/datasets.o
 SRC  = src/settings.o src/nighttext.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
-       src/ep_icons.o src/i18n.o src/app.o
+       src/ep_icons.o src/i18n.o src/download.o src/datadlg.o src/app.o
 
 all: $(APP) $(MO)
 
@@ -80,12 +81,13 @@ asan:
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: $(APP) $(MO)
 	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts \
-	  $(DESTDIR)$(DATADIR)/moon $(DESTDIR)$(DATADIR)/planets $(SHARE)/applications $(SHARE)/doc/ephemerides
+	  $(DESTDIR)$(DATADIR)/moon $(DESTDIR)$(DATADIR)/planets $(DESTDIR)$(DATADIR)/time $(SHARE)/applications $(SHARE)/doc/ephemerides
 	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
 	install -m 644 data/themes/classic.gtkrc data/themes/night.gtkrc $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	install -m 644 data/moon/* $(DESTDIR)$(DATADIR)/moon/
 	install -m 644 data/planets/* $(DESTDIR)$(DATADIR)/planets/
+	install -m 644 data/time/* $(DESTDIR)$(DATADIR)/time/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/ephemerides.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
 	install -m 644 ephemerides.desktop $(SHARE)/applications/

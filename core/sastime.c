@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 
 double sas_jd(int y, int mo, int d, int h, int mi, double s)
@@ -74,8 +75,9 @@ double sas_jd_now(void)
     return 2440587.5 + (double)time(NULL) / 86400.0;
 }
 
-/* Desde cuándo rige cada valor de TAI − UTC (s), de 10 s en 1972 a 37 s desde 2017 (IERS, Bulletin C). */
-static const double LEAP[][2] = {
+/* Desde cuándo rige cada valor de TAI − UTC (s), de 10 s en 1972 a 37 s desde 2017 (IERS, Bulletin C): la tabla de
+ * siempre, si no se leyó otra. */
+static const double LEAP0[][2] = {
     {2441317.5, 10}, {2441499.5, 11}, {2441683.5, 12}, {2442048.5, 13}, {2442413.5, 14}, {2442778.5, 15},
     {2443144.5, 16}, {2443509.5, 17}, {2443874.5, 18}, {2444239.5, 19}, {2444786.5, 20}, {2445151.5, 21},
     {2445516.5, 22}, {2446247.5, 23}, {2447161.5, 24}, {2447892.5, 25}, {2448257.5, 26}, {2448804.5, 27},
@@ -83,16 +85,84 @@ static const double LEAP[][2] = {
     {2454832.5, 34}, {2456109.5, 35}, {2457204.5, 36}, {2457754.5, 37},
 };
 
+#define LEAP_MAX 64
+static double leap_jd[LEAP_MAX], leap_val[LEAP_MAX], leap_expires = NAN;
+static int nleap;
+
+static void leap_default(void)
+{
+    nleap = (int)(sizeof LEAP0 / sizeof LEAP0[0]);
+    for (int i = 0; i < nleap; i++) { leap_jd[i] = LEAP0[i][0]; leap_val[i] = LEAP0[i][1]; }
+}
+
+static const char *MONTHS_EN[] = { "January", "February", "March", "April", "May", "June", "July", "August",
+                                   "September", "October", "November", "December" };
+
+int sas_leap_parse(const char *path, double *jd, double *val, int max, double *expires)
+{
+    *expires = NAN;
+    FILE *f = fopen(path, "r");
+    if (!f) return 0;
+    char line[256];
+    int n = 0, ok = 1;
+    while (fgets(line, sizeof line, f)) {
+        if (line[0] == '#') {
+            const char *e = strstr(line, "File expires on");
+            int d, y;
+            char mon[16];
+            if (e && sscanf(e, "File expires on %d %15s %d", &d, mon, &y) == 3)
+                for (int m = 0; m < 12; m++)
+                    if (!strcmp(mon, MONTHS_EN[m])) *expires = sas_jd(y, m + 1, d, 0, 0, 0);
+            continue;
+        }
+        double mjd, v;
+        int d, mo, y;
+        if (sscanf(line, "%lf %d %d %d %lf", &mjd, &d, &mo, &y, &v) != 5) {
+            /* las líneas en blanco no cuentan; cualquier otra cosa invalida el archivo */
+            for (const char *c = line; *c; c++)
+                if (*c != ' ' && *c != '\t' && *c != '\n' && *c != '\r') { ok = 0; break; }
+            continue;
+        }
+        if (n >= max || (n && (mjd <= jd[n - 1] - 2400000.5 || v <= val[n - 1]))) { ok = 0; break; }
+        jd[n] = mjd + 2400000.5;
+        val[n] = v;
+        n++;
+    }
+    fclose(f);
+    if (!ok || n < 28 || val[n - 1] < 37 || fabs(jd[0] - 2441317.5) > 0.01) return 0;
+    return n;
+}
+
+int sas_leap_load(const char *path)
+{
+    double jd[LEAP_MAX], v[LEAP_MAX], exp;
+    int n = sas_leap_parse(path, jd, v, LEAP_MAX, &exp);
+    if (!n) return 0;
+    memcpy(leap_jd, jd, sizeof(double) * (size_t)n);
+    memcpy(leap_val, v, sizeof(double) * (size_t)n);
+    nleap = n;
+    leap_expires = exp;
+    return n;
+}
+
+void sas_leap_info(double *tai_utc, double *since, double *expires)
+{
+    if (!nleap) leap_default();
+    if (tai_utc) *tai_utc = leap_val[nleap - 1];
+    if (since) *since = leap_jd[nleap - 1];
+    if (expires) *expires = leap_expires;
+}
+
 double sas_tt_utc(double jd)
 {
-    int n = (int)(sizeof LEAP / sizeof LEAP[0]);
-    if (jd < LEAP[0][0]) {
+    if (!nleap) leap_default();
+    if (jd < leap_jd[0]) {
         /* Antes de 1972 no hay segundos intercalares: ΔT aproximado (Espenak y Meeus, 1961–1986). */
         double t = (jd - 2446431.5) / 365.25;   /* años desde 1986.0 */
         return 45.45 + 1.067 * t - t * t / 260.0 - t * t * t / 718.0;
     }
-    for (int i = n - 1; i >= 0; i--)
-        if (jd >= LEAP[i][0]) return LEAP[i][1] + 32.184;
+    for (int i = nleap - 1; i >= 0; i--)
+        if (jd >= leap_jd[i]) return leap_val[i] + 32.184;
     return 42.184;
 }
 

@@ -5,11 +5,14 @@
 #include "../core/ephem.h"
 #include "../core/elp.h"
 #include "../core/night.h"
+#include "../core/profile.h"
+#include "../core/datasets.h"
 #include "../core/sastime.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static int fails, checks;
 
@@ -274,6 +277,106 @@ static void test_plan(void)
             near("altura del planeta en su salida", ep_altitude(p.ev[i].body, p.ev[i].jd, &mvd), -0.5667, 0.01);
 }
 
+static void test_profile(void)
+{
+    const char *path = "/tmp/ephemerides-test-profile.json";
+    /* uno como el sculptor_profile.json de Android: sin sitios, con una clave que este módulo no conoce */
+    FILE *f = fopen(path, "w");
+    fputs("{\"format\": \"sculptor-profile\", \"version\": 1, \"updated\": 1764700000000, \"source\": \"starplanner\",\n"
+          " \"observer\": \"Observador \\\"del Pinar\\\" Ñandú\",\n"
+          " \"gear\": [{\"id\": \"t1\", \"kind\": \"telescope\", \"name\": \"Refractor 80/1200\", \"aperture\": 80, \"focal\": 1200},\n"
+          "          {\"id\": \"e1\", \"kind\": \"eyepiece\", \"name\": \"12.5 mm\", \"focal\": 12.5, \"afov\": 52}],\n"
+          " \"uranographia\": {\"style\": \"tirion\", \"limits\": [6.5, 9]}}\n", f);
+    fclose(f);
+    SasProfile p;
+    ok("perfil de Android: se lee", sas_profile_load(&p, path));
+    ok("perfil de Android: observador con comillas y Ñ", !strcmp(p.observer, "Observador \"del Pinar\" Ñandú"));
+    ok("perfil de Android: dos equipos, sin sitios", p.ngear == 2 && p.nsites == 0 && p.current == -1);
+    near("perfil: abertura", p.gear[0].aperture, 80, 0);
+    ok("perfil: el ocular no tiene abertura", isnan(p.gear[1].aperture));
+    SasSite s = { "El Pinar", -34.80, -55.91, 20, NAN };
+    sas_profile_set_site(&p, &s);
+    SasSite s2 = { "Montevideo", -34.90, -56.16, 30, -3 };
+    sas_profile_set_site(&p, &s2);
+    s.height = 25;
+    sas_profile_set_site(&p, &s);   /* reemplaza por nombre y queda en uso */
+    ok("perfil: dos sitios, El Pinar en uso", p.nsites == 2 && p.current == 0);
+    ok("perfil: se guarda", sas_profile_save(&p, path, "ephemerides"));
+    sas_profile_free(&p);
+    ok("perfil: se vuelve a leer", sas_profile_load(&p, path));
+    ok("perfil: lo guardó ephemerides", !strcmp(p.source, "ephemerides") && p.updated > 1764700000000LL);
+    ok("perfil: el sitio en uso", p.current == 0 && !strcmp(p.sites[0].name, "El Pinar"));
+    near("perfil: altura reemplazada", p.sites[0].height, 25, 0);
+    ok("perfil: hora del sistema", isnan(p.sites[0].tz_hours));
+    near("perfil: huso fijo", p.sites[1].tz_hours, -3, 0);
+    near("perfil: focal del ocular", p.gear[1].focal, 12.5, 0);
+    ok("perfil: observador intacto", !strcmp(p.observer, "Observador \"del Pinar\" Ñandú"));
+    sas_profile_free(&p);
+    /* la clave de otra app sigue ahí */
+    FILE *g = fopen(path, "r");
+    char buf[4096];
+    size_t n = fread(buf, 1, sizeof buf - 1, g);
+    buf[n] = 0;
+    fclose(g);
+    ok("perfil: conserva las claves de otras apps", strstr(buf, "\"uranographia\": {\"style\": \"tirion\", \"limits\": [6.5, 9]}") != NULL);
+    sas_profile_load(&p, path);
+    sas_profile_remove_site(&p, 0);
+    ok("perfil: quitar el sitio en uso pasa al otro", p.nsites == 1 && p.current == 0 && !strcmp(p.sites[0].name, "Montevideo"));
+    SasGear gb = { "", "barlow", "Barlow 2×", NAN, NAN, NAN, 2 };
+    int k = sas_profile_set_gear(&p, &gb);
+    ok("perfil: equipo nuevo con id inventado", k == 2 && p.gear[2].id[0]);
+    sas_profile_free(&p);
+    ok("perfil: un archivo que no es perfil no se lee", !sas_profile_load(&p, "data/moon/elpmpp02.txt"));
+    sas_profile_free(&p);
+    unlink(path);
+}
+
+static void test_datasets(const char *data)
+{
+    ds_set_dirs(data, "/tmp/ephemerides-test-data");
+    const Dataset *d = ds_find("leap-seconds");
+    ok("datos: los segundos intercalares están registrados", d && d->url && d->policy == DS_ON_START);
+    DsStatus st;
+    ds_status(d, &st);
+    ok("datos: la tabla incluida es válida, sin vencimiento", st.exists && st.valid && !st.user && isnan(st.expires));
+    near("datos: TT − UTC con la tabla incluida", (sas_leap_load(st.path), sas_tt_utc(sas_jd(2026, 1, 1, 0, 0, 0))), 69.184, 0);
+    /* una copia «bajada» con la línea de vencimiento y un segundo intercalar imaginario en 2030 */
+    const char *src = "/tmp/ephemerides-test-leap.dat";
+    FILE *in = fopen(st.path, "r"), *out = fopen(src, "w");
+    char line[256];
+    fputs("#  File expires on 28 June 2031\n", out);
+    while (fgets(line, sizeof line, in)) fputs(line, out);
+    fputs("    62683.0    1  7 2030       38\n", out);
+    fclose(in);
+    fclose(out);
+    char err[256];
+    ok("datos: se instala la copia nueva", ds_install(d, src, err, sizeof err));
+    ds_status(d, &st);
+    ok("datos: la copia del usuario tiene prioridad", st.user && st.valid);
+    near("datos: vencimiento leído", st.expires, sas_jd(2031, 6, 28, 0, 0, 0), 1e-6);
+    ok("datos: no venció", !ds_expired(&st));
+    near("datos: TT − UTC en 2031 con la copia nueva", sas_tt_utc(sas_jd(2031, 1, 1, 0, 0, 0)), 70.184, 0);
+    near("datos: TT − UTC en 2026 sigue igual", sas_tt_utc(sas_jd(2026, 1, 1, 0, 0, 0)), 69.184, 0);
+    /* un archivo que no es una tabla de segundos intercalares no se instala */
+    out = fopen(src, "w");
+    fputs("<html>Not found</html>\n", out);
+    fclose(out);
+    ok("datos: una página de error no se instala", !ds_install(d, src, err, sizeof err));
+    ds_status(d, &st);
+    ok("datos: sigue la copia buena", st.user && st.valid);
+    ok("datos: volver al incluido", ds_revert(d));
+    ds_status(d, &st);
+    ok("datos: de nuevo la incluida", !st.user && st.valid);
+    near("datos: TT − UTC en 2031 con la incluida", sas_tt_utc(sas_jd(2031, 1, 1, 0, 0, 0)), 69.184, 0);
+    for (int i = 0; i < ds_count(); i++) {
+        ds_status(ds_at(i), &st);
+        char what[96];
+        snprintf(what, sizeof what, "datos: %s incluido y válido", ds_at(i)->id);
+        ok(what, st.exists && st.valid);
+    }
+    unlink(src);
+}
+
 int main(int argc, char **argv)
 {
     const char *data = argc > 1 ? argv[1] : "data";
@@ -287,6 +390,8 @@ int main(int argc, char **argv)
     test_meeus();
     test_night();
     test_plan();
+    test_profile();
+    test_datasets(data);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     return fails ? 1 : 0;
 }

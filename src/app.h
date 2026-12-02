@@ -6,6 +6,7 @@
 #include <gtk/gtk.h>
 #include "../core/night.h"
 #include "settings.h"
+#include "../core/datasets.h"
 
 #define EP_CARD_NIGHTS 21   /* las fichas de las próximas noches */
 
@@ -37,9 +38,13 @@ void ep_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((f
 int  ep_prefs_dialog(App *a);       /* 1 si cambió el sitio */
 void ep_keys_dialog(App *a);
 void ep_about_dialog(App *a);
+/* datadlg.c: Archivo → Datos */
+void ep_data_dialog(App *a);
 
 /* app.c */
 void app_apply_theme(App *a);
 void app_set_night(App *a, double jd);
+/* Después de bajar, cargar o volver al incluido un conjunto de datos: lo pone en uso y recalcula lo que dependa. */
+void app_data_changed(App *a, const Dataset *d);
 
 #endif

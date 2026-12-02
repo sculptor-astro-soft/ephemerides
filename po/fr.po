@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Ephemerides\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/issues\n"
-"POT-Creation-Date: 2026-12-02 13:25-0300\n"
+"POT-Creation-Date: 2026-12-02 14:48-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -13,6 +13,43 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: core/datasets.c:24
+#, c-format
+msgid "TAI − UTC = %.0f s desde el %04d-%02d-%02d"
+msgstr "TAI − UTC = %.0f s depuis le %04d-%02d-%02d"
+
+#: core/datasets.c:47 core/datasets.c:53 core/datasets.c:54
+#, c-format
+msgid "%d términos"
+msgstr "%d termes"
+
+#: core/datasets.c:58
+msgid "La Luna: ELP/MPP02 truncada"
+msgstr "La Lune : ELP/MPP02 tronquée"
+
+#: core/datasets.c:60
+msgid "Los planetas: VSOP87A truncada"
+msgstr "Les planètes : VSOP87A tronquée"
+
+#: core/datasets.c:62
+msgid "Segundos intercalares (TAI − UTC)"
+msgstr "Secondes intercalaires (TAI − UTC)"
+
+#: core/datasets.c:155
+#, c-format
+msgid "%s no es un archivo válido de «%s»"
+msgstr "%s n’est pas un fichier valide de « %s »"
+
+#: core/datasets.c:161
+#, c-format
+msgid "no se pudo crear la carpeta de %s"
+msgstr "impossible de créer le dossier de %s"
+
+#: core/datasets.c:165 core/datasets.c:178
+#, c-format
+msgid "no se pudo escribir %s"
+msgstr "impossible d’écrire %s"
 
 #: core/elp.c:88 core/vsop.c:58
 #, c-format
@@ -24,39 +61,39 @@ msgstr "impossible d'ouvrir : %s"
 msgid "%s: línea %d mal formada"
 msgstr "%s : ligne %d mal formée"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Sol"
 msgstr "Soleil"
 
-#: core/ephem.c:15 src/cli.c:116
+#: core/ephem.c:16 src/cli.c:119
 msgid "Luna"
 msgstr "Lune"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Mercurio"
 msgstr "Mercure"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Venus"
 msgstr "Vénus"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Marte"
 msgstr "Mars"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Júpiter"
 msgstr "Jupiter"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Saturno"
 msgstr "Saturne"
 
-#: core/ephem.c:15
+#: core/ephem.c:16
 msgid "Urano"
 msgstr "Uranus"
 
-#: core/ephem.c:16
+#: core/ephem.c:17
 msgid "Neptuno"
 msgstr "Neptune"
 
@@ -104,47 +141,47 @@ msgstr "Passage au méridien"
 msgid "Puesta"
 msgstr "Coucher"
 
-#: src/app.c:244
+#: src/app.c:245
 #, c-format
 msgid "Luna %d %%"
 msgstr "Lune %d %%"
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "de día"
 msgstr "jour"
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "crepúsculo civil"
 msgstr "crépuscule civil"
 
-#: src/app.c:293
+#: src/app.c:294
 msgid "crepúsculo náutico"
 msgstr "crépuscule nautique"
 
-#: src/app.c:294
+#: src/app.c:295
 msgid "crepúsculo astronómico"
 msgstr "crépuscule astronomique"
 
-#: src/app.c:294
+#: src/app.c:295
 msgid "noche cerrada"
 msgstr "nuit noire"
 
-#: src/app.c:296
+#: src/app.c:297
 #, c-format
 msgid "%s · Sol a %.1f° (%s) · Luna a %.0f°"
 msgstr "%s · Soleil à %.1f° (%s) · Lune à %.0f°"
 
-#: src/app.c:350
+#: src/app.c:351
 #, c-format
 msgid " · altura %.1f°, acimut %.1f° (%s)"
 msgstr " · hauteur %.1f°, azimut %.1f° (%s)"
 
-#: src/app.c:380
+#: src/app.c:381
 #, c-format
 msgid "<b>Noche del %s</b> (%s)"
 msgstr "<b>Nuit du %s</b> (%s)"
 
-#: src/app.c:387
+#: src/app.c:388
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -155,11 +192,11 @@ msgstr ""
 "%s\n"
 "heure locale %s%s"
 
-#: src/app.c:388
+#: src/app.c:389
 msgid " (del sistema)"
 msgstr " (du système)"
 
-#: src/app.c:396
+#: src/app.c:397
 #, c-format
 msgid ""
 "%s.\n"
@@ -168,7 +205,7 @@ msgstr ""
 "%s.\n"
 "Se lève %s · se couche %s"
 
-#: src/app.c:561
+#: src/app.c:562
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -177,7 +214,7 @@ msgstr ""
 "<b>%s</b>\n"
 "<small>aujourd’hui · Lune %d %%</small>"
 
-#: src/app.c:562
+#: src/app.c:563
 #, c-format
 msgid ""
 "<b>%s</b>\n"
@@ -186,156 +223,179 @@ msgstr ""
 "<b>%s</b>\n"
 "<small>Lune %d %%</small>"
 
-#: src/app.c:602
+#: src/app.c:603
 #, c-format
 msgid "Fecha no válida: %s (2026-12-24)"
 msgstr "Date non valide : %s (2026-12-24)"
 
-#: src/app.c:651
+#: src/app.c:623
+#, c-format
+msgid "«%s» se usará la próxima vez que se abra el programa."
+msgstr "« %s » sera utilisé à la prochaine ouverture du programme."
+
+#: src/app.c:632
+#, c-format
+msgid "Datos al día: «%s»."
+msgstr "Données à jour : « %s »."
+
+#: src/app.c:633
+#, c-format
+msgid "No se pudo bajar «%s»: %s"
+msgstr "Impossible de télécharger « %s » : %s"
+
+#: src/app.c:678
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:652
+#: src/app.c:679
 msgid "_Noche"
 msgstr "_Nuit"
 
-#: src/app.c:653
+#: src/app.c:680
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:654
+#: src/app.c:681
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:655
+#: src/app.c:682
 msgid "Ay_uda"
 msgstr "_Aide"
 
-#: src/app.c:656
+#: src/app.c:683
+msgid "_Datos…"
+msgstr "_Données…"
+
+#: src/app.c:683
+msgid "Los datos del programa: incluidos, bajados o cargados"
+msgstr "Les données du programme : incluses, téléchargées ou chargées"
+
+#: src/app.c:684
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:657
+#: src/app.c:685
 msgid "_Esta noche"
 msgstr "_Cette nuit"
 
-#: src/app.c:657
+#: src/app.c:685
 msgid "La noche de hoy (T)"
 msgstr "La nuit d’aujourd’hui (T)"
 
-#: src/app.c:658
+#: src/app.c:686
 msgid "Noche _anterior"
 msgstr "Nuit _précédente"
 
-#: src/app.c:658
+#: src/app.c:686
 msgid "La noche anterior (← o RePág)"
 msgstr "La nuit précédente (← ou Pg préc)"
 
-#: src/app.c:659
+#: src/app.c:687
 msgid "Noche _siguiente"
 msgstr "Nuit _suivante"
 
-#: src/app.c:659
+#: src/app.c:687
 msgid "La noche siguiente (→ o AvPág)"
 msgstr "La nuit suivante (→ ou Pg suiv)"
 
-#: src/app.c:660
+#: src/app.c:688
 msgid "_Sitio…"
 msgstr "_Site…"
 
-#: src/app.c:660
+#: src/app.c:688
 msgid "El lugar del observador y su hora (S)"
 msgstr "Le lieu de l’observateur et son heure (S)"
 
-#: src/app.c:661
+#: src/app.c:689
 msgid "_Pantalla completa"
 msgstr "_Plein écran"
 
-#: src/app.c:661
+#: src/app.c:689
 msgid "P o F11; Esc para salir"
 msgstr "P ou F11 ; Échap pour sortir"
 
-#: src/app.c:662
+#: src/app.c:690
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:662
+#: src/app.c:690
 msgid "Sitio, hora local, idioma, tema"
 msgstr "Site, heure locale, langue, thème"
 
-#: src/app.c:663
+#: src/app.c:691
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:664
+#: src/app.c:692
 msgid "_Acerca de Ephemerides"
 msgstr "_À propos d’Ephemerides"
 
-#: src/app.c:668
+#: src/app.c:696
 msgid "Visión _nocturna"
 msgstr "Vision de _nuit"
 
-#: src/app.c:668
+#: src/app.c:696
 msgid "Rojo sobre negro (V o F12)"
 msgstr "Rouge sur noir (V ou F12)"
 
-#: src/app.c:785
+#: src/app.c:813
 msgid "Esta noche"
 msgstr "Cette nuit"
 
-#: src/app.c:785
+#: src/app.c:813
 msgid "Anterior"
 msgstr "Précédente"
 
-#: src/app.c:786
+#: src/app.c:814
 msgid "Siguiente"
 msgstr "Suivante"
 
-#: src/app.c:786 src/app.c:884
+#: src/app.c:814 src/app.c:912
 msgid "Sitio"
 msgstr "Site"
 
-#: src/app.c:786 src/app.c:878
+#: src/app.c:814 src/app.c:906
 msgid "Noche"
 msgstr "Nuit"
 
-#: src/app.c:820
+#: src/app.c:848
 msgid "Noches"
 msgstr "Nuits"
 
-#: src/app.c:842 src/cli.c:100
+#: src/app.c:870 src/cli.c:103
 msgid "Hora"
 msgstr "Heure"
 
-#: src/app.c:843 src/cli.c:101
+#: src/app.c:871 src/cli.c:104
 msgid "Evento"
 msgstr "Événement"
 
-#: src/app.c:844 src/cli.c:102
+#: src/app.c:872 src/cli.c:105
 msgid "Objeto"
 msgstr "Objet"
 
-#: src/app.c:845 src/cli.c:103
+#: src/app.c:873 src/cli.c:106
 msgid "Altura"
 msgstr "Hauteur"
 
-#: src/app.c:846 src/cli.c:103
+#: src/app.c:874 src/cli.c:106
 msgid "Acimut"
 msgstr "Azimut"
 
-#: src/app.c:870
+#: src/app.c:898
 msgid "La fecha de la tarde: 2026-12-24 (F)"
 msgstr "La date du soir : 2026-12-24 (F)"
 
-#: src/app.c:887
+#: src/app.c:915
 msgid "La Luna"
 msgstr "La Lune"
 
-#: src/app.c:889
+#: src/app.c:917
 msgid "Planetas"
 msgstr "Planètes"
 
-#: src/app.c:922
+#: src/app.c:950
 msgid ""
 "La noche y sus eventos para el sitio del observador: crepúsculos, la Luna y "
 "los planetas, y más adelante eclipses y ocultaciones."
@@ -343,15 +403,15 @@ msgstr ""
 "La nuit et ses événements pour le site de l’observateur : crépuscules, la "
 "Lune et les planètes, et plus tard éclipses et occultations."
 
-#: src/app.c:925
+#: src/app.c:953
 msgid "Leyendo la Luna (ELP/MPP02) y los planetas (VSOP87)…"
 msgstr "Lecture de la Lune (ELP/MPP02) et des planètes (VSOP87)…"
 
-#: src/app.c:928
+#: src/app.c:956
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:932
+#: src/app.c:960
 #, c-format
 msgid ""
 "No se pudieron leer las series de la Luna y los planetas:\n"
@@ -360,20 +420,20 @@ msgstr ""
 "Impossible de lire les séries de la Lune et des planètes :\n"
 "%s"
 
-#: src/app.c:935
+#: src/app.c:963
 msgid "Calculando la noche…"
 msgstr "Calcul de la nuit…"
 
-#: src/app.c:953
+#: src/app.c:982
 #, c-format
 msgid "Ephemerides %s — F1 muestra las teclas%s"
 msgstr "Ephemerides %s — F1 affiche les touches%s"
 
-#: src/app.c:954
+#: src/app.c:983
 msgid " · sitio de omisión: Montevideo (Sitio… para cambiarlo)"
 msgstr " · site par défaut : Montevideo (Site… pour le changer)"
 
-#: src/cli.c:19
+#: src/cli.c:20
 #, c-format
 msgid ""
 "Ephemerides %s — la noche y sus eventos.\n"
@@ -384,7 +444,9 @@ msgid ""
 "                              tránsitos y puestas, y la mejor hora de cada planeta\n"
 "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
 "  --tz HORAS                  diferencia de la hora local con UTC (por defecto la del sistema)\n"
-"  --data DIR                  carpeta de los datos del programa (series de la Luna y los planetas)\n"
+"  --data DIR                  carpeta de los datos incluidos (series de la Luna y los planetas)\n"
+"  --data-status               qué datos usa: la copia incluida o la propia, su contenido y vencimiento\n"
+"  --update-data [ID]          baja los datos que cambian seguido (todos, o solo ID) con curl o wget\n"
 "  --version, --help\n"
 "\n"
 "FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 23:30\" (hora local); por defecto, hoy.\n"
@@ -398,13 +460,15 @@ msgstr ""
 "                              passages et couchers, et la meilleure heure de chaque planète\n"
 "  --site LAT,LON[,ALT]        site de l'observateur (par défaut celui des Préférences)\n"
 "  --tz HEURES                 décalage de l'heure locale avec UTC (par défaut celui du système)\n"
-"  --data DIR                  dossier des données du programme (séries de la Lune et des planètes)\n"
+"  --data DIR                  dossier des données incluses (séries de la Lune et des planètes)\n"
+"  --data-status               quelles données il utilise : la copie incluse ou la propre, contenu et expiration\n"
+"  --update-data [ID]          télécharge les données qui changent souvent (toutes, ou seulement ID) avec curl ou wget\n"
 "  --version, --help\n"
 "\n"
 "DATE : 2026-12-24 (la nuit qui commence ce soir-là) ou \"2026-12-24 23:30\" (heure locale) ; par défaut, aujourd'hui.\n"
 "Longitudes du site positives vers l'Est (Montevideo : -34.90,-56.16).\n"
 
-#: src/cli.c:98
+#: src/cli.c:101
 #, c-format
 msgid ""
 "Noche del %s · %s (%s) · hora local %s\n"
@@ -413,7 +477,7 @@ msgstr ""
 "Nuit du %s · %s (%s) · heure locale %s\n"
 "\n"
 
-#: src/cli.c:99
+#: src/cli.c:102
 #, c-format
 msgid ""
 "Noche del %s · %s · hora local %s\n"
@@ -422,146 +486,323 @@ msgstr ""
 "Nuit du %s · %s · heure locale %s\n"
 "\n"
 
-#: src/cli.c:117
+#: src/cli.c:120
 msgid "Planetas (la mejor hora de la noche):"
 msgstr "Planètes (la meilleure heure de la nuit) :"
 
-#: src/cli.c:139
+#: src/cli.c:144 src/datadlg.c:57
+#, c-format
+msgid "venció el %04d-%02d-%02d"
+msgstr "expiré le %04d-%02d-%02d"
+
+#: src/cli.c:147
+#, c-format
+msgid "               copia: %s (%s)\n"
+msgstr "               copie : %s (%s)\n"
+
+#: src/cli.c:147
+msgid "propia"
+msgstr "propre"
+
+#: src/cli.c:147
+msgid "incluida"
+msgstr "incluse"
+
+#: src/cli.c:148
+#, c-format
+msgid "               contenido: %s · vence: %s\n"
+msgstr "               contenu : %s · expire : %s\n"
+
+#: src/cli.c:148 src/datadlg.c:60
+msgid "no válida"
+msgstr "non valide"
+
+#: src/cli.c:149
+#, c-format
+msgid "               se baja de: %s\n"
+msgstr "               téléchargé de : %s\n"
+
+#: src/cli.c:162
+#, c-format
+msgid "%s: al día\n"
+msgstr "%s : à jour\n"
+
+#: src/cli.c:165
+#, c-format
+msgid "ephemerides: no hay datos «%s» (ver --data-status)\n"
+msgstr "ephemerides : pas de données « %s » (voir --data-status)\n"
+
+#: src/cli.c:178
 #, c-format
 msgid "ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"
 msgstr "ephemerides : site non valide : %s (LAT,LON[,ALT])\n"
 
-#: src/cli.c:151
+#: src/cli.c:192
 #, c-format
 msgid "ephemerides: fecha no válida: %s\n"
 msgstr "ephemerides : date non valide : %s\n"
 
-#: src/dialogs.c:66
+#: src/datadlg.c:26
+msgid "con el programa"
+msgstr "avec le programme"
+
+#: src/datadlg.c:27
+msgid "al iniciar, si venció"
+msgstr "au démarrage, si expiré"
+
+#: src/datadlg.c:28
+msgid "a demanda"
+msgstr "à la demande"
+
+#: src/datadlg.c:46
+msgid "falta"
+msgstr "manquant"
+
+#: src/datadlg.c:50
+#, c-format
+msgid "la propia, del %s"
+msgstr "la propre, du %s"
+
+#: src/datadlg.c:51
+msgid "la incluida"
+msgstr "l’incluse"
+
+#: src/datadlg.c:98
+#, c-format
+msgid "Se bajó «%s»."
+msgstr "« %s » a été téléchargé."
+
+#: src/datadlg.c:112
+msgid "Hace falta curl o wget para bajar datos."
+msgstr "Il faut curl ou wget pour télécharger des données."
+
+#: src/datadlg.c:114
+#, c-format
+msgid "Bajando %s…"
+msgstr "Téléchargement de %s…"
+
+#: src/datadlg.c:125
+msgid "Cargar desde un archivo"
+msgstr "Charger depuis un fichier"
+
+#: src/datadlg.c:132
+#, c-format
+msgid "«%s» cargado desde %s."
+msgstr "« %s » chargé depuis %s."
+
+#: src/datadlg.c:151
+msgid "De vuelta a la copia incluida."
+msgstr "Retour à la copie incluse."
+
+#: src/datadlg.c:166 src/datadlg.c:185
+msgid "Datos"
+msgstr "Données"
+
+#: src/datadlg.c:173
+msgid ""
+"<small>Lo que cambia poco viene con el programa y se renueva con él. Lo que "
+"cambia seguido se baja (al iniciar o cuando lo pidas), y cualquier conjunto "
+"se puede cargar desde un archivo. La copia propia tiene prioridad sobre la "
+"incluida.</small>"
+msgstr ""
+"<small>Ce qui change peu vient avec le programme et se renouvelle avec lui. "
+"Ce qui change souvent se télécharge (au démarrage ou à la demande), et tout "
+"jeu peut être chargé depuis un fichier. La copie propre a priorité sur "
+"l’incluse.</small>"
+
+#: src/datadlg.c:186
+msgid "Copia en uso"
+msgstr "Copie utilisée"
+
+#: src/datadlg.c:187
+msgid "Contenido"
+msgstr "Contenu"
+
+#: src/datadlg.c:188
+msgid "Vence"
+msgstr "Expire"
+
+#: src/datadlg.c:189
+msgid "Se renueva"
+msgstr "Renouvellement"
+
+#: src/datadlg.c:198
+msgid "Bajar ahora"
+msgstr "Télécharger maintenant"
+
+#: src/datadlg.c:199
+msgid "Cargar desde un archivo…"
+msgstr "Charger depuis un fichier…"
+
+#: src/datadlg.c:200
+msgid "Volver al incluido"
+msgstr "Revenir à l’inclus"
+
+#: src/datadlg.c:208
+msgid "Bajar al iniciar lo que cambia seguido"
+msgstr "Télécharger au démarrage ce qui change souvent"
+
+#: src/datadlg.c:211
+#, c-format
+msgid "Copias propias en %s"
+msgstr "Copies propres dans %s"
+
+#: src/datadlg.c:225
+msgid "Esperando que termine la descarga…"
+msgstr "En attente de la fin du téléchargement…"
+
+#: src/dialogs.c:127
 msgid "Preferencias"
 msgstr "Préférences"
 
-#: src/dialogs.c:72
-msgid "Sitio del observador"
-msgstr "Site de l’observateur"
+#: src/dialogs.c:139
+msgid "Observador y sitio (compartidos con las otras apps de la familia)"
+msgstr ""
+"Observateur et site (partagés avec les autres applications de la famille)"
 
-#: src/dialogs.c:79
+#: src/dialogs.c:146
+msgid "Observador:"
+msgstr "Observateur :"
+
+#: src/dialogs.c:150
+msgid "Quitar"
+msgstr "Retirer"
+
+#: src/dialogs.c:151
+msgid "Quita el sitio elegido de la lista"
+msgstr "Retire le site choisi de la liste"
+
+#: src/dialogs.c:154
+msgid "Sitios guardados:"
+msgstr "Sites enregistrés :"
+
+#: src/dialogs.c:155
 msgid "Nombre:"
 msgstr "Nom :"
 
-#: src/dialogs.c:81
+#: src/dialogs.c:156
+msgid "Con otro nombre se guarda como un sitio nuevo"
+msgstr "Avec un autre nom, il est enregistré comme un nouveau site"
+
+#: src/dialogs.c:157
 msgid "Latitud (°, sur negativa):"
 msgstr "Latitude (°, sud négative) :"
 
-#: src/dialogs.c:82
+#: src/dialogs.c:158
 msgid "Longitud (°, oeste negativa):"
 msgstr "Longitude (°, ouest négative) :"
 
-#: src/dialogs.c:83
+#: src/dialogs.c:159
 msgid "Altura (m):"
 msgstr "Altitude (m) :"
 
-#: src/dialogs.c:84
+#: src/dialogs.c:160
 msgid "La hora local del sistema"
 msgstr "L’heure locale du système"
 
-#: src/dialogs.c:86
+#: src/dialogs.c:161
 msgid "Hora local:"
 msgstr "Heure locale :"
 
-#: src/dialogs.c:92
+#: src/dialogs.c:165
 msgid "Diferencia con UTC (h):"
 msgstr "Décalage avec UTC (h) :"
 
-#: src/dialogs.c:94
+#: src/dialogs.c:171
 msgid "Programa"
 msgstr "Programme"
 
-#: src/dialogs.c:100 src/i18n.c:128
+#: src/dialogs.c:177 src/i18n.c:128
 msgid "Idioma:"
 msgstr "Langue :"
 
-#: src/dialogs.c:101
+#: src/dialogs.c:178
 msgid "Sur arriba (hemisferio sur)"
 msgstr "Sud en haut (hémisphère sud)"
 
-#: src/dialogs.c:104
+#: src/dialogs.c:181
 msgid "Tema «Clásico Unix» (Motif / NeXT)"
 msgstr "Thème « Unix classique » (Motif / NeXT)"
 
-#: src/dialogs.c:107
+#: src/dialogs.c:184
 msgid "Mostrar la presentación al iniciar"
 msgstr "Afficher la présentation au démarrage"
 
-#: src/dialogs.c:117
+#: src/dialogs.c:194
 msgid "Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."
 msgstr ""
 "Vérifiez la latitude (−90 à 90), la longitude (−180 à 180) et l’altitude."
 
-#: src/dialogs.c:143
+#: src/dialogs.c:213
+#, c-format
+msgid "No se pudo guardar el perfil compartido en %s."
+msgstr "Impossible d’enregistrer le profil partagé dans %s."
+
+#: src/dialogs.c:231
 msgid "esta noche"
 msgstr "cette nuit"
 
-#: src/dialogs.c:144
+#: src/dialogs.c:232
 msgid "← / →"
 msgstr "← / →"
 
-#: src/dialogs.c:144
+#: src/dialogs.c:232
 msgid "la noche anterior / siguiente (también RePág / AvPág)"
 msgstr "la nuit précédente / suivante (aussi Pg préc / Pg suiv)"
 
-#: src/dialogs.c:145
+#: src/dialogs.c:233
 msgid "↑ / ↓"
 msgstr "↑ / ↓"
 
-#: src/dialogs.c:145
+#: src/dialogs.c:233
 msgid "el evento anterior / siguiente"
 msgstr "l’événement précédent / suivant"
 
-#: src/dialogs.c:146
+#: src/dialogs.c:234
 msgid "escribir una fecha"
 msgstr "saisir une date"
 
-#: src/dialogs.c:147
+#: src/dialogs.c:235
 msgid "el sitio y la hora local"
 msgstr "le site et l’heure locale"
 
-#: src/dialogs.c:148
+#: src/dialogs.c:236
 msgid "clic en la franja"
 msgstr "clic sur la bande"
 
-#: src/dialogs.c:148
+#: src/dialogs.c:236
 msgid "el evento más cercano a esa hora"
 msgstr "l’événement le plus proche de cette heure"
 
-#: src/dialogs.c:149
+#: src/dialogs.c:237
 msgid "V / F12"
 msgstr "V / F12"
 
-#: src/dialogs.c:149
+#: src/dialogs.c:237
 msgid "visión nocturna"
 msgstr "vision de nuit"
 
-#: src/dialogs.c:149
+#: src/dialogs.c:237
 msgid "P / F11"
 msgstr "P / F11"
 
-#: src/dialogs.c:149
+#: src/dialogs.c:237
 msgid "pantalla completa"
 msgstr "plein écran"
 
-#: src/dialogs.c:150
+#: src/dialogs.c:238
 msgid "Esc"
 msgstr "Échap"
 
-#: src/dialogs.c:150
+#: src/dialogs.c:238
 msgid "salir de la pantalla completa, o soltar el evento"
 msgstr "quitter le plein écran, ou lâcher l’événement"
 
-#: src/dialogs.c:150
+#: src/dialogs.c:238
 msgid "salir"
 msgstr "quitter"
 
-#: src/dialogs.c:159
+#: src/dialogs.c:247
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
@@ -569,11 +810,11 @@ msgstr ""
 "\n"
 "Les touches d'une lettre n'agissent pas pendant la saisie dans un champ."
 
-#: src/dialogs.c:161
+#: src/dialogs.c:249
 msgid "Teclas"
 msgstr "Touches"
 
-#: src/dialogs.c:171
+#: src/dialogs.c:259
 #, c-format
 msgid ""
 "Ephemerides %s\n"
@@ -593,6 +834,30 @@ msgstr ""
 "Sculptor Astro Soft · logiciel libre, GPL v3 ou ultérieure.\n"
 "La Lune d’ELP/MPP02 (Chapront et Francou) et les planètes de VSOP87A (Bretagnon et Francou), avec précession, nutation, aberration et temps de lumière. Libration, anneaux de Saturne et satellites de Jupiter d’après J. Meeus, Astronomical Algorithms.\n"
 "Réunit Star Planner et Ephem Calc d’Android."
+
+#: src/download.c:46
+#, c-format
+msgid "no se pudo bajar %s (sin red, o el servidor no respondió)"
+msgstr ""
+"impossible de télécharger %s (pas de réseau, ou le serveur n’a pas répondu)"
+
+#: src/download.c:48
+#, c-format
+msgid ""
+"lo que llegó de %s no es un archivo válido de «%s»; sigue la copia anterior"
+msgstr ""
+"ce qui est arrivé de %s n’est pas un fichier valide de « %s » ; la copie "
+"précédente reste"
+
+#: src/download.c:95
+#, c-format
+msgid "«%s» viene con el programa y no se baja"
+msgstr "« %s » vient avec le programme et ne se télécharge pas"
+
+#: src/download.c:99
+#, c-format
+msgid "hace falta curl o wget para bajar datos"
+msgstr "il faut curl ou wget pour télécharger des données"
 
 #: src/i18n.c:95
 msgid "Automático (el del sistema)"
@@ -721,1674 +986,3 @@ msgstr "Démarrage…"
 #: src/splash.c:195
 msgid "Listo."
 msgstr "Prêt."
-
-#~ msgid "BMP vacío o demasiado grande"
-#~ msgstr "BMP vide ou trop grand"
-
-#, c-format
-#~ msgid "sin memoria"
-#~ msgstr "mémoire insuffisante"
-
-#~ msgid "no se pudo leer el archivo"
-#~ msgstr "impossible de lire le fichier"
-
-#~ msgid "no es un BMP"
-#~ msgstr "ce n'est pas un BMP"
-
-#~ msgid "cabecera BMP desconocida"
-#~ msgstr "en-tête BMP inconnu"
-
-#~ msgid "dimensiones BMP inválidas"
-#~ msgstr "dimensions BMP invalides"
-
-#~ msgid "BMP de esta profundidad todavía no soportado (se leen 8, 24 y 32 bits)"
-#~ msgstr ""
-#~ "BMP de cette profondeur pas encore pris en charge (on lit 8, 24 et 32 bits)"
-
-#~ msgid "BMP comprimido no soportado"
-#~ msgstr "BMP compressé non pris en charge"
-
-#~ msgid "BMP truncado"
-#~ msgstr "BMP tronqué"
-
-#~ msgid "imagen leída de un BMP de 8 bits por canal"
-#~ msgstr "image lue d'un BMP de 8 bits par canal"
-
-#~ msgid "cráter"
-#~ msgstr "cratère"
-
-#~ msgid "cráter satélite"
-#~ msgstr "cratère satellite"
-
-#~ msgid "mar"
-#~ msgstr "mer"
-
-#~ msgid "océano"
-#~ msgstr "océan"
-
-#~ msgid "lago"
-#~ msgstr "lac"
-
-#~ msgid "bahía"
-#~ msgstr "baie"
-
-#~ msgid "pantano"
-#~ msgstr "marais"
-
-#~ msgid "monte"
-#~ msgstr "mont"
-
-#~ msgid "promontorio"
-#~ msgstr "promontoire"
-
-#~ msgid "valle"
-#~ msgstr "vallée"
-
-#~ msgid "rima"
-#~ msgstr "rainure"
-
-#~ msgid "dorso"
-#~ msgstr "dorsum"
-
-#~ msgid "escarpe"
-#~ msgstr "escarpement"
-
-#~ msgid "cadena de cráteres"
-#~ msgstr "chaîne de cratères"
-
-#~ msgid "llanura"
-#~ msgstr "plaine"
-
-#~ msgid "formación de albedo"
-#~ msgstr "formation d'albédo"
-
-#~ msgid "nombre de astronautas"
-#~ msgstr "nom d'astronaute"
-
-#~ msgid "estación"
-#~ msgstr "station"
-
-#~ msgid "formación"
-#~ msgstr "formation"
-
-#, c-format
-#~ msgid "archivo vacío: %s"
-#~ msgstr "fichier vide : %s"
-
-#, c-format
-#~ msgid "no se pudo leer: %s"
-#~ msgstr "lecture impossible : %s"
-
-#, c-format
-#~ msgid "cabecera demasiado larga%s"
-#~ msgstr "en-tête trop long%s"
-
-#, c-format
-#~ msgid "no es un archivo FITS%s"
-#~ msgstr "ce n'est pas un fichier FITS%s"
-
-#~ msgid "cabecera sin END"
-#~ msgstr "en-tête sans END"
-
-#, c-format
-#~ msgid "BITPIX inválido%s"
-#~ msgstr "BITPIX invalide%s"
-
-#, c-format
-#~ msgid "NAXIS inválido%s"
-#~ msgstr "NAXIS invalide%s"
-
-#, c-format
-#~ msgid "PCOUNT o GCOUNT inválidos%s"
-#~ msgstr "PCOUNT ou GCOUNT invalides%s"
-
-#, c-format
-#~ msgid "NAXISn negativo%s"
-#~ msgstr "NAXISn négatif%s"
-
-#, c-format
-#~ msgid "tamaño desbordado%s"
-#~ msgstr "dépassement de taille%s"
-
-#, c-format
-#~ msgid "imagen comprimida (fpack): todavía no soportada%s"
-#~ msgstr "image compressée (fpack) : pas encore prise en charge%s"
-
-#, c-format
-#~ msgid "la HDU pedida no es una imagen%s"
-#~ msgstr "la HDU demandée n'est pas une image%s"
-
-#, c-format
-#~ msgid "el archivo no tiene una imagen de 2 ejes%s"
-#~ msgstr "le fichier n'a pas d'image à 2 axes%s"
-
-#~ msgid "cubo de datos: se lee solo el primer plano"
-#~ msgstr "cube de données : seul le premier plan est lu"
-
-#, c-format
-#~ msgid "no es un archivo común%s"
-#~ msgstr "ce n'est pas un fichier ordinaire%s"
-
-#, c-format
-#~ msgid "imagen demasiado grande o sin memoria%s"
-#~ msgstr "image trop grande ou mémoire insuffisante%s"
-
-#~ msgid "archivo truncado: faltan datos, completados con NaN"
-#~ msgstr "fichier tronqué : données manquantes, complétées par NaN"
-
-#, c-format
-#~ msgid "sin memoria%s"
-#~ msgstr "mémoire insuffisante%s"
-
-#, c-format
-#~ msgid "imagen demasiado grande%s"
-#~ msgstr "image trop grande%s"
-
-#, c-format
-#~ msgid "no se pudo escribir: %s"
-#~ msgstr "impossible d'écrire : %s"
-
-#, c-format
-#~ msgid "error al escribir: %s"
-#~ msgstr "erreur d'écriture : %s"
-
-#, c-format
-#~ msgid "selenographia: sin memoria\n"
-#~ msgstr "selenographia : mémoire insuffisante\n"
-
-#~ msgid "(sin nombre)"
-#~ msgstr "(sans nom)"
-
-#, c-format
-#~ msgid "muy pocos puntos de limbo (%d)"
-#~ msgstr "trop peu de points du limbe (%d)"
-
-#, c-format
-#~ msgid "no se ve el limbo"
-#~ msgstr "le limbe n'est pas visible"
-
-#, c-format
-#~ msgid "los puntos no forman un arco de limbo"
-#~ msgstr "les points ne forment pas un arc de limbe"
-
-#, c-format
-#~ msgid "no se ve el limbo (arco demasiado corto)"
-#~ msgstr "le limbe n'est pas visible (arc trop court)"
-
-#, c-format
-#~ msgid "arco de %.0f°: el radio libre es poco confiable"
-#~ msgstr "arc de %.0f° : le rayon libre est peu fiable"
-
-#, c-format
-#~ msgid "formato no reconocido (se leen FITS y BMP)"
-#~ msgstr "format non reconnu (on lit FITS et BMP)"
-
-#~ msgid "Cámara a foco primario"
-#~ msgstr "Caméra au foyer"
-
-#~ msgid "Afocal (ocular + celular)"
-#~ msgstr "Afocal (oculaire + téléphone)"
-
-#~ msgid "Visual (dibujo)"
-#~ msgstr "Visuel (dessin)"
-
-#, c-format
-#~ msgid "no se pudo escribir %s: %s"
-#~ msgstr "impossible d'écrire %s : %s"
-
-#, c-format
-#~ msgid "no se pudo escribir %s"
-#~ msgstr "impossible d'écrire %s"
-
-#, c-format
-#~ msgid "no hay observation.json en %s"
-#~ msgstr "pas de observation.json dans %s"
-
-#, c-format
-#~ msgid "la observación está sellada"
-#~ msgstr "l'observation est scellée"
-
-#, c-format
-#~ msgid "la imagen mide %d×%d y el sensor de «%s» %d×%d: es de otro instrumento"
-#~ msgstr ""
-#~ "l'image fait %d×%d et le capteur de « %s » %d×%d : elle vient d'un autre "
-#~ "instrument"
-
-#, c-format
-#~ msgid "FOCALLEN = %.0f mm y «%s» tiene %.0f mm: es de otro instrumento"
-#~ msgstr ""
-#~ "FOCALLEN = %.0f mm et « %s » a %.0f mm : elle vient d'un autre instrument"
-
-#, c-format
-#~ msgid "XPIXSZ = %.2f µm y «%s» tiene %.2f µm: es de otro instrumento"
-#~ msgstr ""
-#~ "XPIXSZ = %.2f µm et « %s » a %.2f µm : elle vient d'un autre instrument"
-
-#, c-format
-#~ msgid "Limbo y %d formación(es): residuo %.1f px"
-#~ msgstr "Limbe et %d formation(s) : résidu %.1f px"
-
-#, c-format
-#~ msgid "Las formaciones marcadas no alcanzan para ubicar la imagen"
-#~ msgstr "Les formations marquées ne suffisent pas pour placer l'image"
-
-#, c-format
-#~ msgid "%d formaciones%s: residuo %.1f px%s"
-#~ msgstr "%d formations%s : résidu %.1f px%s"
-
-#~ msgid ", escala del instrumento"
-#~ msgstr ", échelle de l'instrument"
-
-#~ msgid " · imagen espejada"
-#~ msgstr " · image en miroir"
-
-#, c-format
-#~ msgid "Limbo ubicado; falta el giro: marcá una formación conocida"
-#~ msgstr "Limbe placé ; il manque la rotation : marquez une formation connue"
-
-#, c-format
-#~ msgid "Falta otra formación (o el limbo) para ubicar la imagen"
-#~ msgstr "Il faut une autre formation (ou le limbe) pour placer l'image"
-
-#, c-format
-#~ msgid "Sin ubicar: buscá el limbo o marcá dos formaciones"
-#~ msgstr "Non placée : cherchez le limbe ou marquez deux formations"
-
-#, c-format
-#~ msgid " · %d formación(es) del otro lado de la Luna, ignoradas"
-#~ msgstr " · %d formation(s) de l'autre côté de la Lune, ignorée(s)"
-
-#~ msgid "Lineal"
-#~ msgstr "Linéaire"
-
-#~ msgid "Raíz"
-#~ msgstr "Racine"
-
-#~ msgid "Logarítmica"
-#~ msgstr "Logarithmique"
-
-#~ msgid "Asinh"
-#~ msgstr "Asinh"
-
-#~ msgid "Ecualización"
-#~ msgstr "Égalisation"
-
-#~ msgid "Mín/Máx"
-#~ msgstr "Min/Max"
-
-#~ msgid "Auto"
-#~ msgstr "Auto"
-
-#~ msgid "Débil"
-#~ msgstr "Faible"
-
-#~ msgid "Brillante"
-#~ msgstr "Brillant"
-
-#~ msgid "Planetario"
-#~ msgstr "Planétaire"
-
-#~ msgid "enero"
-#~ msgstr "janvier"
-
-#~ msgid "febrero"
-#~ msgstr "février"
-
-#~ msgid "marzo"
-#~ msgstr "mars"
-
-#~ msgid "abril"
-#~ msgstr "avril"
-
-#~ msgid "mayo"
-#~ msgstr "mai"
-
-#~ msgid "junio"
-#~ msgstr "juin"
-
-#~ msgid "julio"
-#~ msgstr "juillet"
-
-#~ msgid "agosto"
-#~ msgstr "août"
-
-#~ msgid "septiembre"
-#~ msgstr "septembre"
-
-#~ msgid "octubre"
-#~ msgstr "octobre"
-
-#~ msgid "noviembre"
-#~ msgstr "novembre"
-
-#~ msgid "diciembre"
-#~ msgstr "décembre"
-
-#, c-format
-#~ msgid ""
-#~ "MARCAR — clic sobre una formación conocida y elegí su nombre · Esc termina"
-#~ msgstr ""
-#~ "MARQUER — cliquez sur une formation connue et choisissez son nom · Échap "
-#~ "termine"
-
-#, c-format
-#~ msgid "Sellada: solo se agregan notas (A)"
-#~ msgstr "Scellée : on ne peut qu'ajouter des notes (A)"
-
-#, c-format
-#~ msgid ""
-#~ "<b>%s</b> · edad %.1f d\n"
-#~ "Iluminada %.1f %%\n"
-#~ "Colongitud <b>%.2f°</b>\n"
-#~ "Sol en lat. %+.2f°\n"
-#~ "Libración l %+.2f° b %+.2f°\n"
-#~ "  <small>%s</small>\n"
-#~ "Eje %.2f° · semidiám. %.1f″"
-#~ msgstr ""
-#~ "<b>%s</b> · âge %.1f j\n"
-#~ "Éclairée %.1f %%\n"
-#~ "Colongitude <b>%.2f°</b>\n"
-#~ "Soleil à lat. %+.2f°\n"
-#~ "Libration l %+.2f° b %+.2f°\n"
-#~ "  <small>%s</small>\n"
-#~ "Axe %.2f° · demi-diam. %.1f″"
-
-#~ msgid "Creciente"
-#~ msgstr "Croissante"
-
-#~ msgid "Menguante"
-#~ msgstr "Décroissante"
-
-#, c-format
-#~ msgid ""
-#~ "\n"
-#~ "Altura %.1f° · azimut %.0f°\n"
-#~ "Sol a %.1f°\n"
-#~ "<small>Sale %s · tránsito %s · se pone %s UT</small>"
-#~ msgstr ""
-#~ "\n"
-#~ "Hauteur %.1f° · azimut %.0f°\n"
-#~ "Soleil à %.1f°\n"
-#~ "<small>Lever %s · passage %s · coucher %s TU</small>"
-
-#, c-format
-#~ msgid ""
-#~ "\n"
-#~ "<small>Geocéntrica: el sitio va en Preferencias</small>"
-#~ msgstr ""
-#~ "\n"
-#~ "<small>Géocentrique : le site se règle dans les Préférences</small>"
-
-#, c-format
-#~ msgid "Amanecer lunar: %d formaciones con sombras largas"
-#~ msgstr "Lever du Soleil lunaire : %d formations aux ombres longues"
-
-#, c-format
-#~ msgid "Atardecer lunar: %d formaciones con sombras largas"
-#~ msgstr "Coucher du Soleil lunaire : %d formations aux ombres longues"
-
-#, c-format
-#~ msgid ", %.1f km"
-#~ msgstr ", %.1f km"
-
-#~ msgid "del otro lado ahora"
-#~ msgstr "de l'autre côté maintenant"
-
-#~ msgid "de noche"
-#~ msgstr "de nuit"
-
-#, c-format
-#~ msgid "Sol a %.1f°"
-#~ msgstr "Soleil à %.1f°"
-
-#, c-format
-#~ msgid ""
-#~ "<b>%s</b>%s%s%s — %s%s · lat %+.2f° lon %+.2f° · %s · amanecer %s UT (col. "
-#~ "%.1f°) · atardecer %s UT (col. %.1f°)"
-#~ msgstr ""
-#~ "<b>%s</b>%s%s%s — %s%s · lat %+.2f° lon %+.2f° · %s · lever du Soleil %s TU "
-#~ "(col. %.1f°) · coucher %s TU (col. %.1f°)"
-
-#~ msgid "sin ubicar"
-#~ msgstr "non placée"
-
-#~ msgid "por el limbo"
-#~ msgstr "par le limbe"
-
-#~ msgid "por formaciones"
-#~ msgstr "par des formations"
-
-#~ msgid "a mano"
-#~ msgstr "à la main"
-
-#~ msgid ""
-#~ "<i>Sin observación abierta.\n"
-#~ "N crea una nueva.</i>"
-#~ msgstr ""
-#~ "<i>Aucune observation ouverte.\n"
-#~ "N en crée une nouvelle.</i>"
-
-#, c-format
-#~ msgid ""
-#~ "<b>%s UT</b>%s%s\n"
-#~ "%s\n"
-#~ "Seeing %s · transparencia %d%s"
-#~ msgstr ""
-#~ "<b>%s TU</b>%s%s\n"
-#~ "%s\n"
-#~ "Seeing %s · transparence %d%s"
-
-#~ msgid ""
-#~ "\n"
-#~ "<b>Sellada</b>"
-#~ msgstr ""
-#~ "\n"
-#~ "<b>Scellée</b>"
-
-#~ msgid "Elegí una imagen."
-#~ msgstr "Choisissez une image."
-
-#~ msgid "Sin imágenes: I importa."
-#~ msgstr "Pas d'images : I importe."
-
-#, c-format
-#~ msgid ""
-#~ "%s %d de %d: %s\n"
-#~ "Ubicada %s"
-#~ msgstr ""
-#~ "%s %d sur %d : %s\n"
-#~ "Placée %s"
-
-#~ msgid "Dibujo"
-#~ msgstr "Dessin"
-
-#~ msgid "Imagen"
-#~ msgstr "Image"
-
-#, c-format
-#~ msgid ""
-#~ "\n"
-#~ "Radio %.0f px · giro %.1f°%s\n"
-#~ "Residuo %.1f px"
-#~ msgstr ""
-#~ "\n"
-#~ "Rayon %.0f px · rotation %.1f°%s\n"
-#~ "Résidu %.1f px"
-
-#~ msgid " · espejada"
-#~ msgstr " · en miroir"
-
-#, c-format
-#~ msgid "No se pudo guardar: %s"
-#~ msgstr "Impossible d'enregistrer : %s"
-
-#, c-format
-#~ msgid "colongitud %03d°–%03d°"
-#~ msgstr "colongitude %03d°–%03d°"
-
-#~ msgid "(sin zona)"
-#~ msgstr "(sans zone)"
-
-#, c-format
-#~ msgid ""
-#~ "<b>%02d %s %04d %02d:%02d</b>\n"
-#~ "%s\n"
-#~ "col. %.1f° · %d imág.%s"
-#~ msgstr ""
-#~ "<b>%02d %s %04d %02d:%02d</b>\n"
-#~ "%s\n"
-#~ "col. %.1f° · %d img.%s"
-
-#~ msgid " · sellada"
-#~ msgstr " · scellée"
-
-#, c-format
-#~ msgid "Observación %s"
-#~ msgstr "Observation %s"
-
-#~ msgid "dibujo"
-#~ msgstr "dessin"
-
-#~ msgid "imagen"
-#~ msgstr "image"
-
-#, c-format
-#~ msgid "Leyendo %s…"
-#~ msgstr "Lecture de %s…"
-
-#, c-format
-#~ msgid "No se pudo leer %s: %s"
-#~ msgstr "Impossible de lire %s : %s"
-
-#, c-format
-#~ msgid "Imagen %d de %d: %s (%d×%d)"
-#~ msgstr "Image %d sur %d : %s (%d×%d)"
-
-#~ msgid "La observación está sellada."
-#~ msgstr "L'observation est scellée."
-
-#~ msgid "Importar dibujos"
-#~ msgstr "Importer des dessins"
-
-#~ msgid "Importar imágenes"
-#~ msgstr "Importer des images"
-
-#~ msgid "Imágenes (FITS, PNG, JPG, TIFF, BMP)"
-#~ msgstr "Images (FITS, PNG, JPG, TIFF, BMP)"
-
-#, c-format
-#~ msgid "Importando %s…"
-#~ msgstr "Importation de %s…"
-
-#, c-format
-#~ msgid ""
-#~ "No se importaron %d archivos:\n"
-#~ "\n"
-#~ "%s"
-#~ msgstr ""
-#~ "%d fichiers n'ont pas été importés :\n"
-#~ "\n"
-#~ "%s"
-
-#~ msgid "La escala del instrumento no se conoce: se busca con radio libre."
-#~ msgstr ""
-#~ "L'échelle de l'instrument est inconnue : recherche avec un rayon libre."
-
-#~ msgid "Buscando el limbo…"
-#~ msgstr "Recherche du limbe…"
-
-#~ msgid "N crea una observación nueva; 1 vuelve al mapa"
-#~ msgstr "N crée une nouvelle observation ; 1 revient à la carte"
-
-#~ msgid "No se pudo leer la imagen"
-#~ msgstr "Impossible de lire l'image"
-
-#~ msgid "Sin imágenes: I importa imágenes, D dibujos"
-#~ msgstr "Pas d'images : I importe des images, D des dessins"
-
-#, c-format
-#~ msgid "lat %+.2f° lon %+.2f° · Sol a %.1f°"
-#~ msgstr "lat %+.2f° lon %+.2f° · Soleil à %.1f°"
-
-#, c-format
-#~ msgid " · valor %.0f"
-#~ msgstr " · valeur %.0f"
-
-#, c-format
-#~ msgid " · lat %+.2f° lon %+.2f° · Sol a %.1f°"
-#~ msgstr " · lat %+.2f° lon %+.2f° · Soleil à %.1f°"
-
-#, c-format
-#~ msgid " · fuera del disco"
-#~ msgstr " · hors du disque"
-
-#, c-format
-#~ msgid "Ya hay %d formaciones marcadas en esta imagen."
-#~ msgstr "Il y a déjà %d formations marquées sur cette image."
-
-#~ msgid "Fecha inválida. Usá 2026-12-01 23:30 (hora universal)."
-#~ msgstr "Date non valable. Utilisez 2026-12-01 23:30 (temps universel)."
-
-#~ msgid "Primero abrí una imagen (pestaña Imágenes)."
-#~ msgstr "Ouvrez d'abord une image (onglet Images)."
-
-#~ msgid ""
-#~ "¿Sellar la observación?\n"
-#~ "\n"
-#~ "Después no se cambian las imágenes ni su ubicación; solo se agregan notas, cada una con su fecha."
-#~ msgstr ""
-#~ "Sceller l'observation ?\n"
-#~ "\n"
-#~ "Ensuite les images et leur placement ne changent plus ; on ne peut qu'ajouter des notes, chacune avec sa date."
-
-#, c-format
-#~ msgid ""
-#~ "¿Sacar «%s» de la observación?\n"
-#~ "\n"
-#~ "El archivo no se borra."
-#~ msgstr ""
-#~ "Retirer « %s » de l'observation ?\n"
-#~ "\n"
-#~ "Le fichier n'est pas effacé."
-
-#~ msgid "Exportar el mapa (PNG)"
-#~ msgstr "Exporter la carte (PNG)"
-
-#, c-format
-#~ msgid "Mapa guardado en %s"
-#~ msgstr "Carte enregistrée dans %s"
-
-#, c-format
-#~ msgid "No se pudo escribir %s"
-#~ msgstr "Impossible d'écrire %s"
-
-#~ msgid "_Observación"
-#~ msgstr "_Observation"
-
-#~ msgid "_Imagen"
-#~ msgstr "_Image"
-
-#~ msgid "_Mapa"
-#~ msgstr "_Carte"
-
-#~ msgid "_Nueva observación…"
-#~ msgstr "_Nouvelle observation…"
-
-#~ msgid "Observación nueva (N)"
-#~ msgstr "Nouvelle observation (N)"
-
-#~ msgid "_Importar imágenes…"
-#~ msgstr "_Importer des images…"
-
-#~ msgid "Imágenes de la observación: FITS, PNG, JPG, TIFF (I)"
-#~ msgstr "Images de l'observation : FITS, PNG, JPG, TIFF (I)"
-
-#~ msgid "Importar _dibujos…"
-#~ msgstr "Importer des _dessins…"
-
-#~ msgid "Dibujos al ocular escaneados o fotografiados (D)"
-#~ msgstr "Dessins à l'oculaire, scannés ou photographiés (D)"
-
-#~ msgid "_Exportar el mapa (PNG)…"
-#~ msgstr "_Exporter la carte (PNG)…"
-
-#~ msgid "_Instrumentos…"
-#~ msgstr "_Instruments…"
-
-#~ msgid "_Datos de la observación…"
-#~ msgstr "_Données de l'observation…"
-
-#~ msgid "Fecha, seeing, transparencia, zona y notas"
-#~ msgstr "Date, seeing, transparence, zone et notes"
-
-#~ msgid "Agregar una _nota…"
-#~ msgstr "Ajouter une _note…"
-
-#~ msgid "Nota fechada (A)"
-#~ msgstr "Note datée (A)"
-
-#~ msgid "_Sellar…"
-#~ msgstr "_Sceller…"
-
-#~ msgid "Cerrar la observación (C)"
-#~ msgstr "Fermer l'observation (C)"
-
-#~ msgid "Buscar el _limbo"
-#~ msgstr "Chercher le _limbe"
-
-#~ msgid "Con el radio de la efeméride y la escala del instrumento (L)"
-#~ msgstr "Avec le rayon des éphémérides et l'échelle de l'instrument (L)"
-
-#~ msgid "Buscar el limbo con radio _libre"
-#~ msgstr "Chercher le limbe avec un rayon _libre"
-
-#~ msgid "Para medir la escala con un arco largo o el disco entero"
-#~ msgstr "Pour mesurer l'échelle avec un long arc ou le disque entier"
-
-#~ msgid "_Marcar formación"
-#~ msgstr "_Marquer une formation"
-
-#~ msgid "Clic sobre una formación de la imagen y elegir su nombre (M)"
-#~ msgstr "Cliquez sur une formation de l'image et choisissez son nom (M)"
-
-#~ msgid "_Quitar las marcas"
-#~ msgstr "_Enlever les marques"
-
-#~ msgid "Sacar la imagen de la observación…"
-#~ msgstr "Retirer l'image de l'observation…"
-
-#~ msgid "_Ahora"
-#~ msgstr "_Maintenant"
-
-#~ msgid "El mapa a la hora actual (H)"
-#~ msgstr "La carte à l'heure actuelle (H)"
-
-#~ msgid "_Acercar"
-#~ msgstr "_Rapprocher"
-
-#~ msgid "A_lejar"
-#~ msgstr "_Éloigner"
-
-#~ msgid "_Todo"
-#~ msgstr "_Tout"
-
-#~ msgid "Orientación, observador, sitio, idioma"
-#~ msgstr "Orientation, observateur, site, langue"
-
-#~ msgid "_Acerca de Selenographia"
-#~ msgstr "À _propos de Selenographia"
-
-#~ msgid "_Grilla selenográfica"
-#~ msgstr "_Grille sélénographique"
-
-#~ msgid "Latitudes y longitudes selenográficas (G)"
-#~ msgstr "Latitudes et longitudes sélénographiques (G)"
-
-#~ msgid "_Contornos de cráteres"
-#~ msgstr "_Contours des cratères"
-
-#~ msgid "Los bordes de los cráteres (K)"
-#~ msgstr "Les bords des cratères (K)"
-
-#~ msgid "_Nombres"
-#~ msgstr "_Noms"
-
-#~ msgid "Nombres de la IAU (B)"
-#~ msgstr "Noms de l'UAI (B)"
-
-#~ msgid "_Terminador"
-#~ msgstr "_Terminateur"
-
-#~ msgid "El límite entre el día y la noche lunar (T)"
-#~ msgstr "La limite entre le jour et la nuit lunaires (T)"
-
-#~ msgid "_Libración"
-#~ msgstr "_Libration"
-
-#~ msgid "La flecha en el limbo que se asoma"
-#~ msgstr "La flèche sur le limbe qui se découvre"
-
-#~ msgid "Luna _realista (LRO)"
-#~ msgstr "Lune _réaliste (LRO)"
-
-#~ msgid "El mosaico de la NASA con relieve, o la Luna esquemática (R)"
-#~ msgstr "La mosaïque de la NASA avec le relief, ou la Lune schématique (R)"
-
-#~ msgid "_Sur arriba"
-#~ msgstr "_Sud en haut"
-
-#~ msgid "Norte o sur arriba (S)"
-#~ msgstr "Nord ou sud en haut (S)"
-
-#~ msgid "_Espejo E-O (diagonal)"
-#~ msgstr "_Miroir E-O (renvoi coudé)"
-
-#~ msgid "La imagen espejada por la diagonal (E)"
-#~ msgstr "L'image en miroir par le renvoi coudé (E)"
-
-#~ msgid "La Luna del momento (1)"
-#~ msgstr "La Lune du moment (1)"
-
-#~ msgid "La imagen con los nombres encima (2)"
-#~ msgstr "L'image avec les noms dessus (2)"
-
-#~ msgid "Nueva"
-#~ msgstr "Nouvelle"
-
-#~ msgid "Importar"
-#~ msgstr "Importer"
-
-#~ msgid "Ahora"
-#~ msgstr "Maintenant"
-
-#~ msgid "Limbo"
-#~ msgstr "Limbe"
-
-#~ msgid "Marcar"
-#~ msgstr "Marquer"
-
-#~ msgid "Sur arriba"
-#~ msgstr "Sud en haut"
-
-#~ msgid "Espejo"
-#~ msgstr "Miroir"
-
-#~ msgid "Grilla"
-#~ msgstr "Grille"
-
-#~ msgid "Mapa"
-#~ msgstr "Carte"
-
-#~ msgid "Agrupar:"
-#~ msgstr "Grouper :"
-
-#~ msgid "por fecha"
-#~ msgstr "par date"
-
-#~ msgid "por instrumento"
-#~ msgstr "par instrument"
-
-#~ msgid "por colongitud"
-#~ msgstr "par colongitude"
-
-#~ msgid "Fichas"
-#~ msgstr "Fiches"
-
-#~ msgid "Imágenes"
-#~ msgstr "Images"
-
-#~ msgid "Un día antes ({)"
-#~ msgstr "Un jour avant ({)"
-
-#~ msgid "Una hora antes ([)"
-#~ msgstr "Une heure avant ([)"
-
-#~ msgid "La hora actual (H)"
-#~ msgstr "L'heure actuelle (H)"
-
-#~ msgid "Una hora después (])"
-#~ msgstr "Une heure après (])"
-
-#~ msgid "Un día después (})"
-#~ msgstr "Un jour après (})"
-
-#~ msgid "A la hora de la observación abierta"
-#~ msgstr "À l'heure de l'observation ouverte"
-
-#~ msgid "Fecha y hora (UT)"
-#~ msgstr "Date et heure (TU)"
-
-#~ msgid "Efeméride"
-#~ msgstr "Éphémérides"
-
-#~ msgid "Buscar formación (/)"
-#~ msgstr "Chercher une formation (/)"
-
-#~ msgid "Para mirar ahora"
-#~ msgstr "À regarder maintenant"
-
-#~ msgid "Observación"
-#~ msgstr "Observation"
-
-#~ msgid ""
-#~ "<small>Con el limbo, una formación marcada da el giro. Sin limbo hacen falta"
-#~ " dos (con tres o más se detecta también si la imagen está espejada).</small>"
-#~ msgstr ""
-#~ "<small>Avec le limbe, une formation marquée donne la rotation. Sans limbe il"
-#~ " en faut deux (avec trois ou plus on détecte aussi si l'image est en "
-#~ "miroir).</small>"
-
-#~ msgid "Ubicación sobre la Luna"
-#~ msgstr "Placement sur la Lune"
-
-#~ msgid "Formaciones marcadas"
-#~ msgstr "Formations marquées"
-
-#~ msgid "Luna (0.1–99.99 %)"
-#~ msgstr "Lune (0,1–99,99 %)"
-
-#~ msgid "Planetaria (1–99.9 %)"
-#~ msgstr "Planétaire (1–99,9 %)"
-
-#~ msgid "Mínimo–máximo"
-#~ msgstr "Minimum–maximum"
-
-#~ msgid "Brillante (0.5–99.95 %)"
-#~ msgstr "Brillant (0,5–99,95 %)"
-
-#~ msgid "Brillo"
-#~ msgstr "Luminosité"
-
-#~ msgid ""
-#~ "La Luna para observar: efeméride con libración y terminador, los nombres de "
-#~ "la IAU sobre el mapa y sobre las propias imágenes, y las fichas de cada "
-#~ "observación."
-#~ msgstr ""
-#~ "La Lune pour l'observateur : éphémérides avec libration et terminateur, les "
-#~ "noms de l'UAI sur la carte et sur vos propres images, et la fiche de chaque "
-#~ "observation."
-
-#~ msgid "Leyendo la nomenclatura de la IAU…"
-#~ msgstr "Lecture de la nomenclature de l'UAI…"
-
-#~ msgid "Leyendo el mapa de la Luna (LRO)…"
-#~ msgstr "Lecture de la carte de la Lune (LRO)…"
-
-#~ msgid "Leyendo los instrumentos…"
-#~ msgstr "Lecture des instruments…"
-
-#, c-format
-#~ msgid "No se encontró la nomenclatura (%s): el mapa sale sin nombres."
-#~ msgstr "Nomenclature introuvable (%s) : la carte sera sans noms."
-
-#, c-format
-#~ msgid "Selenographia %s — F1 muestra las teclas%s"
-#~ msgstr "Selenographia %s — F1 montre les touches%s"
-
-#~ msgid " · sin sitio: efeméride geocéntrica (Preferencias)"
-#~ msgstr " · sans site : éphémérides géocentriques (Préférences)"
-
-#, c-format
-#~ msgid ""
-#~ "Selenographia %s — la Luna: efeméride, atlas y observaciones.\n"
-#~ "\n"
-#~ "Uso: selenographia [opciones]          (sin acciones abre la ventana)\n"
-#~ "\n"
-#~ "  --ephem [FECHA]             efeméride lunar: fase, edad, colongitud, libración, eje,\n"
-#~ "                              semidiámetro, salida y puesta\n"
-#~ "  --map ARCHIVO.png [FECHA]   mapa de la Luna de ese momento\n"
-#~ "        [--size PX] [--south | --north] [--mirror] [--grid] [--print] [--night]\n"
-#~ "        [--schematic]  (la Luna esquemática en vez del mosaico LRO)\n"
-#~ "        [--zoom Z] [--center FORMACIÓN]\n"
-#~ "  --tonight [FECHA]           formaciones cerca del terminador (sombras largas)\n"
-#~ "        [--min KM] [--max-alt GRADOS]\n"
-#~ "  --feature NOMBRE [FECHA]    datos de una formación y altura del Sol sobre ella\n"
-#~ "  --search TEXTO              busca formaciones por nombre (también en inglés)\n"
-#~ "  --colong GRADOS [FECHA] [--count N]  próximas fechas con esa colongitud\n"
-#~ "  --instruments               lista los instrumentos\n"
-#~ "  --new-instrument NOMBRE [--focal MM] [--pixel UM] [--aperture MM] [--sensor ANCHOxALTO]\n"
-#~ "        [--scale SEG/PX] [--method imaging|afocal|visual] [--mirror]\n"
-#~ "                              agrega un instrumento\n"
-#~ "  --list                      lista las observaciones\n"
-#~ "  --show OBS                  muestra una observación (id o carpeta)\n"
-#~ "  --new --instrument ID [--date FECHA] [--observer NOMBRE] [--target TEXTO]\n"
-#~ "        [--import ARCHIVOS…] [--drawing ARCHIVOS…]\n"
-#~ "                              crea una observación (fecha UT, por defecto ahora)\n"
-#~ "  --obs OBS --import ARCHIVOS… | --drawing ARCHIVOS…   agrega imágenes o dibujos\n"
-#~ "  --mark OBS N FORMACIÓN X Y  marca una formación en la imagen N (píxeles FITS, desde 1)\n"
-#~ "                              y vuelve a ubicar la imagen\n"
-#~ "  --seal OBS                  sella (cierra) una observación\n"
-#~ "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
-#~ "  --geocentric                sin sitio: efeméride geocéntrica\n"
-#~ "  --data DIR                  carpeta de datos (por defecto ~/.local/share/selenographia)\n"
-#~ "  --version, --help\n"
-#~ "\n"
-#~ "FECHA: 2026-12-01T23:30:00 o \"2026-12-01 23:30\" (UT); por defecto, ahora.\n"
-#~ "Longitudes del sitio positivas al Este (Montevideo: -34.90,-56.17).\n"
-#~ msgstr ""
-#~ "Selenographia %s — la Lune : éphémérides, atlas et observations.\n"
-#~ "\n"
-#~ "Usage : selenographia [options]        (sans action, ouvre la fenêtre)\n"
-#~ "\n"
-#~ "  --ephem [DATE]              éphémérides lunaires : phase, âge, colongitude, libration, axe,\n"
-#~ "                              demi-diamètre, lever et coucher\n"
-#~ "  --map FICHIER.png [DATE]    carte de la Lune à ce moment\n"
-#~ "        [--size PX] [--south | --north] [--mirror] [--grid] [--print] [--night]\n"
-#~ "        [--schematic]  (la Lune schématique au lieu de la mosaïque LRO)\n"
-#~ "        [--zoom Z] [--center FORMATION]\n"
-#~ "  --tonight [DATE]            formations près du terminateur (ombres longues)\n"
-#~ "        [--min KM] [--max-alt DEGRÉS]\n"
-#~ "  --feature NOM [DATE]        données d'une formation et hauteur du Soleil au-dessus\n"
-#~ "  --search TEXTE              cherche des formations par nom (aussi en anglais)\n"
-#~ "  --colong DEGRÉS [DATE] [--count N]  prochaines dates avec cette colongitude\n"
-#~ "  --instruments               liste les instruments\n"
-#~ "  --new-instrument NOM [--focal MM] [--pixel UM] [--aperture MM] [--sensor LARGEURxHAUTEUR]\n"
-#~ "        [--scale SEC/PX] [--method imaging|afocal|visual] [--mirror]\n"
-#~ "                              ajoute un instrument\n"
-#~ "  --list                      liste les observations\n"
-#~ "  --show OBS                  montre une observation (id ou dossier)\n"
-#~ "  --new --instrument ID [--date DATE] [--observer NOM] [--target TEXTE]\n"
-#~ "        [--import FICHIERS…] [--drawing FICHIERS…]\n"
-#~ "                              crée une observation (date TU, maintenant par défaut)\n"
-#~ "  --obs OBS --import FICHIERS… | --drawing FICHIERS…   ajoute des images ou des dessins\n"
-#~ "  --mark OBS N FORMATION X Y  marque une formation sur l'image N (pixels FITS, depuis 1)\n"
-#~ "                              et replace l'image\n"
-#~ "  --seal OBS                  scelle (ferme) une observation\n"
-#~ "  --site LAT,LON[,ALT]        site de l'observateur (par défaut celui des Préférences)\n"
-#~ "  --geocentric                sans site : éphémérides géocentriques\n"
-#~ "  --data DIR                  dossier des données (par défaut ~/.local/share/selenographia)\n"
-#~ "  --version, --help\n"
-#~ "\n"
-#~ "DATE : 2026-12-01T23:30:00 ou \"2026-12-01 23:30\" (TU) ; maintenant par défaut.\n"
-#~ "Longitudes du site positives vers l'Est (Montevideo : -34.90,-56.17).\n"
-
-#, c-format
-#~ msgid "fecha no válida: %s\n"
-#~ msgstr "date non valable : %s\n"
-
-#, c-format
-#~ msgid "sitio no válido: %s (LAT,LON[,ALT])\n"
-#~ msgstr "site non valable : %s (LAT,LON[,ALT])\n"
-
-#, c-format
-#~ msgid "Fecha             %s UT, desde %.4f, %.4f (%s)\n"
-#~ msgstr "Date              %s TU, depuis %.4f, %.4f (%s)\n"
-
-#~ msgid "sitio"
-#~ msgstr "site"
-
-#, c-format
-#~ msgid "Fecha             %s UT, geocéntrica\n"
-#~ msgstr "Date              %s TU, géocentrique\n"
-
-#, c-format
-#~ msgid "Edad              %.2f días (%s)\n"
-#~ msgstr "Âge               %.2f jours (%s)\n"
-
-#, c-format
-#~ msgid ""
-#~ "Iluminada         %.1f %%   ángulo de fase %.2f°   limbo brillante %.1f°\n"
-#~ msgstr ""
-#~ "Éclairée          %.1f %%   angle de phase %.2f°   limbe brillant %.1f°\n"
-
-#, c-format
-#~ msgid "Colongitud        %.3f°   Sol en latitud selenográfica %+.3f°\n"
-#~ msgstr "Colongitude       %.3f°   Soleil à la latitude sélénographique %+.3f°\n"
-
-#, c-format
-#~ msgid "Libración         l %+.3f°  b %+.3f°  (%s)\n"
-#~ msgstr "Libration         l %+.3f°  b %+.3f°  (%s)\n"
-
-#, c-format
-#~ msgid ""
-#~ "  geocéntrica     l %+.3f°  b %+.3f°  (óptica %+.3f° %+.3f°, física %+.3f° "
-#~ "%+.3f°)\n"
-#~ msgstr ""
-#~ "  géocentrique    l %+.3f°  b %+.3f°  (optique %+.3f° %+.3f°, physique "
-#~ "%+.3f° %+.3f°)\n"
-
-#, c-format
-#~ msgid "Eje (P)           %.3f°\n"
-#~ msgstr "Axe (P)           %.3f°\n"
-
-#, c-format
-#~ msgid "Semidiámetro      %.1f″   distancia %.0f km   paralaje %.4f°\n"
-#~ msgstr "Demi-diamètre     %.1f″   distance %.0f km   parallaxe %.4f°\n"
-
-#, c-format
-#~ msgid "Posición          AR %.4f°  Dec %+.4f°  (aparente%s)\n"
-#~ msgstr "Position          AD %.4f°  Déc %+.4f°  (apparente%s)\n"
-
-#~ msgid ", topocéntrica"
-#~ msgstr ", topocentrique"
-
-#, c-format
-#~ msgid "Altura            %.2f°   azimut %.2f°   Sol a %.1f°\n"
-#~ msgstr "Hauteur           %.2f°   azimut %.2f°   Soleil à %.1f°\n"
-
-#, c-format
-#~ msgid "Ese día (UT)      sale %s · tránsito %s · se pone %s\n"
-#~ msgstr "Ce jour-là (TU)   lever %s · passage %s · coucher %s\n"
-
-#, c-format
-#~ msgid " — %s"
-#~ msgstr " — %s"
-
-#, c-format
-#~ msgid ""
-#~ "\n"
-#~ "  latitud %+.3f°  longitud %+.3f°"
-#~ msgstr ""
-#~ "\n"
-#~ "  latitude %+.3f°  longitude %+.3f°"
-
-#, c-format
-#~ msgid "  — del otro lado de la Luna ahora\n"
-#~ msgstr "  — de l'autre côté de la Lune maintenant\n"
-
-#, c-format
-#~ msgid "  — en el disco a %.3f radios del centro\n"
-#~ msgstr "  — sur le disque, à %.3f rayons du centre\n"
-
-#, c-format
-#~ msgid "  Sol a %.1f° sobre el horizonte lunar"
-#~ msgstr "  Soleil à %.1f° au-dessus de l'horizon lunaire"
-
-#, c-format
-#~ msgid " (noche lunar)"
-#~ msgstr " (nuit lunaire)"
-
-#, c-format
-#~ msgid " (sombras largas: buen momento)"
-#~ msgstr " (ombres longues : bon moment)"
-
-#, c-format
-#~ msgid ""
-#~ "  próximo amanecer (colongitud %.1f°): %s UT\n"
-#~ "  próximo atardecer (colongitud %.1f°): %s UT\n"
-#~ msgstr ""
-#~ "  prochain lever du Soleil (colongitude %.1f°) : %s TU\n"
-#~ "  prochain coucher (colongitude %.1f°) : %s TU\n"
-
-#~ msgid "limbo"
-#~ msgstr "limbe"
-
-#~ msgid "formaciones"
-#~ msgstr "formations"
-
-#, c-format
-#~ msgid ""
-#~ "%s\n"
-#~ "  %s UT · %s · %s%s\n"
-#~ msgstr ""
-#~ "%s\n"
-#~ "  %s TU · %s · %s%s\n"
-
-#, c-format
-#~ msgid "  zona: %s\n"
-#~ msgstr "  zone : %s\n"
-
-#, c-format
-#~ msgid ""
-#~ "  colongitud %.2f° · libración %+.2f° %+.2f° · iluminada %.0f %% · edad %.1f"
-#~ " d\n"
-#~ msgstr ""
-#~ "  colongitude %.2f° · libration %+.2f° %+.2f° · éclairée %.0f %% · âge %.1f "
-#~ "j\n"
-
-#, c-format
-#~ msgid "  %2d %s %s  %d×%d  %s"
-#~ msgstr "  %2d %s %s  %d×%d  %s"
-
-#, c-format
-#~ msgid " (radio %.0f px, giro %.1f°%s, residuo %.1f px)"
-#~ msgstr " (rayon %.0f px, rotation %.1f°%s, résidu %.1f px)"
-
-#~ msgid ", espejada"
-#~ msgstr ", en miroir"
-
-#, c-format
-#~ msgid "  nota: %s\n"
-#~ msgstr "  note : %s\n"
-
-#, c-format
-#~ msgid "  nota del %s: %s\n"
-#~ msgstr "  note du %s : %s\n"
-
-#, c-format
-#~ msgid ""
-#~ "\n"
-#~ "(Sin sitio: los valores son geocéntricos. --site LAT,LON o Preferencias.)\n"
-#~ msgstr ""
-#~ "\n"
-#~ "(Sans site : les valeurs sont géocentriques. --site LAT,LON ou Préférences.)\n"
-
-#, c-format
-#~ msgid "--map necesita el archivo PNG\n"
-#~ msgstr "--map demande le fichier PNG\n"
-
-#, c-format
-#~ msgid "no se encontró «%s»\n"
-#~ msgstr "« %s » introuvable\n"
-
-#, c-format
-#~ msgid "no se pudo escribir %s\n"
-#~ msgstr "impossible d'écrire %s\n"
-
-#, c-format
-#~ msgid "%s: %d×%d\n"
-#~ msgstr "%s : %d×%d\n"
-
-#, c-format
-#~ msgid "%s UT — colongitud %.2f°, %s. Cerca del terminador:\n"
-#~ msgstr "%s TU — colongitude %.2f°, %s. Près du terminateur :\n"
-
-#~ msgid "amanecer lunar (creciente)"
-#~ msgstr "lever du Soleil lunaire (croissante)"
-
-#~ msgid "atardecer lunar (menguante)"
-#~ msgstr "coucher du Soleil lunaire (décroissante)"
-
-#, c-format
-#~ msgid "  %s %s %6.1f km   Sol a %4.1f°   lat %+6.2f° lon %+7.2f°\n"
-#~ msgstr "  %s %s %6.1f km   Soleil à %4.1f°   lat %+6.2f° lon %+7.2f°\n"
-
-#, c-format
-#~ msgid "  (nada: la Luna está nueva o el terminador cae en el limbo)\n"
-#~ msgstr "  (rien : la Lune est nouvelle ou le terminateur tombe sur le limbe)\n"
-
-#, c-format
-#~ msgid "--feature necesita un nombre\n"
-#~ msgstr "--feature demande un nom\n"
-
-#, c-format
-#~ msgid "nada\n"
-#~ msgstr "rien\n"
-
-#, c-format
-#~ msgid "--colong necesita los grados\n"
-#~ msgstr "--colong demande les degrés\n"
-
-#, c-format
-#~ msgid "  %s UT   libración l %+5.2f° b %+5.2f°   Sol en lat. %+5.2f°%s\n"
-#~ msgstr "  %s TU   libration l %+5.2f° b %+5.2f°   Soleil à lat. %+5.2f°%s\n"
-
-#~ msgid "   (Luna arriba)"
-#~ msgstr "   (Lune levée)"
-
-#~ msgid "   (Luna bajo el horizonte)"
-#~ msgstr "   (Lune sous l'horizon)"
-
-#, c-format
-#~ msgid "--new-instrument necesita el nombre\n"
-#~ msgstr "--new-instrument demande le nom\n"
-
-#, c-format
-#~ msgid "%s: %s · %.4f″/px\n"
-#~ msgstr "%s : %s · %.4f″/px\n"
-
-#, c-format
-#~ msgid "  %-24s %s · %s · %.3f″/px%s\n"
-#~ msgstr "  %-24s %s · %s · %.3f″/px%s\n"
-
-#, c-format
-#~ msgid "(sin instrumentos: se crean en la ventana, Observación → Instrumentos)\n"
-#~ msgstr ""
-#~ "(aucun instrument : ils se créent dans la fenêtre, Observation → "
-#~ "Instruments)\n"
-
-#, c-format
-#~ msgid "%-40s %s  col. %6.2f°  %2d imág.  %s%s\n"
-#~ msgstr "%-40s %s  col. %6.2f°  %2d img.  %s%s\n"
-
-#~ msgid "  [sellada]"
-#~ msgstr "  [scellée]"
-
-#, c-format
-#~ msgid "--mark OBS N FORMACIÓN X Y\n"
-#~ msgstr "--mark OBS N FORMATION X Y\n"
-
-#, c-format
-#~ msgid "no hay imagen %s\n"
-#~ msgstr "il n'y a pas d'image %s\n"
-
-#, c-format
-#~ msgid "la observación está sellada\n"
-#~ msgstr "l'observation est scellée\n"
-
-#, c-format
-#~ msgid "ya hay %d marcas\n"
-#~ msgstr "il y a déjà %d marques\n"
-
-#, c-format
-#~ msgid "%s sellada\n"
-#~ msgstr "%s scellée\n"
-
-#, c-format
-#~ msgid "%s ya estaba sellada\n"
-#~ msgstr "%s était déjà scellée\n"
-
-#, c-format
-#~ msgid "--new necesita --instrument ID (ver --instruments)\n"
-#~ msgstr "--new demande --instrument ID (voir --instruments)\n"
-
-#, c-format
-#~ msgid "No se pudo guardar %s"
-#~ msgstr "Impossible d'enregistrer %s"
-
-#, c-format
-#~ msgid "%.4f″/px → la Luna mide hoy %.0f px; un cuadro cubre %.1f′ × %.1f′"
-#~ msgstr ""
-#~ "%.4f″/px → aujourd'hui la Lune mesure %.0f px ; une image couvre %.1f′ × "
-#~ "%.1f′"
-
-#, c-format
-#~ msgid "%.4f″/px → la Luna mide hoy %.0f px de diámetro"
-#~ msgstr "%.4f″/px → aujourd'hui la Lune mesure %.0f px de diamètre"
-
-#, c-format
-#~ msgid "escala desconocida: la imagen se ubica con dos o más formaciones"
-#~ msgstr "échelle inconnue : l'image se place avec deux formations ou plus"
-
-#~ msgid "Instrumentos"
-#~ msgstr "Instruments"
-
-#~ msgid "Nuevo"
-#~ msgstr "Nouveau"
-
-#~ msgid "Borrar"
-#~ msgstr "Supprimer"
-
-#~ msgid "Nombre"
-#~ msgstr "Nom"
-
-#~ msgid "Abertura (mm)"
-#~ msgstr "Ouverture (mm)"
-
-#~ msgid "Focal (mm)"
-#~ msgstr "Focale (mm)"
-
-#~ msgid "Píxel (µm)"
-#~ msgstr "Pixel (µm)"
-
-#~ msgid "Escala medida (″/px, 0 = calcular)"
-#~ msgstr "Échelle mesurée (″/px, 0 = calculer)"
-
-#~ msgid "Sensor ancho (px, 0 = no controlar)"
-#~ msgstr "Largeur du capteur (px, 0 = ne pas vérifier)"
-
-#~ msgid "Sensor alto (px)"
-#~ msgstr "Hauteur du capteur (px)"
-
-#~ msgid "Método"
-#~ msgstr "Méthode"
-
-#~ msgid "Imagen espejada (diagonal)"
-#~ msgstr "Image inversée (renvoi coudé)"
-
-#~ msgid ""
-#~ "<small>Con la escala, Selenographia sabe cuánto mide la Luna en la imagen y busca el limbo con ese radio.\n"
-#~ "En afocal o en dibujos la escala no se conoce: se ubican con dos o más formaciones.</small>"
-#~ msgstr ""
-#~ "<small>Avec l'échelle, Selenographia sait quelle taille a la Lune dans l'image et cherche le limbe avec ce rayon.\n"
-#~ "En afocal ou pour les dessins l'échelle est inconnue : on les place avec deux formations ou plus.</small>"
-
-#, c-format
-#~ msgid ""
-#~ "¿Borrar «%s»?\n"
-#~ "\n"
-#~ "Las observaciones hechas con él conservan su copia del instrumento."
-#~ msgstr ""
-#~ "Supprimer « %s » ?\n"
-#~ "\n"
-#~ "Les observations faites avec lui gardent leur copie de l'instrument."
-
-#~ msgid "Poné un nombre al instrumento."
-#~ msgstr "Donnez un nom à l'instrument."
-
-#~ msgid "sin dato"
-#~ msgstr "sans donnée"
-
-#~ msgid "I — perfecto"
-#~ msgstr "I — parfait"
-
-#~ msgid "II — leves ondulaciones"
-#~ msgstr "II — légères ondulations"
-
-#~ msgid "III — moderado"
-#~ msgstr "III — moyen"
-
-#~ msgid "IV — malo"
-#~ msgstr "IV — mauvais"
-
-#~ msgid "V — muy malo"
-#~ msgstr "V — très mauvais"
-
-#, c-format
-#~ msgid "%s (%.4f°, %.4f°) — se cambia en Preferencias"
-#~ msgstr "%s (%.4f°, %.4f°) — se change dans les Préférences"
-
-#, c-format
-#~ msgid "sin sitio: efeméride geocéntrica (Preferencias → Sitio)"
-#~ msgstr "sans site : éphémérides géocentriques (Préférences → Site)"
-
-#~ msgid ""
-#~ "Primero cargá un instrumento: telescopio y cámara, celular afocal, o el "
-#~ "ocular para los dibujos."
-#~ msgstr ""
-#~ "Ajoutez d'abord un instrument : télescope et caméra, téléphone afocal, ou "
-#~ "l'oculaire pour les dessins."
-
-#~ msgid "Observación nueva"
-#~ msgstr "Nouvelle observation"
-
-#~ msgid "Crear"
-#~ msgstr "Créer"
-
-#~ msgid "Instrumento"
-#~ msgstr "Instrument"
-
-#~ msgid "Observador"
-#~ msgstr "Observateur"
-
-#~ msgid "Zona o formación"
-#~ msgstr "Zone ou formation"
-
-#~ msgid "Seeing (Antoniadi)"
-#~ msgstr "Seeing (Antoniadi)"
-
-#~ msgid "Transparencia (1–5, 0 = sin dato)"
-#~ msgstr "Transparence (1–5, 0 = sans donnée)"
-
-#~ msgid "Nota"
-#~ msgstr "Note"
-
-#~ msgid ""
-#~ "<small>Una observación usa un solo instrumento. Con otro instrumento el "
-#~ "mismo día, creá otra observación.</small>"
-#~ msgstr ""
-#~ "<small>Une observation utilise un seul instrument. Avec un autre instrument "
-#~ "le même jour, créez une autre observation.</small>"
-
-#, c-format
-#~ msgid "No se pudo crear la observación: %s"
-#~ msgstr "Impossible de créer l'observation : %s"
-
-#~ msgid "La observación está sellada: solo se agregan notas (A)."
-#~ msgstr "L'observation est scellée : on ne peut qu'ajouter des notes (A)."
-
-#~ msgid "Datos de la observación"
-#~ msgstr "Données de l'observation"
-
-#~ msgid "Duración (min)"
-#~ msgstr "Durée (min)"
-
-#~ msgid "Notas"
-#~ msgstr "Notes"
-
-#~ msgid "_Norte arriba"
-#~ msgstr "_Nord en haut"
-
-#~ msgid "_Sur arriba (hemisferio sur)"
-#~ msgstr "_Sud en haut (hémisphère sud)"
-
-#~ msgid "Orientación por defecto:"
-#~ msgstr "Orientation par défaut :"
-
-#~ msgid "_Espejo Este-Oeste (diagonal)"
-#~ msgstr "_Miroir Est-Ouest (renvoi coudé)"
-
-#~ msgid "Observador por defecto:"
-#~ msgstr "Observateur par défaut :"
-
-#~ msgid "Sitio:"
-#~ msgstr "Site :"
-
-#~ msgid "_Usar el sitio (libración, semidiámetro y altura desde el lugar)"
-#~ msgstr ""
-#~ "_Utiliser le site (libration, demi-diamètre et hauteur depuis le lieu)"
-
-#~ msgid "Nombre del sitio:"
-#~ msgstr "Nom du site :"
-
-#~ msgid "Latitud (°, + Norte):"
-#~ msgstr "Latitude (°, + Nord) :"
-
-#~ msgid "Longitud (°, + Este):"
-#~ msgstr "Longitude (°, + Est) :"
-
-#~ msgid "Mostrar la _presentación al iniciar"
-#~ msgstr "Afficher la _présentation au démarrage"
-
-#~ msgid "Tema «Clásico _Unix» (Motif / NeXT)"
-#~ msgstr "Thème « Unix _classique » (Motif / NeXT)"
-
-#~ msgid ""
-#~ "<small>Las longitudes al Oeste son negativas (Montevideo: −34.90, −56.17).\n"
-#~ "El idioma es el mismo para todas las apps de Sculptor Astro Soft.</small>"
-#~ msgstr ""
-#~ "<small>Les longitudes à l'Ouest sont négatives (Montevideo : −34.90, −56.17).\n"
-#~ "La langue est la même pour toutes les apps de Sculptor Astro Soft.</small>"
-
-#~ msgid "¿Qué formación es?"
-#~ msgstr "Quelle formation est-ce ?"
-
-#~ msgid ""
-#~ "Las más cercanas al clic; escribí para buscar otra (también en inglés):"
-#~ msgstr ""
-#~ "Les plus proches du clic ; tapez pour en chercher une autre (aussi en "
-#~ "anglais) :"
-
-#~ msgid "Escribí el nombre (Copernicus, Plato, Mare Crisium…):"
-#~ msgstr "Tapez le nom (Copernicus, Plato, Mare Crisium…) :"
-
-#~ msgid "Nota agregada después del sello"
-#~ msgstr "Note ajoutée après le scellé"
-
-#~ msgid "Nota de la observación"
-#~ msgstr "Note de l'observation"
-
-#~ msgid "vista Mapa / Imagen"
-#~ msgstr "vue Carte / Image"
-
-#~ msgid "el mapa ahora (hora actual)"
-#~ msgstr "la carte maintenant (heure actuelle)"
-
-#~ msgid "una hora antes / después"
-#~ msgstr "une heure avant / après"
-
-#~ msgid "un día antes / después"
-#~ msgstr "un jour avant / après"
-
-#~ msgid "norte o sur arriba"
-#~ msgstr "nord ou sud en haut"
-
-#~ msgid "espejo Este-Oeste (diagonal)"
-#~ msgstr "miroir Est-Ouest (renvoi coudé)"
-
-#~ msgid "grilla selenográfica"
-#~ msgstr "grille sélénographique"
-
-#~ msgid "terminador"
-#~ msgstr "terminateur"
-
-#~ msgid "contornos de cráteres"
-#~ msgstr "contours des cratères"
-
-#~ msgid "nombres"
-#~ msgstr "noms"
-
-#~ msgid "Luna realista (LRO) o esquemática"
-#~ msgstr "Lune réaliste (LRO) ou schématique"
-
-#~ msgid "buscar una formación"
-#~ msgstr "chercher une formation"
-
-#~ msgid "acercar / alejar / todo; la rueda también acerca"
-#~ msgstr "rapprocher / éloigner / tout ; la molette aussi"
-
-#~ msgid "Flechas"
-#~ msgstr "Flèches"
-
-#~ msgid "mover"
-#~ msgstr "déplacer"
-
-#~ msgid "observación nueva"
-#~ msgstr "nouvelle observation"
-
-#~ msgid "importar imágenes / dibujos"
-#~ msgstr "importer des images / dessins"
-
-#~ msgid "Tab / Mayús+Tab"
-#~ msgstr "Tab / Maj+Tab"
-
-#~ msgid "imagen siguiente / anterior"
-#~ msgstr "image suivante / précédente"
-
-#~ msgid "buscar el limbo (radio fijo de la efeméride)"
-#~ msgstr "chercher le limbe (rayon fixe des éphémérides)"
-
-#~ msgid "marcar una formación en la imagen (clic, y elegir el nombre)"
-#~ msgstr "marquer une formation sur l'image (clic, puis choisir le nom)"
-
-#~ msgid "clic derecho"
-#~ msgstr "clic droit"
-
-#~ msgid "en la imagen: quitar la marca más cercana"
-#~ msgstr "sur l'image : enlever la marque la plus proche"
-
-#~ msgid "sellar (cerrar) la observación"
-#~ msgstr "sceller (fermer) l'observation"
-
-#~ msgid "agregar una nota"
-#~ msgstr "ajouter une note"
-
-#~ msgid "salir del modo marcar o de la pantalla completa"
-#~ msgstr "quitter le mode marquer ou le plein écran"
-
-#, c-format
-#~ msgid ""
-#~ "Selenographia %s\n"
-#~ "The Moon, mapped and observed\n"
-#~ "\n"
-#~ "Efeméride lunar local con libración y terminador, nombres IAU sobre la Luna y sobre las propias imágenes, y fichas de observación.\n"
-#~ "\n"
-#~ "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
-#~ "Efeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53).\n"
-#~ "Nomenclatura: Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (dominio público).\n"
-#~ "Núcleo FITS de Photometria; limbo de Heliographia."
-#~ msgstr ""
-#~ "Selenographia %s\n"
-#~ "The Moon, mapped and observed\n"
-#~ "\n"
-#~ "Éphémérides lunaires locales avec libration et terminateur, noms de l'UAI sur la Lune et sur vos propres images, et fiches d'observation.\n"
-#~ "\n"
-#~ "Sculptor Astro Soft · logiciel libre, GPL v3 ou ultérieure.\n"
-#~ "Éphémérides d'après J. Meeus, Astronomical Algorithms (chapitres 47, 48 et 53).\n"
-#~ "Nomenclature : Gazetteer of Planetary Nomenclature, UAI WGPSN / USGS (domaine public).\n"
-#~ "Noyau FITS de Photometria ; ajustement du limbe de Heliographia."
-
-#~ msgid "no se pudo leer el FITS"
-#~ msgstr "impossible de lire le FITS"
-
-#~ msgid "formato no reconocido"
-#~ msgstr "format non reconnu"
-
-#~ msgid "Este"
-#~ msgstr "Est"
-
-#~ msgid "Oeste"
-#~ msgstr "Ouest"
-
-#~ msgid "Norte"
-#~ msgstr "Nord"
-
-#~ msgid "Sur"
-#~ msgstr "Sud"
-
-#, c-format
-#~ msgid "libración pequeña (%.1f°)"
-#~ msgstr "libration faible (%.1f°)"
-
-#, c-format
-#~ msgid "%.1f° hacia el limbo %s"
-#~ msgstr "%.1f° vers le limbe %s"
-
-#, c-format
-#~ msgid "%.1f° hacia el %s-%s"
-#~ msgstr "%.1f° vers le %s-%s"
-
-#~ msgctxt "punto cardinal"
-#~ msgid "N"
-#~ msgstr "N"
-
-#~ msgctxt "punto cardinal"
-#~ msgid "S"
-#~ msgstr "S"
-
-#~ msgctxt "punto cardinal"
-#~ msgid "E"
-#~ msgstr "E"
-
-#~ msgctxt "punto cardinal"
-#~ msgid "O"
-#~ msgstr "O"
-
-#, c-format
-#~ msgid ""
-#~ "<b>%s UT</b>\n"
-#~ "Edad %.1f d · iluminada %.0f %% · %s\n"
-#~ "Colongitud %.2f° · Sol en lat. %+.2f°\n"
-#~ "Libración l %+.2f° b %+.2f° · %s\n"
-#~ "Eje %.1f° · semidiámetro %d′ %02d″"
-#~ msgstr ""
-#~ "<b>%s TU</b>\n"
-#~ "Âge %.1f j · éclairée %.0f %% · %s\n"
-#~ "Colongitude %.2f° · Soleil à lat. %+.2f°\n"
-#~ "Libration l %+.2f° b %+.2f° · %s\n"
-#~ "Axe %.1f° · demi-diamètre %d′ %02d″"
-
-#, c-format
-#~ msgid "No se encontró el limbo: %s"
-#~ msgstr "Limbe introuvable : %s"
-
-#~ msgid "sin puntos"
-#~ msgstr "aucun point"
-
-#, c-format
-#~ msgid ""
-#~ "Limbo: centro (%.1f, %.1f), radio %.1f px%s, %d puntos, residuo %.2f px, "
-#~ "arco %.0f°. %s"
-#~ msgstr ""
-#~ "Limbe : centre (%.1f, %.1f), rayon %.1f px%s, %d points, résidu %.2f px, arc"
-#~ " %.0f°. %s"
-
-#~ msgid " (fijo)"
-#~ msgstr " (fixe)"
-
-#, c-format
-#~ msgid "%s: %d×%d%s"
-#~ msgstr "%s : %d×%d%s"
-
-#~ msgid ", con hora en la cabecera"
-#~ msgstr ", avec l'heure dans l'en-tête"

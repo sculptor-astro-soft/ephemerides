@@ -34,6 +34,8 @@ cualquier Linux o BSD con GTK 2.24.
   posición de sus cuatro lunas (en tránsito, ocultas, eclipsadas, con la sombra en el disco); **Saturno** con la
   inclinación de los anillos.
 - **Fichas de las próximas tres semanas**, con una miniatura de cada noche (el cielo y la curva de la Luna) y la fase.
+- **Sitios y observador compartidos** con las otras apps de la familia (`~/.config/sculptor-astro-soft/profile.json`),
+  con varios sitios guardados para elegir.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
@@ -68,14 +70,37 @@ datos.
 
 ## Datos
 
+**Lo que cambia poco viene incluido** y se renueva en el repositorio cada tanto. **Lo que cambia seguido se baja**:
+al iniciar, si la copia en uso venció (se puede apagar), o cuando se pide. Cualquier conjunto se puede **cargar desde un
+archivo**. Todo eso se ve y se maneja en **Archivo → Datos**: qué copia está en uso (la incluida o la propia), qué
+contiene, cuándo vence, y los botones para bajarla, cargarla o volver a la incluida. Todo archivo se valida antes de
+usarlo: si lo que llega es una página de error, sigue la copia anterior.
+
+| Datos | Se renueva | Dónde |
+|---|---|---|
+| La Luna (ELP/MPP02 truncada), los planetas (VSOP87A truncada) | con el programa | `data/moon`, `data/planets` |
+| Segundos intercalares (IERS, Bulletin C) | al iniciar, si venció | `data/time/Leap_Second.dat` |
+
+A medida que lleguen: OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU, lluvias de la IMO, elementos
+besselianos, Natural Earth y XZ80Q van **incluidos**; el pronóstico (Open-Meteo, 7Timer) y las manchas previstas (NOAA)
+se bajan **al iniciar**; los elementos de asteroides para sus ocultaciones, **a demanda**.
+
 ```
-~/.config/ephemerides/desktop.ini      preferencias (sitio, hora local, tema, visión nocturna)
-DATADIR/moon/elpmpp02.txt              ELP/MPP02 truncada (tools/elp_trim.py)
-DATADIR/planets/vsop87a.txt            VSOP87A truncada (tools/vsop_trim.py)
+~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y sitios
+~/.config/ephemerides/desktop.ini            preferencias de esta app (tema, visión nocturna, bajar al iniciar)
+~/.local/share/ephemerides/data/             las copias propias (bajadas o cargadas), con la ruta de DATADIR
+DATADIR/                                     los datos incluidos
 ```
 
-`tools/elp.py` y `tools/vsop.py` calculan las series completas en Python; `elp_trim.py` y `vsop_trim.py` las truncan
-(vienen de Ephem Calc). `tools/medallion.py` dibuja el medallón de la presentación (`art/splash/`).
+```
+ephemerides --data-status                    qué copia usa de cada conjunto, contenido y vencimiento
+ephemerides --update-data                    baja todo lo que se baja (o --update-data leap-seconds)
+```
+
+El **perfil compartido** tiene el mismo formato que el `sculptor_profile.json` de las apps Android (`"format":
+"sculptor-profile"`, versión 1: el observador y el equipo), más la lista de sitios y el sitio en uso; el detalle está
+en `core/profile.h`. Las apps de escritorio de la familia lo leen y lo guardan entero, conservando las claves que no
+conocen.
 
 ## Compilar
 
