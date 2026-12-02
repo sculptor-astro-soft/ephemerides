@@ -44,14 +44,17 @@ dobles, variables y novas (en espera).
 - Derecha: la noche (fecha, anterior, siguiente, esta noche), el sitio, la Luna y los planetas.
 - Abajo: el evento elegido o lo que hay bajo el puntero, y la barra de estado.
 
-## Para decidir
+## Datos
 
-- El **archivo de sitio y equipo compartido** por la familia de escritorio. Propuesta: el mismo formato que el
-  `sculptor_profile.json` de Android (`format: sculptor-profile`, observador y equipo), en
-  `~/.config/sculptor-astro-soft/profile.json`, con una lista de sitios. Mientras tanto el sitio está en
-  `~/.config/ephemerides/desktop.ini`.
-- **Qué catálogos se empaquetan** y cuáles se bajan a demanda (OpenNGC, HYG hasta 4.5, dobles, formaciones lunares, IMO,
-  elementos besselianos, Natural Earth: unos 5 MB los mapas de detalle).
+- **Perfil compartido** (decidido el 2-dic-2026): `~/.config/sculptor-astro-soft/profile.json`, con el formato del
+  `sculptor_profile.json` de Android (`format: sculptor-profile`, versión 1: observador y equipo) más `sites` (nombre,
+  lat, lon, height, tz opcional) y `site`, el sitio en uso. Lo maneja `core/profile.{c,h}`, sin GLib, pensado como
+  módulo común de la familia: cada app lo lee al iniciar y lo guarda entero, conservando las claves que no conoce. El
+  sitio que había en `desktop.ini` se pasa al perfil la primera vez.
+- **Catálogos** (decidido el 2-dic-2026): los chicos vienen con el programa en `DATADIR` (ELP, VSOP, OpenNGC, HYG
+  hasta 4.5, dobles, formaciones lunares de la IAU, lluvias de la IMO, elementos besselianos: menos de 1 MB en total);
+  los mapas de detalle de Natural Earth para los eclipses (~4.5 MB) se bajan con `curl` la primera vez que hacen falta,
+  a `~/.local/share/ephemerides/`.
 
 ## Hoja de ruta
 

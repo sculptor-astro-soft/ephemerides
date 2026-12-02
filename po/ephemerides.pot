@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Ephemerides\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/"
 "issues\n"
-"POT-Creation-Date: 2026-12-02 13:25-0300\n"
+"POT-Creation-Date: 2026-12-02 14:37-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -416,141 +416,166 @@ msgstr ""
 msgid "ephemerides: fecha no válida: %s\n"
 msgstr ""
 
-#: src/dialogs.c:66
+#: src/dialogs.c:127
 msgid "Preferencias"
 msgstr ""
 
-#: src/dialogs.c:72
-msgid "Sitio del observador"
-msgstr ""
-
-#: src/dialogs.c:79
-msgid "Nombre:"
-msgstr ""
-
-#: src/dialogs.c:81
-msgid "Latitud (°, sur negativa):"
-msgstr ""
-
-#: src/dialogs.c:82
-msgid "Longitud (°, oeste negativa):"
-msgstr ""
-
-#: src/dialogs.c:83
-msgid "Altura (m):"
-msgstr ""
-
-#: src/dialogs.c:84
-msgid "La hora local del sistema"
-msgstr ""
-
-#: src/dialogs.c:86
-msgid "Hora local:"
-msgstr ""
-
-#: src/dialogs.c:92
-msgid "Diferencia con UTC (h):"
-msgstr ""
-
-#: src/dialogs.c:94
-msgid "Programa"
-msgstr ""
-
-#: src/dialogs.c:100 src/i18n.c:128
-msgid "Idioma:"
-msgstr ""
-
-#: src/dialogs.c:101
-msgid "Sur arriba (hemisferio sur)"
-msgstr ""
-
-#: src/dialogs.c:104
-msgid "Tema «Clásico Unix» (Motif / NeXT)"
-msgstr ""
-
-#: src/dialogs.c:107
-msgid "Mostrar la presentación al iniciar"
-msgstr ""
-
-#: src/dialogs.c:117
-msgid "Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."
-msgstr ""
-
-#: src/dialogs.c:143
-msgid "esta noche"
-msgstr ""
-
-#: src/dialogs.c:144
-msgid "← / →"
-msgstr ""
-
-#: src/dialogs.c:144
-msgid "la noche anterior / siguiente (también RePág / AvPág)"
-msgstr ""
-
-#: src/dialogs.c:145
-msgid "↑ / ↓"
-msgstr ""
-
-#: src/dialogs.c:145
-msgid "el evento anterior / siguiente"
+#: src/dialogs.c:139
+msgid "Observador y sitio (compartidos con las otras apps de la familia)"
 msgstr ""
 
 #: src/dialogs.c:146
-msgid "escribir una fecha"
-msgstr ""
-
-#: src/dialogs.c:147
-msgid "el sitio y la hora local"
-msgstr ""
-
-#: src/dialogs.c:148
-msgid "clic en la franja"
-msgstr ""
-
-#: src/dialogs.c:148
-msgid "el evento más cercano a esa hora"
-msgstr ""
-
-#: src/dialogs.c:149
-msgid "V / F12"
-msgstr ""
-
-#: src/dialogs.c:149
-msgid "visión nocturna"
-msgstr ""
-
-#: src/dialogs.c:149
-msgid "P / F11"
-msgstr ""
-
-#: src/dialogs.c:149
-msgid "pantalla completa"
+msgid "Observador:"
 msgstr ""
 
 #: src/dialogs.c:150
-msgid "Esc"
+msgid "Quitar"
 msgstr ""
 
-#: src/dialogs.c:150
-msgid "salir de la pantalla completa, o soltar el evento"
+#: src/dialogs.c:151
+msgid "Quita el sitio elegido de la lista"
 msgstr ""
 
-#: src/dialogs.c:150
-msgid "salir"
+#: src/dialogs.c:154
+msgid "Sitios guardados:"
+msgstr ""
+
+#: src/dialogs.c:155
+msgid "Nombre:"
+msgstr ""
+
+#: src/dialogs.c:156
+msgid "Con otro nombre se guarda como un sitio nuevo"
+msgstr ""
+
+#: src/dialogs.c:157
+msgid "Latitud (°, sur negativa):"
+msgstr ""
+
+#: src/dialogs.c:158
+msgid "Longitud (°, oeste negativa):"
 msgstr ""
 
 #: src/dialogs.c:159
+msgid "Altura (m):"
+msgstr ""
+
+#: src/dialogs.c:160
+msgid "La hora local del sistema"
+msgstr ""
+
+#: src/dialogs.c:161
+msgid "Hora local:"
+msgstr ""
+
+#: src/dialogs.c:165
+msgid "Diferencia con UTC (h):"
+msgstr ""
+
+#: src/dialogs.c:171
+msgid "Programa"
+msgstr ""
+
+#: src/dialogs.c:177 src/i18n.c:128
+msgid "Idioma:"
+msgstr ""
+
+#: src/dialogs.c:178
+msgid "Sur arriba (hemisferio sur)"
+msgstr ""
+
+#: src/dialogs.c:181
+msgid "Tema «Clásico Unix» (Motif / NeXT)"
+msgstr ""
+
+#: src/dialogs.c:184
+msgid "Mostrar la presentación al iniciar"
+msgstr ""
+
+#: src/dialogs.c:194
+msgid "Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."
+msgstr ""
+
+#: src/dialogs.c:213
+#, c-format
+msgid "No se pudo guardar el perfil compartido en %s."
+msgstr ""
+
+#: src/dialogs.c:231
+msgid "esta noche"
+msgstr ""
+
+#: src/dialogs.c:232
+msgid "← / →"
+msgstr ""
+
+#: src/dialogs.c:232
+msgid "la noche anterior / siguiente (también RePág / AvPág)"
+msgstr ""
+
+#: src/dialogs.c:233
+msgid "↑ / ↓"
+msgstr ""
+
+#: src/dialogs.c:233
+msgid "el evento anterior / siguiente"
+msgstr ""
+
+#: src/dialogs.c:234
+msgid "escribir una fecha"
+msgstr ""
+
+#: src/dialogs.c:235
+msgid "el sitio y la hora local"
+msgstr ""
+
+#: src/dialogs.c:236
+msgid "clic en la franja"
+msgstr ""
+
+#: src/dialogs.c:236
+msgid "el evento más cercano a esa hora"
+msgstr ""
+
+#: src/dialogs.c:237
+msgid "V / F12"
+msgstr ""
+
+#: src/dialogs.c:237
+msgid "visión nocturna"
+msgstr ""
+
+#: src/dialogs.c:237
+msgid "P / F11"
+msgstr ""
+
+#: src/dialogs.c:237
+msgid "pantalla completa"
+msgstr ""
+
+#: src/dialogs.c:238
+msgid "Esc"
+msgstr ""
+
+#: src/dialogs.c:238
+msgid "salir de la pantalla completa, o soltar el evento"
+msgstr ""
+
+#: src/dialogs.c:238
+msgid "salir"
+msgstr ""
+
+#: src/dialogs.c:247
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
 msgstr ""
 
-#: src/dialogs.c:161
+#: src/dialogs.c:249
 msgid "Teclas"
 msgstr ""
 
-#: src/dialogs.c:171
+#: src/dialogs.c:259
 #, c-format
 msgid ""
 "Ephemerides %s\n"

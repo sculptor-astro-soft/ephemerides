@@ -34,6 +34,8 @@ cualquier Linux o BSD con GTK 2.24.
   posición de sus cuatro lunas (en tránsito, ocultas, eclipsadas, con la sombra en el disco); **Saturno** con la
   inclinación de los anillos.
 - **Fichas de las próximas tres semanas**, con una miniatura de cada noche (el cielo y la curva de la Luna) y la fase.
+- **Sitios y observador compartidos** con las otras apps de la familia (`~/.config/sculptor-astro-soft/profile.json`),
+  con varios sitios guardados para elegir.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
@@ -69,10 +71,17 @@ datos.
 ## Datos
 
 ```
-~/.config/ephemerides/desktop.ini      preferencias (sitio, hora local, tema, visión nocturna)
-DATADIR/moon/elpmpp02.txt              ELP/MPP02 truncada (tools/elp_trim.py)
-DATADIR/planets/vsop87a.txt            VSOP87A truncada (tools/vsop_trim.py)
+~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y sitios
+~/.config/ephemerides/desktop.ini            preferencias de esta app (tema, visión nocturna, presentación)
+DATADIR/moon/elpmpp02.txt                    ELP/MPP02 truncada (tools/elp_trim.py)
+DATADIR/planets/vsop87a.txt                  VSOP87A truncada (tools/vsop_trim.py)
 ```
+
+El **perfil compartido** tiene el mismo formato que el `sculptor_profile.json` de las apps Android (`"format":
+"sculptor-profile"`, versión 1: el observador y el equipo), más la lista de sitios y el sitio en uso; el detalle está
+en `core/profile.h`. Las apps de escritorio de la familia lo leen y lo guardan entero, conservando las claves que no
+conocen. Los catálogos chicos vienen con el programa; los mapas de detalle de Natural Earth para los eclipses (unos
+4.5 MB) se bajarán con `curl` la primera vez que hagan falta.
 
 `tools/elp.py` y `tools/vsop.py` calculan las series completas en Python; `elp_trim.py` y `vsop_trim.py` las truncan
 (vienen de Ephem Calc). `tools/medallion.py` dibuja el medallón de la presentación (`art/splash/`).
