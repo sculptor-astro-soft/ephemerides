@@ -17,4 +17,13 @@ int      dl_fetch_sync(const Dataset *d, char *err, size_t n);
 /* Si el conjunto se debería bajar al iniciar: se baja al iniciar, y no hay copia del usuario o la que hay venció. */
 int      dl_wanted_at_start(const Dataset *d);
 
+/* Bajar cualquier dirección a un archivo (el pronóstico, la NOAA), sin validar: dest se reemplaza solo si la bajada
+ * terminó bien y no está vacía. done(ok) se llama en el bucle de GTK. FALSE si no se pudo empezar. */
+typedef void (*DlUrlDone)(const char *dest, int ok, gpointer data);
+gboolean dl_url_async(const char *url, const char *dest, DlUrlDone done, gpointer data);
+/* ~/.cache/ephemerides/<name> (crea la carpeta). Hay que liberarlo con g_free. */
+char    *dl_cache_path(const char *name);
+/* Si el archivo existe y tiene menos de max_age segundos. */
+int      dl_fresh(const char *path, double max_age);
+
 #endif

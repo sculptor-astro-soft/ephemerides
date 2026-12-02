@@ -10,9 +10,10 @@ Las efemérides en el escritorio, como Ephem Calc de Android (decidido el 2-dic-
 calcula de entrada son **los eclipses de Sol y de Luna**; lo demás lo **genera el usuario** con **Nuevo** y queda en la
 barra de la izquierda:
 
-- **Planificar noche de observación**: todo Star Planner (crepúsculos, la Luna, los planetas, y más adelante el cielo
-  profundo, las dobles, los meteoros, el Sol y el pronóstico), con el lugar, el horario y **el instrumento** (a simple
-  vista, binoculares o telescopio) y los oculares de esa noche. Se importa y exporta como `.starplan`.
+- **Planificar noche de observación**: todo Star Planner (las fichas de la Luna, los planetas, el cielo profundo, las
+  dobles, los meteoros, las conjunciones y eclipses, el calendario, los cometas y el Sol, y el pronóstico), con el
+  lugar, el horario y **el instrumento** (a simple vista, binoculares o telescopio) y los oculares de esa noche. Se
+  importa y exporta como `.starplan`.
 - **Efemérides de precisión y planetarias** (próximas versiones): ocultaciones por la Luna y por asteroides; fases y
   perihelios; lunas de Júpiter, Gran Mancha Roja y diagramas en S; anillos de Saturno (inclinación y estaciones);
   fases y máximas elongaciones de Venus y Mercurio; Marte (visibilidad, oposiciones, cara visible); la resolución
@@ -56,6 +57,12 @@ dobles, variables y novas (en espera).
   - `solecl` (el `Eclipses.kt` de Ephem Calc: elementos besselianos, circunstancias locales, magnitud visible en un
     punto, línea central), `lunecl` (eclipses de Luna con el motor preciso y Danjon) y `outlook` (los eclipses de los
     próximos años para el sitio, con «visible cerca»).
+  - `planner` (el Planner.kt de Star Planner: de un plan a sus fichas), con `optics` (Dawes, aumento útil, magnitud
+    límite, oculares × Barlows), `catalogs` (OpenNGC, dobles, formaciones lunares, lluvias), `almanac` (estaciones,
+    fases, perihelio, elongaciones, oposiciones, la Gran Mancha Roja, las lunas de Júpiter, conjunciones, lluvias),
+    `comets` (MPC) y `forecast` (leer Open-Meteo, 7Timer y la NOAA; la ventana baja los archivos). Las alturas de
+    muchos objetos fijos en un instante usan `ep_frame` (la precesión y la vertical calculadas una vez): una noche
+    entera con ~1000 objetos de cielo profundo tarda ~0.6 s.
   - `plan` (el `plan.json` de Star Planner: leer, escribir, la ventana horaria, el instrumento, la magnitud límite por
     Bortle) y `starplan` (el ZIP de Star Planner, con zlib; se lee por el directorio central porque Android escribe
     descriptores de datos). `jsonout` escribe JSON. Los husos horarios IANA de los planes se resuelven con TZ y tzset.
@@ -73,9 +80,10 @@ dobles, variables y novas (en espera).
   - Inicio: la ficha del próximo eclipse visible y la lista de los eclipses de tres años por año, con su visibilidad.
   - Un eclipse: el título, el dibujo (de Sol: el Sol eclipsado desde el sitio y el mapa del mundo; de Luna: el paso
     por la sombra) y los contactos en hora local.
-  - Un plan: la franja de las horas y la lista de eventos dentro de su horario.
-- Derecha: según lo elegido, el plan (instrumento con Dawes, cielo, notas, Editar y Exportar), el sitio, la Luna, los
-  planetas o el eclipse.
+  - Un plan: la franja de las horas (con las nubes del pronóstico arriba y las fichas como marcas sobre el horizonte) y
+    dos pestañas: **Fichas** (la lista y, abajo, el detalle de la elegida) y **Horarios** (salidas y puestas).
+- Derecha: según lo elegido, el plan (instrumento con Dawes, cielo, notas, Editar y Exportar), el pronóstico (con
+  Actualizar), la Luna; o el sitio y los eclipses en Inicio.
 - Abajo: el evento elegido o lo que hay bajo el puntero, y la barra de estado.
 
 ## Datos
@@ -101,8 +109,10 @@ dobles, variables y novas (en espera).
     - Incluidos: ELP/MPP02, VSOP87A, elementos besselianos 2000–2100, Natural Earth (el mundo y el detalle, los
       mismos archivos de Ephem Calc); y cuando lleguen OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU,
       lluvias de la IMO y XZ80Q.
-    - Al iniciar, si venció: segundos intercalares (IERS); y el pronóstico (Open-Meteo, 7Timer) y las manchas previstas
-      (NOAA SWPC) en la 0.4.
+    - Al iniciar, si venció: segundos intercalares (IERS), la Gran Mancha Roja (JUPOS, 60 días) y los cometas (MPC, una
+      semana).
+    - Al abrir un plan: su pronóstico (Open-Meteo, 7Timer) y el Sol (NOAA SWPC), guardados en `~/.cache/ephemerides/`
+      por una hora (el Sol, seis).
     - A demanda: elementos de asteroides para sus ocultaciones (0.5).
   - La tabla de segundos intercalares incluida no trae vencimiento (no se pudo copiar el archivo del IERS al armarla):
     la primera vez que hay red se baja la del IERS, que sí lo trae.
@@ -113,8 +123,10 @@ dobles, variables y novas (en espera).
   cerca» y el detalle con el mapa (hecho); Nuevo ▸ Planificar noche con lugar, horario, instrumento y oculares, la
   noche del plan, `.starplan` (hecho); equipo compartido con binoculares (hecho); `--eclipses`, `--plan`, `--night`
   (hecho).
-- **0.2**: lo que falta de Star Planner dentro del plan: cielo profundo con visibilidad estricta para 80 mm (fácil,
-  moderado, difícil), dobles, meteoros, el Sol; el pronóstico (Open-Meteo, 7Timer).
+- **0.2**: Star Planner dentro del plan: cielo profundo con visibilidad estricta para 80 mm (fácil, moderado, difícil),
+  dobles, meteoros, cometas, conjunciones, el calendario, el Sol con la NOAA; el pronóstico (Open-Meteo, 7Timer)
+  (hecho). Falta el dibujo de los planetas a escala y los dibujos de cada ficha (Júpiter con sus lunas, la Luna con el
+  terminador), que entran con los PDF.
 - **0.3**: los PDF para imprimir y tipo infografía (planes y eclipses); el mapa del eclipse en detalle con Natural
   Earth.
 - **0.4**: en Nuevo, las efemérides planetarias: Júpiter (lunas, GRS, diagramas en S), Saturno (anillos), Venus y

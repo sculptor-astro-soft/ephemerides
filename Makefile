@@ -47,8 +47,8 @@ APP  = ephemerides
 # core/: sin GTK. sastime viene de Heliographia; elp, vsop y precise de Ephem Calc; ephem une el Ephem.kt de las dos
 # apps Android con ese motor; night es el plan de la noche; json viene de Uranographia; profile es el perfil del
 # observador compartido por la familia (~/.config/sculptor-astro-soft/profile.json).
-CORE = core/sastime.o core/elp.o core/vsop.o core/precise.o core/ephem.o core/night.o core/json.o core/profile.o core/datasets.o core/solecl.o core/lunecl.o core/outlook.o core/jsonout.o core/plan.o core/starplan.o
-SRC  = src/settings.o src/nighttext.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
+CORE = core/sastime.o core/elp.o core/vsop.o core/precise.o core/ephem.o core/night.o core/json.o core/profile.o core/datasets.o core/solecl.o core/lunecl.o core/outlook.o core/jsonout.o core/plan.o core/starplan.o core/optics.o core/catalogs.o core/almanac.o core/planner.o core/forecast.o core/comets.o
+SRC  = src/settings.o src/nighttext.o src/cardtext.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
        src/ep_icons.o src/i18n.o src/download.o src/datadlg.o src/nightview.o src/eclview.o src/plandlg.o src/geardlg.o src/app.o
 
 all: $(APP) $(MO)

@@ -1,8 +1,11 @@
-/* Ephemerides — la noche de un plan: la franja de las horas con el cielo, la Luna y los planetas, la lista de eventos
- * en orden horario y, a la derecha, el plan, la Luna y los planetas.
+/* Ephemerides — la noche de un plan: la franja de las horas con el cielo, la Luna, los planetas y el pronóstico; las
+ * fichas de Star Planner (la Luna, los planetas, el cielo profundo, las dobles, los meteoros…) y la lista de salidas y
+ * puestas; a la derecha, el plan, el pronóstico, la Luna y los planetas.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "i18n.h"
+#include "cardtext.h"
+#include "download.h"
 #include "nighttext.h"
 #include "../core/sastime.h"
 
@@ -12,6 +15,10 @@
 #include <string.h>
 
 enum { EV_COL_TIME, EV_COL_EVENT, EV_COL_OBJECT, EV_COL_ALT, EV_COL_AZ, EV_COL_INDEX, EV_NCOL };
+enum { CD_COL_TIME, CD_COL_TEXT, CD_COL_INDEX, CD_NCOL };
+enum { TAB_CARDS, TAB_EVENTS };
+
+static int cards_tab(App *a) { return gtk_notebook_get_current_page(GTK_NOTEBOOK(a->night_nb)) == TAB_CARDS; }
 
 GdkPixbuf *ep_pixbuf_of(cairo_surface_t *sf);
 
@@ -184,8 +191,43 @@ static void draw_band(App *a, cairo_t *cr, int W, int H)
             text_at(cr, s, x, y - 7, 11, 1);
         }
     }
-    /* el evento elegido y el puntero */
-    double marks[2] = { a->selected >= 0 && a->selected < p->nev ? p->ev[a->selected].jd : NAN, a->pointer_jd };
+    /* el pronóstico: una tira arriba con la nubosidad de cada hora (más blanca, más nubes) y una gota con rocío */
+    if (a->has_fc && a->fc.nhours) {
+        for (int i = 0; i < a->fc.nhours; i++) {
+            const FcHour *h = &a->fc.hour[i];
+            double xa = band_x(&g, h->jd - 0.5 / 24), xb = band_x(&g, h->jd + 0.5 / 24);
+            if (xb < g.x0 || xa > g.x1 || h->cloud < 0) continue;
+            if (xa < g.x0) xa = g.x0;
+            if (xb > g.x1) xb = g.x1;
+            cairo_set_source_rgba(cr, 0.85, 0.87, 0.90, 0.15 + 0.8 * h->cloud / 100.0);
+            cairo_rectangle(cr, xa, g.y0, xb - xa, 9);
+            cairo_fill(cr);
+            if (fc_dew_risk(h)) {
+                cairo_set_source_rgb(cr, 0.45, 0.75, 1.0);
+                cairo_arc(cr, (xa + xb) / 2, g.y0 + 14, 2.2, 0, 2 * M_PI);
+                cairo_fill(cr);
+            }
+        }
+    }
+    /* las fichas: marcas sobre el horizonte */
+    for (int i = 0; i < a->rep->ncards; i++) {
+        const PlCard *c = &a->rep->card[i];
+        if (c->jd < g.t0 || c->jd > g.t1) continue;
+        double x = floor(band_x(&g, c->jd)) + 0.5;
+        int sel = i == a->sel_card && cards_tab(a);
+        cairo_set_source_rgba(cr, 0.98, 0.80, 0.35, sel ? 1.0 : 0.75);
+        cairo_move_to(cr, x, g.y1 - (sel ? 9 : 6));
+        cairo_line_to(cr, x - (sel ? 5 : 3.5), g.y1);
+        cairo_line_to(cr, x + (sel ? 5 : 3.5), g.y1);
+        cairo_close_path(cr);
+        cairo_fill(cr);
+    }
+    /* el evento o la ficha elegidos, y el puntero */
+    double chosen = NAN;
+    if (cards_tab(a)) {
+        if (a->sel_card >= 0 && a->sel_card < a->rep->ncards) chosen = a->rep->card[a->sel_card].jd;
+    } else if (a->selected >= 0 && a->selected < p->nev) chosen = p->ev[a->selected].jd;
+    double marks[2] = { chosen, a->pointer_jd };
     for (int m = 0; m < 2; m++) {
         if (isnan(marks[m]) || marks[m] < g.t0 || marks[m] > g.t1) continue;
         double x = floor(band_x(&g, marks[m])) + 0.5;
@@ -236,6 +278,11 @@ static void pointer_info(App *a)
         double alt = sample_at(p->t, p->planet_alt[k], EP_NIGHT_SAMPLES, a->pointer_jd);
         if (alt > 0) g_string_append_printf(s, " · %s %.0f°", _(ep_body_name(EP_MERCURY + k)), alt);
     }
+    if (a->has_fc) {
+        char fl[256];
+        card_forecast_line(&a->fc, a->pointer_jd, fl, sizeof fl);
+        if (fl[0]) g_string_append_printf(s, " · %s", fl);
+    }
     gtk_label_set_text(GTK_LABEL(a->info_label), s->str);
     g_string_free(s, TRUE);
 }
@@ -262,7 +309,18 @@ static gboolean on_band_press(GtkWidget *w, GdkEventButton *e, App *a)
 {
     gtk_widget_grab_focus(w);
     double jd = band_jd_at(a, e->x);
-    if (isnan(jd) || !a->plan.nev) return TRUE;
+    if (isnan(jd)) return TRUE;
+    if (cards_tab(a)) {
+        if (!a->rep->ncards) return TRUE;
+        int best = 0;
+        for (int i = 1; i < a->rep->ncards; i++)
+            if (fabs(a->rep->card[i].jd - jd) < fabs(a->rep->card[best].jd - jd)) best = i;
+        GtkTreePath *path = gtk_tree_path_new_from_indices(best, -1);
+        gtk_tree_view_set_cursor(GTK_TREE_VIEW(a->cards_view), path, NULL, FALSE);
+        gtk_tree_path_free(path);
+        return TRUE;
+    }
+    if (!a->plan.nev) return TRUE;
     int best = 0;
     for (int i = 1; i < a->plan.nev; i++)
         if (fabs(a->plan.ev[i].jd - jd) < fabs(a->plan.ev[best].jd - jd)) best = i;
@@ -426,6 +484,238 @@ static void refresh_events(App *a)
     gtk_label_set_text(GTK_LABEL(a->info_label), "");
 }
 
+/* ---------- las fichas ---------- */
+
+/* Un GtkTextView con lo poco de Pango que usan las fichas: <b>, <i> y las entidades de escape. */
+static void text_set_markup(GtkWidget *tv, const char *m)
+{
+    GtkTextBuffer *b = gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv));
+    gtk_text_buffer_set_text(b, "", -1);
+    GtkTextIter end;
+    int bold = 0, ital = 0;
+    GString *run = g_string_new(NULL);
+#define FLUSH()                                                                                                  \
+    do {                                                                                                         \
+        if (run->len) {                                                                                          \
+            gtk_text_buffer_get_end_iter(b, &end);                                                               \
+            gtk_text_buffer_insert_with_tags_by_name(b, &end, run->str, run->len, bold ? "b" : NULL,             \
+                                                     ital ? "i" : NULL, NULL);                                   \
+            g_string_truncate(run, 0);                                                                           \
+        }                                                                                                        \
+    } while (0)
+    for (const char *p = m; *p;) {
+        if (*p == '<') {
+            FLUSH();
+            if (!strncmp(p, "<b>", 3)) bold = 1;
+            else if (!strncmp(p, "</b>", 4)) bold = 0;
+            else if (!strncmp(p, "<i>", 3)) ital = 1;
+            else if (!strncmp(p, "</i>", 4)) ital = 0;
+            const char *q = strchr(p, '>');
+            p = q ? q + 1 : p + 1;
+        } else if (*p == '&') {
+            static const struct { const char *e, *c; } E[] = { { "&amp;", "&" }, { "&lt;", "<" }, { "&gt;", ">" },
+                                                               { "&quot;", "\"" }, { "&apos;", "'" }, { "&#39;", "'" } };
+            size_t k;
+            for (k = 0; k < G_N_ELEMENTS(E); k++)
+                if (!strncmp(p, E[k].e, strlen(E[k].e))) break;
+            if (k < G_N_ELEMENTS(E)) { g_string_append(run, E[k].c); p += strlen(E[k].e); }
+            else g_string_append_c(run, *p++);
+        } else g_string_append_c(run, *p++);
+    }
+    FLUSH();
+#undef FLUSH
+    g_string_free(run, TRUE);
+}
+
+static void card_info(App *a)
+{
+    const PlReport *r = a->rep;
+    if (a->sel_card < 0 || a->sel_card >= r->ncards) {
+        text_set_markup(a->card_text, _("Elegí una ficha para ver el detalle. Las marcas amarillas sobre el horizonte de "
+                                        "la franja son las fichas; un clic en la franja elige la más cercana."));
+        return;
+    }
+    const PlCard *c = &r->card[a->sel_card];
+    char title[256], t[16];
+    card_title(r, c, title, sizeof title);
+    ep_fmt_local(c->jd, &r->site, t, sizeof t);
+    GString *s = g_string_new(NULL);
+    char *h = g_markup_printf_escaped("<b>%s</b> · %s\n\n", title, t);
+    g_string_append(s, h);
+    g_free(h);
+    card_detail(r, c, s, 1);
+    if (c->kind == CARD_SUN && a->has_sol) {
+        g_string_append(s, "\n");
+        card_solar_summary(&a->sol, s, 1);
+    }
+    char fl[256];
+    card_forecast_line(a->has_fc ? &a->fc : NULL, c->jd, fl, sizeof fl);
+    if (fl[0]) {
+        h = g_markup_printf_escaped(_("\n<i>Pronóstico a esa hora: %s</i>\n"), fl);
+        g_string_append(s, h);
+        g_free(h);
+    }
+    text_set_markup(a->card_text, s->str);
+    g_string_free(s, TRUE);
+    char sum[512];
+    card_summary(r, c, sum, sizeof sum);
+    char *line = g_strdup_printf("%s · %s — %s", t, title, sum);
+    gtk_label_set_text(GTK_LABEL(a->info_label), line);
+    g_free(line);
+}
+
+static void on_card_row(GtkTreeSelection *sel, App *a)
+{
+    GtkTreeIter it;
+    GtkTreeModel *m;
+    if (a->filling) return;
+    if (gtk_tree_selection_get_selected(sel, &m, &it)) gtk_tree_model_get(m, &it, CD_COL_INDEX, &a->sel_card, -1);
+    else a->sel_card = -1;
+    card_info(a);
+    gtk_widget_queue_draw(a->band);
+}
+
+static void refresh_cards(App *a)
+{
+    const PlReport *r = a->rep;
+    a->filling++;
+    gtk_list_store_clear(a->cards);
+    for (int i = 0; i < r->ncards; i++) {
+        const PlCard *c = &r->card[i];
+        char t[16], title[256], sum[512];
+        ep_fmt_local(c->jd, &r->site, t, sizeof t);
+        card_title(r, c, title, sizeof title);
+        card_summary(r, c, sum, sizeof sum);
+        char *m = g_markup_printf_escaped("<b>%s</b>\n<small>%s</small>", title, sum);
+        GtkTreeIter it;
+        gtk_list_store_append(a->cards, &it);
+        gtk_list_store_set(a->cards, &it, CD_COL_TIME, t, CD_COL_TEXT, m, CD_COL_INDEX, i, -1);
+        g_free(m);
+    }
+    a->filling--;
+    a->sel_card = -1;
+    card_info(a);
+}
+
+/* ---------- el pronóstico ---------- */
+
+typedef struct { App *a; unsigned serial; int kind; } FcJob;   /* kind: 0 Open-Meteo, 1 7Timer, 2 regiones, 3 ciclo */
+
+static char *fc_file(const EpPlan *pl, const char *what)
+{
+    char *name = g_strdup_printf("%s-%s.json", pl->id[0] ? pl->id : "plan", what);
+    char *p = dl_cache_path(name);
+    g_free(name);
+    return p;
+}
+
+static void forecast_side(App *a)
+{
+    if (a->cur_plan < 0) return;
+    double now = sas_jd_now();
+    GString *s = g_string_new(NULL);
+    if (!fc_in_range(a->rep->from, a->rep->to, now))
+        g_string_append(s, a->rep->to < now ? _("La noche ya pasó: no hay pronóstico.")
+                                             : _("Hay pronóstico hasta 15 días antes; para el seeing, 3 días."));
+    else if (a->has_fc && (a->fc.nhours || a->fc.nseeing)) {
+        card_forecast_summary(a->rep, &a->fc, s, 1);
+        if (!fc_seeing_in_range(a->rep->from, now))
+            g_string_append(s, _("El seeing de 7Timer llega 3 días antes.\n"));
+        g_string_append(s, _("<small>Open-Meteo y 7Timer. Arriba de la franja, las nubes de cada hora; los puntos "
+                             "celestes, riesgo de rocío.</small>"));
+    } else if (a->fc_pending) g_string_append(s, _("Pidiendo el pronóstico…"));
+    else g_string_append(s, _("Sin pronóstico: no hay red, o curl y wget faltan."));
+    gtk_label_set_markup(GTK_LABEL(a->fc_label), s->str);
+    g_string_free(s, TRUE);
+}
+
+static void fc_reparse(App *a)
+{
+    const EpPlan *pl = &a->plans[a->cur_plan];
+    char *om = fc_file(pl, "openmeteo"), *st = fc_file(pl, "7timer"), *rg = fc_file(pl, "noaa-regions"),
+         *cy = fc_file(pl, "noaa-cycle");
+    memset(&a->fc, 0, sizeof a->fc);
+    int n1 = g_file_test(om, G_FILE_TEST_EXISTS) ? fc_parse_openmeteo(om, a->rep->from, a->rep->to, &a->fc) : -1;
+    int n2 = g_file_test(st, G_FILE_TEST_EXISTS) ? fc_parse_seventimer(st, a->rep->from, a->rep->to, &a->fc) : -1;
+    a->has_fc = n1 > 0 || n2 > 0;
+    memset(&a->sol, 0, sizeof a->sol);
+    a->sol.predicted_ssn = NAN;
+    a->sol.nregions = -1;
+    int n3 = pl->solar && g_file_test(rg, G_FILE_TEST_EXISTS) ? fc_parse_regions(rg, &a->sol) : -1;
+    char month[8];   /* el mes del plan: "2026-12" */
+    snprintf(month, sizeof month, "%.7s", pl->date);
+    if (pl->solar && g_file_test(cy, G_FILE_TEST_EXISTS)) fc_parse_predicted(cy, month, &a->sol);
+    a->has_sol = n3 >= 0 || !isnan(a->sol.predicted_ssn);
+    g_free(om); g_free(st); g_free(rg); g_free(cy);
+}
+
+static void on_fc_done(const char *dest, int ok, gpointer p)
+{
+    FcJob *j = p;
+    App *a = j->a;
+    (void)dest; (void)ok;
+    if (j->serial == a->fc_serial && a->cur_plan >= 0) {
+        if (a->fc_pending > 0) a->fc_pending--;
+        fc_reparse(a);
+        forecast_side(a);
+        card_info(a);
+        gtk_widget_queue_draw(a->band);
+    }
+    g_free(j);
+}
+
+static void fc_request(App *a, const char *url, const char *dest, int kind)
+{
+    FcJob *j = g_new0(FcJob, 1);
+    j->a = a;
+    j->serial = a->fc_serial;
+    j->kind = kind;
+    if (dl_url_async(url, dest, on_fc_done, j)) a->fc_pending++;
+    else g_free(j);
+}
+
+void nightview_forecast(App *a, int force)
+{
+    if (a->cur_plan < 0) return;
+    const EpPlan *pl = &a->plans[a->cur_plan];
+    a->fc_serial++;
+    a->fc_pending = 0;
+    fc_reparse(a);
+    double now = sas_jd_now();
+    if (fc_in_range(a->rep->from, a->rep->to, now)) {
+        char url[600];
+        char *om = fc_file(pl, "openmeteo"), *st = fc_file(pl, "7timer");
+        /* los días locales de la noche */
+        char d0[16], d1[16];
+        int y, mo, d, h, mi;
+        double sec;
+        double off = ep_site_offset(&a->rep->site, a->rep->from) / 24;
+        sas_cal(a->rep->from + off, &y, &mo, &d, &h, &mi, &sec);
+        snprintf(d0, sizeof d0, "%04d-%02d-%02d", y, mo, d);
+        sas_cal(a->rep->to + off, &y, &mo, &d, &h, &mi, &sec);
+        snprintf(d1, sizeof d1, "%04d-%02d-%02d", y, mo, d);
+        if (force || !dl_fresh(om, 3600)) {
+            fc_openmeteo_url(pl->lat, pl->lon, d0, d1, url, sizeof url);
+            fc_request(a, url, om, 0);
+        }
+        if (fc_seeing_in_range(a->rep->from, now) && (force || !dl_fresh(st, 3600))) {
+            fc_seventimer_url(pl->lat, pl->lon, url, sizeof url);
+            fc_request(a, url, st, 1);
+        }
+        g_free(om);
+        g_free(st);
+    }
+    if (pl->solar && a->rep->to >= now - 1) {
+        char *rg = fc_file(pl, "noaa-regions"), *cy = fc_file(pl, "noaa-cycle");
+        if (force || !dl_fresh(rg, 6 * 3600)) fc_request(a, FC_NOAA_REGIONS, rg, 2);
+        if (force || !dl_fresh(cy, 7 * 86400)) fc_request(a, FC_NOAA_CYCLE, cy, 3);
+        g_free(rg);
+        g_free(cy);
+    }
+    forecast_side(a);
+    if (force && !a->fc_pending) app_status(a, "%s", _("No se pudo pedir el pronóstico: hacen falta curl o wget."));
+}
+
 /* ---------- la miniatura ---------- */
 
 GdkPixbuf *ep_pixbuf_of(cairo_surface_t *sf)
@@ -523,11 +813,17 @@ static void add_text_column(GtkWidget *tv, const char *title, int col, double xa
     gtk_tree_view_append_column(GTK_TREE_VIEW(tv), c);
 }
 
+static void on_tab_switch(GtkNotebook *nb, gpointer page, guint n, App *a)
+{
+    (void)nb; (void)page; (void)n;
+    gtk_widget_queue_draw(a->band);
+}
+
 GtkWidget *nightview_build(App *a)
 {
     GtkWidget *vp = gtk_vpaned_new();
     a->band = gtk_drawing_area_new();
-    gtk_widget_set_size_request(a->band, -1, 220);
+    gtk_widget_set_size_request(a->band, -1, 200);
     gtk_widget_set_can_focus(a->band, TRUE);
     gtk_widget_add_events(a->band, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK |
                                    GDK_KEY_PRESS_MASK);
@@ -537,6 +833,47 @@ GtkWidget *nightview_build(App *a)
     g_signal_connect(a->band, "button-press-event", G_CALLBACK(on_band_press), a);
     g_signal_connect(a->band, "key-press-event", G_CALLBACK(on_band_key), a);
     gtk_paned_pack1(GTK_PANED(vp), a->band, TRUE, FALSE);
+
+    a->night_nb = gtk_notebook_new();
+    /* las fichas: la lista y, abajo, el detalle */
+    GtkWidget *cp = gtk_vpaned_new();
+    a->cards = gtk_list_store_new(CD_NCOL, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
+    a->cards_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->cards));
+    gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(a->cards_view), TRUE);
+    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(a->cards_view), FALSE);
+    GtkCellRenderer *r = gtk_cell_renderer_text_new();
+    g_object_set(r, "yalign", 0.0, NULL);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(a->cards_view),
+                                gtk_tree_view_column_new_with_attributes(_("Hora"), r, "text", CD_COL_TIME, NULL));
+    r = gtk_cell_renderer_text_new();
+    g_object_set(r, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
+    GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes(_("Ficha"), r, "markup", CD_COL_TEXT, NULL);
+    gtk_tree_view_column_set_expand(col, TRUE);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(a->cards_view), col);
+    g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->cards_view)), "changed", G_CALLBACK(on_card_row), a);
+    GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(sc), a->cards_view);
+    gtk_paned_pack1(GTK_PANED(cp), sc, TRUE, FALSE);
+    a->card_text = gtk_text_view_new();
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(a->card_text), FALSE);
+    gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(a->card_text), FALSE);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(a->card_text), GTK_WRAP_WORD);
+    gtk_text_view_set_left_margin(GTK_TEXT_VIEW(a->card_text), 6);
+    gtk_text_view_set_right_margin(GTK_TEXT_VIEW(a->card_text), 6);
+    GtkTextBuffer *tb = gtk_text_view_get_buffer(GTK_TEXT_VIEW(a->card_text));
+    gtk_text_buffer_create_tag(tb, "b", "weight", PANGO_WEIGHT_BOLD, NULL);
+    gtk_text_buffer_create_tag(tb, "i", "style", PANGO_STYLE_ITALIC, NULL);
+    sc = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(sc), a->card_text);
+    gtk_paned_pack2(GTK_PANED(cp), sc, TRUE, FALSE);
+    gtk_paned_set_position(GTK_PANED(cp), 190);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), cp, gtk_label_new_with_mnemonic(_("_Fichas")));
+
+    /* las salidas y puestas */
     a->events = gtk_list_store_new(EV_NCOL, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
                                    G_TYPE_INT);
     a->events_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->events));
@@ -547,12 +884,15 @@ GtkWidget *nightview_build(App *a)
     add_text_column(a->events_view, _("Altura"), EV_COL_ALT, 1);
     add_text_column(a->events_view, _("Acimut"), EV_COL_AZ, 1);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->events_view)), "changed", G_CALLBACK(on_event_row), a);
-    GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
+    sc = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
     gtk_container_add(GTK_CONTAINER(sc), a->events_view);
-    gtk_paned_pack2(GTK_PANED(vp), sc, TRUE, FALSE);
-    gtk_paned_set_position(GTK_PANED(vp), 300);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), sc, gtk_label_new_with_mnemonic(_("_Horarios")));
+    g_signal_connect_after(a->night_nb, "switch-page", G_CALLBACK(on_tab_switch), a);
+
+    gtk_paned_pack2(GTK_PANED(vp), a->night_nb, TRUE, FALSE);
+    gtk_paned_set_position(GTK_PANED(vp), 200);
     return vp;
 }
 
@@ -569,23 +909,26 @@ void nightview_open(App *a, int i)
     if (a->win->window) gdk_window_set_cursor(a->win->window, c);
     while (gtk_events_pending()) gtk_main_iteration();
     ep_night_plan_window(&site, from, to, &a->plan);
+    planner_build(pl, a->rep);
     if (a->win->window) gdk_window_set_cursor(a->win->window, NULL);
     gdk_cursor_unref(c);
     refresh_events(a);
+    refresh_cards(a);
     app_show_page(a, PAGE_NIGHT);
     nightview_side(a);
+    nightview_forecast(a, 0);
     gtk_widget_queue_draw(a->band);
 }
 
 static void move_selection(App *a, int d)
 {
-    int n = a->plan.nev;
+    int cards = cards_tab(a), n = cards ? a->rep->ncards : a->plan.nev, cur = cards ? a->sel_card : a->selected;
     if (!n) return;
-    int i = a->selected < 0 ? (d > 0 ? 0 : n - 1) : a->selected + d;
+    int i = cur < 0 ? (d > 0 ? 0 : n - 1) : cur + d;
     if (i < 0) i = 0;
     if (i >= n) i = n - 1;
     GtkTreePath *path = gtk_tree_path_new_from_indices(i, -1);
-    gtk_tree_view_set_cursor(GTK_TREE_VIEW(a->events_view), path, NULL, FALSE);
+    gtk_tree_view_set_cursor(GTK_TREE_VIEW(cards ? a->cards_view : a->events_view), path, NULL, FALSE);
     gtk_tree_path_free(path);
 }
 
@@ -596,7 +939,11 @@ int nightview_key(App *a, GdkEventKey *e)
     case GDK_Up: move_selection(a, -1); return 1;
     case GDK_Down: move_selection(a, 1); return 1;
     case GDK_Escape:
-        if (a->selected >= 0) {
+        if (cards_tab(a) && a->sel_card >= 0) {
+            gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->cards_view)));
+            return 1;
+        }
+        if (!cards_tab(a) && a->selected >= 0) {
             gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->events_view)));
             return 1;
         }

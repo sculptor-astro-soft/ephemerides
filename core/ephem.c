@@ -469,3 +469,56 @@ double ep_solar_longitude_j2000(double jd)
     pr_ecliptic_of_date(d, t, &lon, &lat);
     return norm360(lon / D - 1.3969713 * t);
 }
+
+/* ------------------------------------------------------------------ objetos fijos */
+void ep_frame(double jd, const EpSite *s, EpFrame *f)
+{
+    double t = sas_centuries_tt(jd);
+    for (int k = 0; k < 3; k++) {
+        double e[3] = { k == 0, k == 1, k == 2 }, o[3];
+        pr_to_date(e, t, o);
+        for (int i = 0; i < 3; i++) f->m[i][k] = o[i];
+    }
+    double gast = pr_gast(jd);
+    pr_up(s->lat, s->lon, gast, f->up);
+    double th = gast + s->lon * D, p = s->lat * D;
+    f->east[0] = -sin(th); f->east[1] = cos(th); f->east[2] = 0;
+    f->north[0] = -sin(p) * cos(th); f->north[1] = -sin(p) * sin(th); f->north[2] = cos(p);
+    f->jd = jd;
+}
+
+void ep_frame_altaz(const EpFrame *f, double ra, double dec, double *alt, double *az)
+{
+    double u[3] = { cosd(dec) * cosd(ra), cosd(dec) * sind(ra), sind(dec) }, v[3];
+    for (int i = 0; i < 3; i++) v[i] = f->m[i][0] * u[0] + f->m[i][1] * u[1] + f->m[i][2] * u[2];
+    *alt = asind(pr_dot(v, f->up));
+    if (az) *az = norm360(atan2d(pr_dot(v, f->east), pr_dot(v, f->north)));
+}
+
+double ep_separation(double ra1, double dec1, double ra2, double dec2)
+{
+    double a[3] = { cosd(dec1) * cosd(ra1), cosd(dec1) * sind(ra1), sind(dec1) };
+    double b[3] = { cosd(dec2) * cosd(ra2), cosd(dec2) * sind(ra2), sind(dec2) };
+    return pr_angle(a, b) / D;
+}
+
+double ep_moon_facing(const EpLibration *lib, double lat, double lon)
+{
+    return sind(lib->b) * sind(lat) + cosd(lib->b) * cosd(lat) * cosd(lon - lib->l);
+}
+
+double ep_bright_limb(EpBody b, double jd)
+{
+    double g[3], sd[3];
+    geocentric(b, jd, g, NULL);
+    pr_sun(jd, sas_centuries_tt(jd), sd, NULL);
+    return pr_position_angle(g, sd);
+}
+
+double ep_sun_semidiameter(double jd, double *r_au)
+{
+    double sd[3], r;
+    pr_sun(jd, sas_centuries_tt(jd), sd, &r);
+    if (r_au) *r_au = r;
+    return 0.266563 / r;
+}

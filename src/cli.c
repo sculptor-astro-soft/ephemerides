@@ -9,6 +9,9 @@
 #include "../core/sastime.h"
 #include "../core/outlook.h"
 #include "../core/starplan.h"
+#include "../core/catalogs.h"
+#include "../core/planner.h"
+#include "cardtext.h"
 
 #include <glib.h>
 #include <math.h>
@@ -182,6 +185,38 @@ static int print_eclipses(const EpSite *site, double years)
     return 0;
 }
 
+/* El cielo profundo y la Gran Mancha Roja (si se bajó la tabla de JUPOS). */
+static void load_plan_data(void)
+{
+    char path[1200];
+    const Dataset *d = ds_find("dso");
+    if (d && cat_dso_load(ds_path(d, path, sizeof path)) < 0)
+        fprintf(stderr, _("ephemerides: no se pudo leer el cielo profundo (%s)\n"), path);
+    if ((d = ds_find("grs"))) phen_grs_load(ds_path(d, path, sizeof path), sas_jd_now());
+    if ((d = ds_find("comets"))) comets_load(ds_path(d, path, sizeof path));
+}
+
+static void print_cards(const PlReport *r)
+{
+    printf("\n");
+    for (int i = 0; i < r->ncards; i++) {
+        const PlCard *c = &r->card[i];
+        char t[16], title[256], sum[512];
+        ep_fmt_local(c->jd, &r->site, t, sizeof t);
+        card_title(r, c, title, sizeof title);
+        card_summary(r, c, sum, sizeof sum);
+        printf("%s  %s — %s\n", t, title, sum);
+        GString *g = g_string_new("");
+        card_detail(r, c, g, 0);
+        char **lines = g_strsplit(g->str, "\n", -1);
+        for (char **l = lines; *l; l++)
+            if (**l) printf("        %s\n", *l);
+        g_strfreev(lines);
+        g_string_free(g, TRUE);
+        printf("\n");
+    }
+}
+
 static int data_status(void)
 {
     for (int i = 0; i < ds_count(); i++) {
@@ -258,6 +293,11 @@ int ep_cli_run(int argc, char **argv)
         printf("%s\n", pl.name);
         int r = print_night(p);
         g_free(p);
+        load_plan_data();
+        PlReport *rep = g_new(PlReport, 1);
+        planner_build(&pl, rep);
+        print_cards(rep);
+        g_free(rep);
         plan_free(&pl);
         return r;
     }

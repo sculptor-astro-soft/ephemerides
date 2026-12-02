@@ -13,6 +13,8 @@
 #include "../core/night.h"
 #include "../core/outlook.h"
 #include "../core/plan.h"
+#include "../core/planner.h"
+#include "../core/forecast.h"
 #include "settings.h"
 
 enum { PAGE_HOME, PAGE_NIGHT, PAGE_ECLIPSE };
@@ -40,15 +42,25 @@ typedef struct {
     int necl, cur_ecl;
     GtkWidget *ecl_draw, *ecl_title, *ecl_text;
 
-    GtkWidget *band, *events_view;
+    GtkWidget *band, *events_view, *night_nb;
     GtkListStore *events;
     EpNightPlan plan;                /* la noche calculada del plan abierto */
     int    selected;                 /* evento elegido, −1 ninguno */
     double pointer_jd;               /* el puntero sobre la franja, NAN fuera */
 
+    /* las fichas del plan (Star Planner) y el pronóstico */
+    PlReport *rep;
+    GtkWidget *cards_view, *card_text;
+    GtkListStore *cards;
+    int    sel_card;                 /* ficha elegida, −1 ninguna */
+    Forecast fc;
+    FcSolar  sol;
+    int    has_fc, has_sol, fc_pending;
+    unsigned fc_serial;              /* para descartar respuestas de un plan que ya no está abierto */
+
     /* derecha */
     GtkWidget *plan_frame, *plan_label, *site_frame, *site_label, *moon_frame, *moon_label, *planets_frame,
-              *planets_label, *ecl_frame, *ecl_side_label;
+              *planets_label, *ecl_frame, *ecl_side_label, *fc_frame, *fc_label;
 
     Settings st;
     int    full, filling;
@@ -72,6 +84,8 @@ GtkWidget *nightview_build(App *a);
 void nightview_open(App *a, int plan);
 void nightview_side(App *a);
 int  nightview_key(App *a, GdkEventKey *e);
+/* Pide el pronóstico del plan abierto (si la fecha está al alcance); force: aunque haya uno reciente. */
+void nightview_forecast(App *a, int force);
 /* La miniatura de un plan: el cielo por el crepúsculo, la curva de la Luna y su fase. */
 GdkPixbuf *nightview_thumb(App *a, const EpPlan *p);
 

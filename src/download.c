@@ -6,7 +6,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 /* El comando para bajar url a dest: curl si está, si no wget. NULL si no hay ninguno. */
@@ -115,4 +117,59 @@ int dl_wanted_at_start(const Dataset *d)
     DsStatus st;
     ds_status(d, &st);
     return !st.user || ds_expired(&st);
+}
+
+/* ------------------------------------------------------------------ cualquier dirección */
+typedef struct {
+    char *dest, *tmp;
+    DlUrlDone done;
+    gpointer data;
+} UrlJob;
+
+static void on_url_child(GPid pid, gint status, gpointer p)
+{
+    UrlJob *j = p;
+    g_spawn_close_pid(pid);
+    struct stat sb;
+    int ok = WIFEXITED(status) && WEXITSTATUS(status) == 0 && stat(j->tmp, &sb) == 0 && sb.st_size > 0 &&
+             rename(j->tmp, j->dest) == 0;
+    if (!ok) unlink(j->tmp);
+    j->done(j->dest, ok, j->data);
+    g_free(j->dest);
+    g_free(j->tmp);
+    g_free(j);
+}
+
+gboolean dl_url_async(const char *url, const char *dest, DlUrlDone done, gpointer data)
+{
+    char *tmp = g_strdup_printf("%s.%d.part", dest, (int)getpid());
+    char **argv = command(url, tmp);
+    if (!argv) { g_free(tmp); return FALSE; }
+    GPid pid;
+    gboolean ok = g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL |
+                                G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, &pid, NULL);
+    g_strfreev(argv);
+    if (!ok) { g_free(tmp); return FALSE; }
+    UrlJob *j = g_new0(UrlJob, 1);
+    j->dest = g_strdup(dest);
+    j->tmp = tmp;
+    j->done = done;
+    j->data = data;
+    g_child_watch_add(pid, on_url_child, j);
+    return TRUE;
+}
+
+char *dl_cache_path(const char *name)
+{
+    char *dir = g_build_filename(g_get_user_cache_dir(), "ephemerides", NULL);
+    g_mkdir_with_parents(dir, 0755);
+    char *p = g_build_filename(dir, name, NULL);
+    g_free(dir);
+    return p;
+}
+
+int dl_fresh(const char *path, double max_age)
+{
+    struct stat sb;
+    return stat(path, &sb) == 0 && sb.st_size > 0 && difftime(time(NULL), sb.st_mtime) < max_age;
 }
