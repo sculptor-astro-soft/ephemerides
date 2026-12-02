@@ -1,12 +1,25 @@
 # Ephemerides — diseño
 
 Lo común a la familia de escritorio (C + GTK2, ventana tipo Sylpheed, visión nocturna, barra de 20 px, módulos
-comunes, idiomas, forma de trabajo) está en el documento de la familia; acá va lo propio de Ephemerides.
+comunes, idiomas, forma de trabajo) está en el documento de la familia; acá va lo propio de Ephemerides. Excepción:
+Ephemerides **no tiene visión nocturna**, porque no es una app para usar en el telescopio (decidido el 2-dic-2026).
 
 ## Qué es
 
-Planificar la noche y sus eventos: objetos y horarios para el sitio del observador, la Luna y los crepúsculos, eclipses
-de Sol y de Luna, y ocultaciones. Junta Star Planner (`starplanner-android`) y Ephem Calc (`ephemcalc-android`).
+Las efemérides en el escritorio, como Ephem Calc de Android (decidido el 2-dic-2026): dado el sitio, lo único que se
+calcula de entrada son **los eclipses de Sol y de Luna**; lo demás lo **genera el usuario** con **Nuevo** y queda en la
+barra de la izquierda:
+
+- **Planificar noche de observación**: todo Star Planner (crepúsculos, la Luna, los planetas, y más adelante el cielo
+  profundo, las dobles, los meteoros, el Sol y el pronóstico), con el lugar, el horario y **el instrumento** (a simple
+  vista, binoculares o telescopio) y los oculares de esa noche. Se importa y exporta como `.starplan`.
+- **Efemérides de precisión y planetarias** (próximas versiones): ocultaciones por la Luna y por asteroides; fases y
+  perihelios; lunas de Júpiter, Gran Mancha Roja y diagramas en S; anillos de Saturno (inclinación y estaciones);
+  fases y máximas elongaciones de Venus y Mercurio; Marte (visibilidad, oposiciones, cara visible); la resolución
+  simulada según la abertura y el seeing.
+- Todo se exporta a PDF para imprimir o tipo infografía, como en Android.
+
+Junta Star Planner (`starplanner-android`) y Ephem Calc (`ephemcalc-android`).
 
 **No va acá:** la bitácora (app aparte, en espera), las integraciones numéricas (Mechanica) y el registro de campo de
 dobles, variables y novas (en espera).
@@ -18,6 +31,14 @@ dobles, variables y novas (en espera).
 - **Lema**: «The night ahead, computed».
 - **La noche como lista con detalle** (GTK2 clásico): arriba la franja de las horas dibujada, debajo la lista de
   eventos en orden horario; al elegir uno, su detalle abajo y la marca en la franja.
+- **Inicio con los eclipses, no con las noches** (como Ephem Calc): ya no hay fichas automáticas de las próximas
+  semanas a la izquierda; ahí van los planes y lo que el usuario genere.
+- **«Visible cerca de tu ubicación»**: para un eclipse de Sol que no se ve desde el sitio se busca la mayor magnitud
+  visible (con el Sol arriba) en anillos de 250 a 3000 km y 24 rumbos; desde 0.01 se informa a cuántos km y hacia
+  dónde.
+- **Instrumentos**: en el perfil compartido, con un tipo nuevo `binoculars` (`aperture`, `magnification`, `field` real)
+  además de los de Android (telescope, eyepiece, barlow…). Cada plan elige un instrumento (ninguno: a simple vista) y
+  los oculares y Barlows de esa noche, por id, como Star Planner.
 - **Cronometraje de ocultaciones**: por ahora solo predicción; el cronometraje queda en el teléfono (Ephem Calc) y en la
   bitácora futura. Se puede retomar en la 0.5 sin cambiar la arquitectura.
 
@@ -30,18 +51,31 @@ dobles, variables y novas (en espera).
   - `ephem`: el `Ephem.kt` de las dos apps (eran iguales) sobre ese motor: posiciones topocéntricas, fase, libración,
     planetas, Júpiter, Saturno, salidas y puestas, la noche.
   - `night`: la noche armada (eventos, franja, mejor hora de cada planeta). Los planetas se interpolan con tres nodos
-    en la noche (fracciones de segundo de arco) para que una noche entera se calcule en ~0.15 s.
-- `src/`: la ventana, la línea de comandos (`--night`), preferencias, textos de la noche.
+    en la noche (fracciones de segundo de arco) para que una noche entera se calcule en ~0.15 s. Con un plan, la noche
+    se recorta a su horario (`ep_night_plan_window`).
+  - `solecl` (el `Eclipses.kt` de Ephem Calc: elementos besselianos, circunstancias locales, magnitud visible en un
+    punto, línea central), `lunecl` (eclipses de Luna con el motor preciso y Danjon) y `outlook` (los eclipses de los
+    próximos años para el sitio, con «visible cerca»).
+  - `plan` (el `plan.json` de Star Planner: leer, escribir, la ventana horaria, el instrumento, la magnitud límite por
+    Bortle) y `starplan` (el ZIP de Star Planner, con zlib; se lee por el directorio central porque Android escribe
+    descriptores de datos). `jsonout` escribe JSON. Los husos horarios IANA de los planes se resuelven con TZ y tzset.
+- `src/`: la ventana (`app`), Inicio y el detalle de los eclipses (`eclview`), la noche de un plan (`nightview`), el
+  diálogo del plan (`plandlg`) y el del equipo (`geardlg`), la línea de comandos (`--eclipses`, `--plan`, `--night`),
+  preferencias y textos.
 - Una sola versión de cada cálculo: donde Star Planner y Ephem Calc tenían dos (`Eclipses.kt`, `EclipseDraw.kt`,
   `Phenomena.kt`), se porta la de Ephem Calc.
 
 ## Ventana
 
-- Izquierda, «Noches»: fichas de las próximas tres semanas, con la miniatura (cielo por el crepúsculo, curva de la
-  Luna, fase). Más adelante, las noches planificadas, agrupadas por mes o por lugar, y la pestaña «Eventos» (eclipses
-  y ocultaciones).
-- Centro: la franja de las horas y la lista de eventos.
-- Derecha: la noche (fecha, anterior, siguiente, esta noche), el sitio, la Luna y los planetas.
+- Barra: Inicio, Nuevo (menú: Planificar noche, Importar un .starplan), Editar y Eliminar el plan | Equipo, Sitio.
+- Izquierda, «Mis efemérides»: los planes por año, con la miniatura de la noche; abajo, «Planificar noche…».
+- Centro, según lo elegido:
+  - Inicio: la ficha del próximo eclipse visible y la lista de los eclipses de tres años por año, con su visibilidad.
+  - Un eclipse: el título, el dibujo (de Sol: el Sol eclipsado desde el sitio y el mapa del mundo; de Luna: el paso
+    por la sombra) y los contactos en hora local.
+  - Un plan: la franja de las horas y la lista de eventos dentro de su horario.
+- Derecha: según lo elegido, el plan (instrumento con Dawes, cielo, notas, Editar y Exportar), el sitio, la Luna, los
+  planetas o el eclipse.
 - Abajo: el evento elegido o lo que hay bajo el puntero, y la barra de estado.
 
 ## Datos
@@ -51,6 +85,9 @@ dobles, variables y novas (en espera).
   lat, lon, height, tz opcional) y `site`, el sitio en uso. Lo maneja `core/profile.{c,h}`, sin GLib, pensado como
   módulo común de la familia: cada app lo lee al iniciar y lo guarda entero, conservando las claves que no conoce. El
   sitio que había en `desktop.ini` se pasa al perfil la primera vez.
+- **Planes**: `~/.local/share/ephemerides/plans/<id>.json`, con el formato del `plan.json` de Star Planner (se leen y se
+  escriben todas las claves que escribe Star Planner). El `.starplan` es el ZIP de Android con
+  `manifest.json` y `plan.json`.
 - **Datos del programa** (decidido el 2-dic-2026, `core/datasets`):
   - Todo lo que se pueda y cambie poco viene **incluido** en `DATADIR`, y lo renovamos en el repositorio cada tanto
     (con los `tools/*.py` que generan cada archivo).
@@ -61,8 +98,9 @@ dobles, variables y novas (en espera).
   - Cada conjunto tiene su validación: un archivo que no sirve (una página de error, un formato roto) no se instala y
     sigue la copia anterior.
   - Clasificación:
-    - Incluidos: ELP/MPP02, VSOP87A; y cuando lleguen OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU,
-      lluvias de la IMO, elementos besselianos 2000–2100, Natural Earth 1:10m (~4.5 MB) y XZ80Q.
+    - Incluidos: ELP/MPP02, VSOP87A, elementos besselianos 2000–2100, Natural Earth (el mundo y el detalle, los
+      mismos archivos de Ephem Calc); y cuando lleguen OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU,
+      lluvias de la IMO y XZ80Q.
     - Al iniciar, si venció: segundos intercalares (IERS); y el pronóstico (Open-Meteo, 7Timer) y las manchas previstas
       (NOAA SWPC) en la 0.4.
     - A demanda: elementos de asteroides para sus ocultaciones (0.5).
@@ -71,10 +109,15 @@ dobles, variables y novas (en espera).
 
 ## Hoja de ruta
 
-- **0.1**: motor unificado con sus pruebas (hecho); sitio; la noche con crepúsculos, Luna, franja, planetas, Júpiter y
-  Saturno (hecho); cielo profundo con visibilidad estricta para 80 mm (fácil, moderado, difícil), dobles y meteoros;
-  fichas de noches planificadas; `--night` (hecho).
-- **0.2**: eclipses de Sol y de Luna con contactos locales y mapa de la franja; la zona en detalle con Natural Earth.
-- **0.3**: ocultaciones por la Luna con el mapa de la zona; catálogo XZ80Q.
-- **0.4**: pronóstico (Open-Meteo, 7Timer), los dos PDF y `.starplan` compatible con Android.
-- **0.5**: cronometraje, si se decide; perfil de limbo; ocultaciones por asteroides; reportes IOTA.
+- **0.1**: motor unificado con sus pruebas (hecho); sitio (hecho); Inicio con los eclipses de Sol y de Luna, «visible
+  cerca» y el detalle con el mapa (hecho); Nuevo ▸ Planificar noche con lugar, horario, instrumento y oculares, la
+  noche del plan, `.starplan` (hecho); equipo compartido con binoculares (hecho); `--eclipses`, `--plan`, `--night`
+  (hecho).
+- **0.2**: lo que falta de Star Planner dentro del plan: cielo profundo con visibilidad estricta para 80 mm (fácil,
+  moderado, difícil), dobles, meteoros, el Sol; el pronóstico (Open-Meteo, 7Timer).
+- **0.3**: los PDF para imprimir y tipo infografía (planes y eclipses); el mapa del eclipse en detalle con Natural
+  Earth.
+- **0.4**: en Nuevo, las efemérides planetarias: Júpiter (lunas, GRS, diagramas en S), Saturno (anillos), Venus y
+  Mercurio (fases, elongaciones), Marte (oposiciones, cara visible), fases y perihelios; la resolución simulada.
+- **0.5**: ocultaciones por la Luna (XZ80Q) y por asteroides (elementos a demanda); cronometraje, si se decide;
+  reportes IOTA.

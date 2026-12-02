@@ -70,6 +70,7 @@ int sas_profile_load(SasProfile *p, const char *path)
         e->focal = num_or_nan(o, "focal");
         e->afov = num_or_nan(o, "afov");
         e->factor = num_or_nan(o, "factor");
+        e->magnification = num_or_nan(o, "magnification");
     }
     const JVal *s = json_get(root, "sites");
     int ns = json_is(s, J_ARR) ? json_len(s) : 0;
@@ -210,6 +211,7 @@ int sas_profile_save(SasProfile *p, const char *path, const char *app)
         put_field(f, &first, "focal", g->focal);
         put_field(f, &first, "afov", g->afov);
         put_field(f, &first, "factor", g->factor);
+        put_field(f, &first, "magnification", g->magnification);
         fputc('}', f);
     }
     fputs(p->ngear ? "\n  ],\n  \"sites\": [" : "],\n  \"sites\": [", f);

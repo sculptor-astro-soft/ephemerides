@@ -54,11 +54,35 @@ static int check_vsop(const char *path, char *info, size_t n, double *expires)
            count_lines(path, NULL, 5000, N_("%d términos"), info, n);
 }
 
+static int check_besselian(const char *path, char *info, size_t n, double *expires)
+{
+    *expires = NAN;
+    return count_lines(path, NULL, 200, N_("%d eclipses de Sol"), info, n);
+}
+
+static int check_world(const char *path, char *info, size_t n, double *expires)
+{
+    *expires = NAN;
+    return count_lines(path, "L ", 100, N_("%d costas"), info, n);
+}
+
+static int check_detail(const char *path, char *info, size_t n, double *expires)
+{
+    *expires = NAN;
+    return count_lines(path, "P ", 100, N_("%d localidades"), info, n);
+}
+
 static const Dataset SETS[] = {
     { "moon", N_("La Luna: ELP/MPP02 truncada"), "Chapront & Francou 2003; tools/elp_trim.py", "moon/elpmpp02.txt",
       NULL, DS_BUNDLED, check_elp },
     { "planets", N_("Los planetas: VSOP87A truncada"), "Bretagnon & Francou 1988; tools/vsop_trim.py",
       "planets/vsop87a.txt", NULL, DS_BUNDLED, check_vsop },
+    { "eclipses", N_("Eclipses de Sol: elementos besselianos 2000–2100"),
+      "Espenak & Meeus, Five Millennium Canon (NASA GSFC)", "eclipse/besselian.csv", NULL, DS_BUNDLED, check_besselian },
+    { "world", N_("Mapa del mundo (costas y fronteras)"), "Natural Earth 1:110m", "eclipse/world.txt", NULL, DS_BUNDLED,
+      check_world },
+    { "detail", N_("Mapas de detalle (costas, límites, lagos y localidades)"), "Natural Earth 1:10m", "eclipse/detail.txt",
+      NULL, DS_BUNDLED, check_detail },
     { "leap-seconds", N_("Segundos intercalares (TAI − UTC)"), "IERS, Bulletin C", "time/Leap_Second.dat",
       "https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat", DS_ON_START, check_leap },
 };

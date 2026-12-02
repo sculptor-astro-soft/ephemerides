@@ -14,32 +14,32 @@ static void disk(cairo_t *cr, double x, double y, double r)
     cairo_arc(cr, x, y, r, 0, 2 * M_PI);
 }
 
-/* Esta noche: una hoja de almanaque con una Luna creciente. */
-static void icon_tonight(cairo_t *cr)
+/* El equipo: un refractor sobre su trípode. */
+static void icon_gear(cairo_t *cr)
 {
-    cairo_rectangle(cr, 3.5, 4.5, 17, 16);
-    cairo_set_source_rgb(cr, 0.97, 0.97, 0.95);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    /* el tubo, inclinado */
+    cairo_save(cr);
+    cairo_translate(cr, 12, 10);
+    cairo_rotate(cr, -0.5);
+    cairo_rectangle(cr, -9, -2.2, 16, 4.4);
+    cairo_set_source_rgb(cr, 0.2, 0.4, 0.9);
     cairo_fill_preserve(cr);
     cairo_set_source_rgb(cr, INK);
-    cairo_set_line_width(cr, 1.2);
+    cairo_set_line_width(cr, 1.1);
     cairo_stroke(cr);
-    cairo_rectangle(cr, 3.5, 4.5, 17, 4);
-    cairo_set_source_rgb(cr, 0.2, 0.4, 0.9);
+    cairo_rectangle(cr, 7, -2.8, 2.5, 5.6);            /* el parasol */
     cairo_fill(cr);
+    cairo_rectangle(cr, -11.5, -1, 2.5, 2);            /* el ocular */
+    cairo_fill(cr);
+    cairo_restore(cr);
+    /* el trípode */
     cairo_set_source_rgb(cr, INK);
-    for (int i = 0; i < 2; i++) {
-        cairo_move_to(cr, 8 + 8 * i, 2.5);
-        cairo_line_to(cr, 8 + 8 * i, 6.5);
-    }
-    cairo_set_line_width(cr, 1.5);
+    cairo_set_line_width(cr, 1.3);
+    cairo_move_to(cr, 12, 11); cairo_line_to(cr, 6, 21.5);
+    cairo_move_to(cr, 12, 11); cairo_line_to(cr, 18, 21.5);
+    cairo_move_to(cr, 12, 11); cairo_line_to(cr, 12, 21.5);
     cairo_stroke(cr);
-    /* la Luna: disco oscuro menos otro corrido */
-    disk(cr, 12, 14.5, 4.6);
-    cairo_set_source_rgb(cr, 0.95, 0.5, 0.1);
-    cairo_fill(cr);
-    disk(cr, 14.2, 13.6, 4.2);
-    cairo_set_source_rgb(cr, 0.97, 0.97, 0.95);
-    cairo_fill(cr);
 }
 
 /* El sitio: un alfiler sobre el horizonte. */
@@ -65,21 +65,10 @@ static void icon_site(cairo_t *cr)
     cairo_fill(cr);
 }
 
-/* Visión nocturna: el mismo dibujo en toda la familia. */
-static void icon_night(cairo_t *cr)
-{
-    cairo_set_source_rgb(cr, 0.75, 0.05, 0.05);
-    disk(cr, 12, 12, 8.5);
-    cairo_fill(cr);
-    cairo_set_source_rgb(cr, 0.1, 0, 0);
-    disk(cr, 15.5, 9.5, 7);
-    cairo_fill(cr);
-}
-
 void ep_icons_init(void)
 {
     static const SculptorIcon I[] = {
-        { "ep-tonight", icon_tonight }, { "ep-site", icon_site }, { "ep-night", icon_night },
+        { "ep-gear", icon_gear }, { "ep-site", icon_site }
     };
     sculptor_icons_add(I, (int)G_N_ELEMENTS(I));
 }

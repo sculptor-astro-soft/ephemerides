@@ -4,6 +4,7 @@
 #include "datasets.h"
 #include "elp.h"
 #include "sastime.h"
+#include "solecl.h"
 #include "gettext.h"
 
 #include <stdio.h>
@@ -52,6 +53,7 @@ int ep_load(const char *datadir, char *err, int errlen)
     if (!elp_loaded() && !elp_load(ds_path(ds_find("moon"), path, sizeof path), err, errlen)) return 0;
     if (!vsop_loaded() && !vsop_load(ds_path(ds_find("planets"), path, sizeof path), err, errlen)) return 0;
     ds_apply(ds_find("leap-seconds"));
+    if (!solecl_count() && !solecl_load(ds_path(ds_find("eclipses"), path, sizeof path), err, errlen)) return 0;
     return 1;
 }
 
@@ -340,15 +342,21 @@ int ep_crossings(EpFunc f, void *data, double h0, double from, double to, double
     return n;
 }
 
+double ep_site_offset(const EpSite *s, double jd)
+{
+    if (s->tz_name[0]) return sas_utc_offset_zone(jd, s->tz_name);
+    return sas_utc_offset(jd, s->tz_hours);
+}
+
 double ep_evening_noon(double jd, const EpSite *s)
 {
-    double off = sas_utc_offset(jd, s->tz_hours);
+    double off = ep_site_offset(s, jd);
     double lj = jd + off / 24.0;
     double midnight = floor(lj - 0.5) + 0.5;
     if ((lj - midnight) * 24.0 < 12.0) midnight -= 1.0;
     double noon = midnight + 0.5;
     /* el desfasaje del mediodía mismo, por si entre medio cambió la hora de verano */
-    off = sas_utc_offset(noon - off / 24.0, s->tz_hours);
+    off = ep_site_offset(s, noon - off / 24.0);
     return noon - off / 24.0;
 }
 

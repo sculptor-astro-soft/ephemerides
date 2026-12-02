@@ -43,4 +43,7 @@ double sas_centuries_tt(double jd_utc);
  * sistema (TZ y la base de husos horarios, con el horario de verano donde lo haya). */
 double sas_utc_offset(double jd_utc, double tz_hours);
 
+/* Lo mismo para un huso con nombre de la base de husos horarios ("America/Montevideo"), con su horario de verano. */
+double sas_utc_offset_zone(double jd_utc, const char *zone);
+
 #endif

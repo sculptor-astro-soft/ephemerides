@@ -2,11 +2,13 @@
 
 *The night ahead, computed*
 
-**Ephemerides** es la app de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) para planificar la noche
-y sus eventos en el escritorio Unix: los objetos y sus horarios para el sitio del observador, la Luna y los
-crepúsculos, y (en las próximas versiones) el cielo profundo, las dobles, los meteoros, los eclipses de Sol y de Luna y
-las ocultaciones. Junta dos apps Android de la familia, **Star Planner** y **Ephem Calc**. El nombre viene de los
-anuarios astronómicos con las posiciones y los eventos del año.
+**Ephemerides** es la app de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) para las efemérides en el
+escritorio Unix. Funciona como Ephem Calc de Android: dado el sitio, lo único que calcula de entrada son **los eclipses
+de Sol y de Luna**; todo lo demás lo **genera el usuario** con **Nuevo**: una noche de observación planificada (lo que
+era Star Planner), y más adelante las efemérides de precisión y planetarias. Lo generado queda en la barra de la
+izquierda, «Mis efemérides». Junta dos apps Android de la familia, **Star Planner** y **Ephem Calc**. El nombre viene
+de los anuarios astronómicos con las posiciones y los eventos del año. No es una app para usar en el telescopio: no
+tiene visión nocturna.
 
 Es parte de la familia de escritorio, junto con
 [Uranographia](https://github.com/sculptor-astro-soft/uranographia) (mapas estelares),
@@ -16,28 +18,44 @@ Es parte de la familia de escritorio, junto con
 [Selenographia](https://github.com/sculptor-astro-soft/selenographia) (la Luna). Está pensada para aficionados y para
 estudiantes de liceo y de los primeros años de facultad.
 
-Está escrita en C con GTK2 y Cairo, sin otras dependencias. Compila en Slackware 15.0 (también de 32 bits) y en
-cualquier Linux o BSD con GTK 2.24.
+Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `.starplan`). Compila en Slackware 15.0
+(también de 32 bits) y en cualquier Linux o BSD con GTK 2.24.
 
-![Ephemerides 0.1: la Nochebuena de 2026 desde Montevideo](docs/captura.png)
+![Ephemerides 0.1: Inicio con los eclipses desde Montevideo](docs/captura.png)
 
 ## Qué hace (versión 0.1, en desarrollo)
 
-- **La noche desde el sitio**, sin internet: puesta y salida del Sol, los tres crepúsculos, salida, culminación y puesta
-  de la Luna y de los planetas, en orden horario, con la altura y el acimut de cada evento.
-- **La franja de las horas**: el cielo coloreado según el crepúsculo, en la hora local, con la altura de la Luna (y su
-  fase) y la de cada planeta a lo largo de la noche. Al pasar el puntero se ven las alturas de ese momento; un clic
-  elige el evento más cercano.
-- **La Luna**: fase, edad, colongitud del Sol y libración, y su culminación.
-- **Los planetas**: magnitud, diámetro aparente, fase, la mejor hora de la noche (el tránsito, o el momento más alto
-  con el Sol bajo −6°) y el intervalo sobre 10°. **Júpiter** con los meridianos centrales de los Sistemas I y II y la
-  posición de sus cuatro lunas (en tránsito, ocultas, eclipsadas, con la sombra en el disco); **Saturno** con la
-  inclinación de los anillos.
-- **Fichas de las próximas tres semanas**, con una miniatura de cada noche (el cielo y la curva de la Luna) y la fase.
+- **Inicio: los eclipses para tu sitio**, sin internet. Los eclipses de Sol y de Luna de los próximos tres años, por
+  año, con una ficha para el próximo que se ve desde el sitio:
+  - de Sol: si se ve desde el sitio (magnitud, fracción cubierta, duración de la fase central si el sitio está en la
+    franja) o, si no, si **se ve cerca de tu ubicación**: a cuántos km y hacia dónde (se buscan hasta 3000 km);
+  - de Luna: si se ve, si se ve en parte (de qué hora a qué hora está la Luna arriba) o si la Luna está bajo el
+    horizonte.
+- **El detalle de cada eclipse** (doble clic): los contactos en hora local con la altura y el acimut del Sol o de la
+  Luna; el Sol eclipsado como se ve desde el sitio (sur arriba en el hemisferio sur); el mapa del mundo sombreado por
+  la magnitud visible, con la línea central, el máximo general y el sitio; de los de Luna, el paso por la sombra con
+  P1, U1, el máximo, U4 y P4.
+- **Nuevo ▸ Planificar noche de observación** (N): el nombre, quién organiza, la fecha y el horario; el lugar (un sitio
+  guardado o a mano, con su huso horario); **el instrumento** (a simple vista, unos binoculares o un telescopio) y los
+  oculares y Barlows de esa noche; el cielo (urbano, suburbano o rural, Bortle, seeing) y qué mirar. La noche del plan:
+  los crepúsculos, la Luna y los planetas dentro de su horario, con la franja de las horas, la lista de eventos y el
+  detalle (fase y libración de la Luna, la mejor hora de cada planeta, Júpiter con sus lunas y meridianos centrales,
+  Saturno con sus anillos). Al costado, el plan con el instrumento, su límite de Dawes y la magnitud límite a ojo.
+- **Planes de Star Planner**: **Importar** y **Exportar un `.starplan`**, el mismo archivo que comparte Star Planner
+  entre teléfonos (`ephemerides plan.starplan` también lo abre). Los planes quedan en
+  `~/.local/share/ephemerides/plans/`, con el formato del `plan.json` de Star Planner.
+- **El equipo** (Q): telescopios, binoculares (aumento, abertura y campo), oculares y Barlows, en el perfil compartido
+  con las otras apps de la familia y con las de Android.
 - **Sitios y observador compartidos** con las otras apps de la familia (`~/.config/sculptor-astro-soft/profile.json`),
   con varios sitios guardados para elegir.
-- **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
+- **Una tecla por control** (F1 las lista), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
+
+Próximos pasos: lo que falta de Star Planner dentro del plan (cielo profundo con visibilidad estricta para 80 mm,
+dobles, meteoros, el Sol, el pronóstico del tiempo), los PDF para imprimir o tipo infografía, y en **Nuevo** las
+efemérides de precisión: ocultaciones por la Luna y por asteroides, fases y perihelios, las lunas de Júpiter y la Gran
+Mancha Roja con los diagramas en S, los anillos de Saturno, las fases y elongaciones de Venus y Mercurio, Marte
+(oposiciones y la cara visible) y la resolución simulada según la abertura y el seeing.
 
 ### El motor de efemérides
 
@@ -50,23 +68,30 @@ Une el de las dos apps Android y se queda con lo más preciso de cada una:
   los segundos intercalares.
 - La libración (Meeus cap. 53), los anillos de Saturno (cap. 45), Júpiter y sus lunas (caps. 43 y 44) y las
   magnitudes (Astronomical Almanac) son los de Star Planner.
+- **Eclipses de Sol** con los elementos besselianos del *Five Millennium Canon* de Fred Espenak (2000–2100): las
+  circunstancias locales y la magnitud visible en cualquier punto, como en Ephem Calc. **Eclipses de Luna** con el
+  motor preciso y la sombra de la Tierra agrandada según Danjon.
 
 `make test` lo comprueba contra los ejemplos resueltos de Meeus (el Sol 25.b, la Luna 47.a, Venus 33.a, Saturno 45.a,
 Júpiter 43.a y 44.a, la libración 53.a), contra las series completas de ELP/MPP02 y VSOP87A en varias fechas, y los
-crepúsculos contra un cálculo independiente de baja precisión.
+crepúsculos contra un cálculo independiente de baja precisión. Los eclipses y las noches se comparan con los PDF de
+Ephem Calc y de Star Planner (el eclipse anular de febrero de 2027 desde La Paloma, una noche en El Pinar): los
+contactos dentro del minuto y los crepúsculos y la Luna dentro de 1.5 min.
 
 ## Línea de comandos
 
 ```
+ephemerides --eclipses                   # los eclipses de los próximos 3 años desde el sitio de Preferencias
+ephemerides --eclipses 10 --site -34.66,-54.16
+ephemerides --plan star-party.starplan   # la noche de un plan, en su lugar y su horario
 ephemerides --night 2026-12-24 --site -34.90,-56.16,30
-ephemerides --night                      # esta noche, con el sitio de Preferencias
 ephemerides --night "2026-12-24 23:00" --tz -3
-ephemerides --date 2026-12-24            # abre la ventana en esa noche
+ephemerides star-party.starplan          # abre la ventana e importa el plan
 ```
 
 La fecha es la de la tarde en que empieza la noche, en hora local. `--site LAT,LON[,ALT]` (longitud Este positiva) o el
 sitio de Preferencias; `--tz HORAS` fija la diferencia con UTC (si no, la del sistema); `--data DIR` usa otra carpeta de
-datos.
+datos. Lo que se escribe en archivos (los planes, los `.starplan`) no se traduce.
 
 ## Datos
 
@@ -79,15 +104,18 @@ usarlo: si lo que llega es una página de error, sigue la copia anterior.
 | Datos | Se renueva | Dónde |
 |---|---|---|
 | La Luna (ELP/MPP02 truncada), los planetas (VSOP87A truncada) | con el programa | `data/moon`, `data/planets` |
+| Elementos besselianos de los eclipses de Sol 2000–2100 (Espenak) | con el programa | `data/eclipse/besselian.csv` |
+| Natural Earth: el mundo (costas y fronteras) y el detalle (costas, límites, lagos, localidades) | con el programa | `data/eclipse/world.txt`, `detail.txt` |
 | Segundos intercalares (IERS, Bulletin C) | al iniciar, si venció | `data/time/Leap_Second.dat` |
 
-A medida que lleguen: OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU, lluvias de la IMO, elementos
-besselianos, Natural Earth y XZ80Q van **incluidos**; el pronóstico (Open-Meteo, 7Timer) y las manchas previstas (NOAA)
+A medida que lleguen: OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU, lluvias de la IMO y XZ80Q van
+**incluidos**; el pronóstico (Open-Meteo, 7Timer) y las manchas previstas (NOAA)
 se bajan **al iniciar**; los elementos de asteroides para sus ocultaciones, **a demanda**.
 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y sitios
-~/.config/ephemerides/desktop.ini            preferencias de esta app (tema, visión nocturna, bajar al iniciar)
+~/.config/ephemerides/desktop.ini            preferencias de esta app (tema, bajar al iniciar)
+~/.local/share/ephemerides/plans/            los planes de noches (el plan.json de Star Planner)
 ~/.local/share/ephemerides/data/             las copias propias (bajadas o cargadas), con la ruta de DATADIR
 DATADIR/                                     los datos incluidos
 ```
@@ -118,10 +146,10 @@ Hay un SlackBuild en `slackware/`.
 
 GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
 los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig), `gettext`, que
-compila las traducciones, y `curl`, que usará el pronóstico del tiempo:
+compila las traducciones, y `curl`, que baja los datos que cambian seguido:
 
 ```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext curl git
+sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext curl git
 git clone https://github.com/sculptor-astro-soft/ephemerides.git
 cd ephemerides
 make
@@ -138,12 +166,14 @@ msgfmt --version                      # viene con gettext
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
 
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext curl git`.
+En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext curl git`.
 
 ## Créditos
 
 - La Luna: ELP/MPP02, J. Chapront y G. Francou (2003), *A&A* 404, 735, según la versión en C++ de Yuk Tung Liu.
 - Los planetas: VSOP87, P. Bretagnon y G. Francou (1988), *A&A* 202, 309.
+- Los eclipses de Sol: F. Espenak y J. Meeus, *Five Millennium Canon of Solar Eclipses* (NASA TP-2006-214141),
+  elementos besselianos de NASA GSFC. Los mapas: Natural Earth (dominio público).
 - J. Meeus, *Astronomical Algorithms*, 2.ª ed. (Willmann-Bell, 1998).
 - El motor viene de las apps Android Star Planner y Ephem Calc; las fechas julianas, de Heliographia.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).

@@ -7,6 +7,8 @@
 #include "settings.h"
 #include "version.h"
 #include "../core/sastime.h"
+#include "../core/outlook.h"
+#include "../core/starplan.h"
 
 #include <glib.h>
 #include <math.h>
@@ -19,6 +21,8 @@ static void usage(FILE *f)
     fprintf(f,
         _("Ephemerides %s — la noche y sus eventos.\n\n"
         "Uso: ephemerides [opciones]          (sin acciones abre la ventana)\n\n"
+        "  --eclipses [AÑOS]           los eclipses de Sol y de Luna de los próximos años (3) desde el sitio\n"
+        "  --plan ARCHIVO              la noche de un plan (.starplan de Star Planner o un plan guardado)\n"
         "  --night [FECHA]             la noche: crepúsculos, la Luna y los planetas con sus salidas,\n"
         "                              tránsitos y puestas, y la mejor hora de cada planeta\n"
         "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
@@ -33,7 +37,7 @@ static void usage(FILE *f)
 
 int ep_cli_wants(int argc, char **argv)
 {
-    static const char *acts[] = { "--night", "--data-status", "--update-data", "--version", "--help", "-h", NULL };
+    static const char *acts[] = { "--night", "--eclipses", "--plan", "--data-status", "--update-data", "--version", "--help", "-h", NULL };
     for (int i = 1; i < argc; i++)
         for (int k = 0; acts[k]; k++)
             if (!strcmp(argv[i], acts[k])) return 1;
@@ -79,9 +83,9 @@ static int parse_local(const char *s, const EpSite *site, double *jd)
     double j;
     if (!sas_parse_iso(s, &j)) return 0;
     if (strlen(s) <= 10) j += 18.0 / 24;
-    *jd = j - sas_utc_offset(j, site->tz_hours) / 24.0;
+    *jd = j - ep_site_offset(site, j) / 24.0;
     /* el desfasaje del instante mismo (por el horario de verano) */
-    *jd = j - sas_utc_offset(*jd, site->tz_hours) / 24.0;
+    *jd = j - ep_site_offset(site, *jd) / 24.0;
     return 1;
 }
 
@@ -96,7 +100,7 @@ static int print_night(const EpNightPlan *p)
 {
     char d[32], tz[24], site[96], t[16];
     ep_fmt_night_date(p, d, sizeof d);
-    ep_fmt_utc_offset(sas_utc_offset(p->n.from, p->site.tz_hours), tz, sizeof tz);
+    ep_fmt_utc_offset(ep_site_offset(&p->site, p->n.from), tz, sizeof tz);
     ep_fmt_site(&p->site, site, sizeof site);
     if (p->site.name[0]) printf(_("Noche del %s · %s (%s) · hora local %s\n\n"), d, p->site.name, site, tz);
     else printf(_("Noche del %s · %s · hora local %s\n\n"), d, site, tz);
@@ -127,6 +131,54 @@ static int print_night(const EpNightPlan *p)
         ep_planet_detail(np, line, sizeof line);
         if (line[0]) printf("            %s\n", line);
     }
+    return 0;
+}
+
+static int print_eclipses(const EpSite *site, double years)
+{
+    double now = sas_jd_now();
+    OutEclipse *o = g_new(OutEclipse, 256);
+    int n = outlook_eclipses(site, now - 0.5, now + 365.25 * years, o, 256);
+    char where[96], tz[24];
+    ep_fmt_site(site, where, sizeof where);
+    ep_fmt_utc_offset(ep_site_offset(site, now), tz, sizeof tz);
+    if (site->name[0])
+        printf(_("Eclipses de los próximos %.0f años desde %s (%s) · hora local %s\n\n"), years, site->name, where, tz);
+    else
+        printf(_("Eclipses de los próximos %.0f años desde %s · hora local %s\n\n"), years, where, tz);
+    int es = strcmp(i18n_lang(), "en") != 0;
+    for (int i = 0; i < n; i++) {
+        const OutEclipse *e = &o[i];
+        char t[32];
+        double jd = e->kind == OUT_SOLAR && e->local_ok ? e->local.max.jd : e->jd;
+        sas_fmt_iso(jd + ep_site_offset(site, jd) / 24.0, t, sizeof t, ' ');
+        const char *kind;
+        if (e->kind == OUT_SOLAR)
+            kind = e->sol->type == 'T' ? _("Sol, total") : e->sol->type == 'A' ? _("Sol, anular") :
+                   e->sol->type == 'H' ? _("Sol, híbrido") : _("Sol, parcial");
+        else kind = e->lun.kind == LUNECL_TOTAL ? _("Luna, total") : e->lun.kind == LUNECL_PARTIAL ? _("Luna, parcial")
+                                                                                                    : _("Luna, penumbral");
+        printf("%s  ", t);
+        pad(kind, 16);
+        if (e->kind == OUT_SOLAR) {
+            if (e->vis == VIS_SITE) {
+                printf(_("visible desde el sitio: magnitud %.2f, %.0f %%"), e->local.magnitude, e->local.obscuration * 100);
+                if (e->local.central) printf(_(", %s %.0f s"), e->local.central == 'T' ? _("totalidad") : _("anularidad"),
+                                             e->local.duration_s);
+            } else if (e->vis == VIS_NEAR)
+                printf(_("visible cerca: a unos %.0f km al %s (magnitud %.2f)"), e->near_km, ep_compass(e->near_bearing, es),
+                       e->near_mag);
+            else printf("%s", _("no visible desde la región"));
+        } else {
+            if (e->lun.umbral_mag > 0) printf(_("magnitud umbral %.2f · "), e->lun.umbral_mag);
+            else printf(_("magnitud penumbral %.2f · "), e->lun.penumbral_mag);
+            if (e->vis == VIS_SITE) printf(_("visible, la Luna a %.0f° en el máximo"), e->moon_alt_max);
+            else if (e->penumbral_only) printf("%s", _("solo algo de la fase penumbral"));
+            else printf("%s", _("no visible: la Luna bajo el horizonte"));
+        }
+        printf("\n");
+    }
+    g_free(o);
     return 0;
 }
 
@@ -186,6 +238,29 @@ int ep_cli_run(int argc, char **argv)
     }
     if (flag(argc, argv, "--data-status")) return data_status();
     if (flag(argc, argv, "--update-data")) return update_data(arg_after(argc, argv, "--update-data"));
+    if (flag(argc, argv, "--eclipses")) {
+        const char *y = arg_after(argc, argv, "--eclipses");
+        double years = y ? g_ascii_strtod(y, NULL) : 3;
+        return print_eclipses(&site, years > 0 && years <= 50 ? years : 3);
+    }
+    if ((v = opt(argc, argv, "--plan"))) {
+        EpPlan pl;
+        char e2[512];
+        size_t l = strlen(v);
+        int ok = l > 9 && !strcmp(v + l - 9, ".starplan") ? starplan_read(v, &pl, e2, sizeof e2) : plan_load(v, &pl);
+        if (!ok) { fprintf(stderr, _("ephemerides: no se pudo leer el plan %s\n"), v); return 1; }
+        EpSite ps;
+        plan_site(&pl, &ps);
+        double from, to;
+        plan_window(&pl, &from, &to);
+        EpNightPlan *p = g_new(EpNightPlan, 1);
+        ep_night_plan_window(&ps, from, to, p);
+        printf("%s\n", pl.name);
+        int r = print_night(p);
+        g_free(p);
+        plan_free(&pl);
+        return r;
+    }
     if (flag(argc, argv, "--night")) {
         double jd = sas_jd_now();
         if ((v = arg_after(argc, argv, "--night")) && !parse_local(v, &site, &jd)) {

@@ -7,6 +7,10 @@
 #include "../core/night.h"
 #include "../core/profile.h"
 #include "../core/datasets.h"
+#include "../core/solecl.h"
+#include "../core/lunecl.h"
+#include "../core/outlook.h"
+#include "../core/starplan.h"
 #include "../core/sastime.h"
 
 #include <stdio.h>
@@ -120,7 +124,7 @@ static void test_elp_vsop(void)
 
 static void test_meeus(void)
 {
-    EpSite geo = { "", 0, 0, 0, 0 };
+    EpSite geo = { "", 0, 0, 0, 0, "" };
     EpPos p;
     double t, lon, lat, v[3];
 
@@ -212,7 +216,7 @@ static double low_sun_alt(double jd, void *data)
 
 static void test_night(void)
 {
-    EpSite mvd = { "Montevideo", -34.9, -56.16, 30, -3 };
+    EpSite mvd = { "Montevideo", -34.9, -56.16, 30, -3, "" };
     double jd = sas_jd(2026, 12, 24, 23, 0, 0);   /* 20 h en Montevideo */
     EpNight n;
     ep_night(jd, &mvd, &n);
@@ -238,7 +242,7 @@ static void test_night(void)
     ok("antes de la llena crece", ph.waxing);
 
     /* las noches del hemisferio norte en verano no tienen noche astronómica: NAN, no basura */
-    EpSite oslo = { "Oslo", 59.91, 10.75, 0, 2 };
+    EpSite oslo = { "Oslo", 59.91, 10.75, 0, 2, "" };
     ep_night(sas_jd(2026, 6, 21, 20, 0, 0), &oslo, &n);
     ok("Oslo en junio: sin crepúsculo astronómico", isnan(n.astro_dusk) && isnan(n.astro_dawn));
     ok("Oslo en junio: el Sol se pone", !isnan(n.sunset) && !isnan(n.sunrise));
@@ -256,7 +260,7 @@ static void test_night(void)
 
 static void test_plan(void)
 {
-    EpSite mvd = { "Montevideo", -34.9, -56.16, 30, -3 };
+    EpSite mvd = { "Montevideo", -34.9, -56.16, 30, -3, "" };
     EpNightPlan p;
     ep_night_plan(sas_jd(2026, 12, 24, 23, 0, 0), &mvd, &p);
     ok("la noche tiene eventos", p.nev >= 8);
@@ -322,7 +326,7 @@ static void test_profile(void)
     sas_profile_load(&p, path);
     sas_profile_remove_site(&p, 0);
     ok("perfil: quitar el sitio en uso pasa al otro", p.nsites == 1 && p.current == 0 && !strcmp(p.sites[0].name, "Montevideo"));
-    SasGear gb = { "", "barlow", "Barlow 2×", NAN, NAN, NAN, 2 };
+    SasGear gb = { "", "barlow", "Barlow 2×", NAN, NAN, NAN, 2, NAN };
     int k = sas_profile_set_gear(&p, &gb);
     ok("perfil: equipo nuevo con id inventado", k == 2 && p.gear[2].id[0]);
     sas_profile_free(&p);
@@ -377,6 +381,170 @@ static void test_datasets(const char *data)
     unlink(src);
 }
 
+static const SolEclipse *solar_of(int y, int m)
+{
+    for (int i = 0; i < solecl_count(); i++)
+        if (solecl_at(i)->year == y && solecl_at(i)->month == m) return solecl_at(i);
+    return NULL;
+}
+
+static void test_eclipses(void)
+{
+    ok("eclipses de Sol: el catálogo 2000–2100", solecl_count() > 200);
+    const SolEclipse *e = solar_of(2027, 2);
+    ok("eclipse del 6-feb-2027: anular", e && e->type == 'A');
+    if (!e) return;
+    /* máximo general 15:59 UT (NASA) */
+    near("6-feb-2027: máximo general (s)", (solecl_greatest(e) - sas_jd(2027, 2, 6, 16, 0, 0)) * 86400, 0, 90);
+    /* La Paloma: anularidad 15:37:43 – 15:44:15 UT, 6 min 32 s (circunstancias locales publicadas) */
+    SolLocal l;
+    ok("La Paloma: el eclipse se ve", solecl_local(e, -34.66869, -54.15197, 0, &l) && solecl_local_visible(&l));
+    ok("La Paloma: en la franja anular", l.central == 'A');
+    near("La Paloma: C2 (s)", (l.c2.jd - sas_jd(2027, 2, 6, 15, 37, 43)) * 86400, 0, 20);
+    near("La Paloma: C3 (s)", (l.c3.jd - sas_jd(2027, 2, 6, 15, 44, 15)) * 86400, 0, 20);
+    near("La Paloma: duración (s)", l.duration_s, 392, 15);
+    /* Rocha, como lo da Ephem Calc (PDF del 2-dic-2026): C1 10:54, máx. 12:40, C4 14:23 (UTC−3), mag. 0.93, 86 %, 5 min 12 s */
+    ok("Rocha: el eclipse se ve", solecl_local(e, -34.48, -54.30, 10, &l));
+    near("Rocha: C1 (s)", (l.c1.jd - sas_jd(2027, 2, 6, 13, 54, 0)) * 86400, 0, 60);
+    near("Rocha: máximo (s)", (l.max.jd - sas_jd(2027, 2, 6, 15, 40, 0)) * 86400, 0, 60);
+    near("Rocha: C4 (s)", (l.c4.jd - sas_jd(2027, 2, 6, 17, 23, 0)) * 86400, 0, 60);
+    near("Rocha: magnitud", l.magnitude, 0.93, 0.006);
+    near("Rocha: oscurecimiento", l.obscuration, 0.86, 0.006);
+    near("Rocha: anularidad (s)", l.duration_s, 312, 6);
+    near("Rocha: Sol en el máximo", l.max.sun_alt, 71, 1);
+    /* Dallas 2024: totalidad de unos 3 min 50 s, máximo 18:42:35 UT */
+    e = solar_of(2024, 4);
+    ok("Dallas 2024: total", e && solecl_local(e, 32.7767, -96.7970, 0, &l) && l.central == 'T');
+    near("Dallas 2024: máximo (s)", (l.max.jd - sas_jd(2024, 4, 8, 18, 42, 35)) * 86400, 0, 60);
+    near("Dallas 2024: totalidad (s)", l.duration_s, 230, 20);
+    ok("Dallas 2024 no se ve desde Montevideo", !solecl_local(e, -34.9, -56.16, 0, &l));
+    double lat, lon;
+    e = solar_of(2027, 2);
+    ok("6-feb-2027: la línea central pasa cerca de La Paloma", e != NULL);
+    double best = 1e9;
+    for (double t = e->tmin; t <= e->tmax; t += 1.0 / 60)
+        if (solecl_center(e, t, &lat, &lon)) {
+            double dd = hypot(lat + 34.7, lon + 54.2);
+            if (dd < best) best = dd;
+        }
+    near("6-feb-2027: distancia de la línea central a 34.7° S 54.2° O (°)", best, 0, 1.5);
+
+    /* Luna: 2026 total el 3-mar y parcial el 28-ago; 2027, tres penumbrales */
+    LunEclipse le[8];
+    int n = lunecl_between(sas_jd(2026, 1, 1, 0, 0, 0), sas_jd(2028, 1, 1, 0, 0, 0), le, 8);
+    near("eclipses de Luna 2026–2027", n, 5, 0);
+    ok("3-mar-2026: total", n > 0 && le[0].kind == LUNECL_TOTAL);
+    near("3-mar-2026: máximo (s)", (le[0].max - sas_jd(2026, 3, 3, 11, 33, 0)) * 86400, 0, 300);
+    near("3-mar-2026: magnitud umbral", le[0].umbral_mag, 1.15, 0.03);
+    near("3-mar-2026: totalidad (min)", (le[0].u3 - le[0].u2) * 1440, 58, 3);
+    ok("28-ago-2026: parcial", n > 1 && le[1].kind == LUNECL_PARTIAL);
+    near("28-ago-2026: máximo (s)", (le[1].max - sas_jd(2026, 8, 28, 4, 13, 0)) * 86400, 0, 600);
+    near("28-ago-2026: magnitud umbral", le[1].umbral_mag, 0.93, 0.03);
+    for (int i = 2; i < n; i++) ok("2027: penumbral", le[i].kind == LUNECL_PENUMBRAL);
+    LunEclipse x;
+    ok("Luna llena del 24-nov-2026: sin eclipse", !lunecl_around(sas_jd(2026, 11, 24, 12, 0, 0), &x));
+
+    /* lo que ve Montevideo en 2026–2027 */
+    EpSite mvd = { "Montevideo", -34.9, -56.16, 30, -3, "" };
+    OutEclipse o[16];
+    int k = outlook_eclipses(&mvd, sas_jd(2026, 1, 1, 0, 0, 0), sas_jd(2028, 1, 1, 0, 0, 0), o, 16);
+    int solar = 0, lunar = 0;
+    for (int i = 0; i < k; i++) {
+        if (o[i].kind == OUT_SOLAR) solar++;
+        else lunar++;
+    }
+    near("2026–2027: eclipses de Luna", lunar, 5, 0);
+    near("2026–2027: eclipses de Sol (17-feb y 12-ago-2026, 6-feb y 2-ago-2027)", solar, 4, 0);
+    int sorted = 1;
+    for (int i = 1; i < k; i++) if (o[i].jd < o[i - 1].jd) sorted = 0;
+    ok("eclipses en orden", sorted);
+    for (int i = 0; i < k; i++) {
+        int y, mo, d, h, mi;
+        double sec;
+        sas_cal(o[i].jd, &y, &mo, &d, &h, &mi, &sec);
+        if (o[i].kind == OUT_SOLAR && y == 2027 && mo == 2) ok("6-feb-2027: visible desde Montevideo", o[i].vis == VIS_SITE);
+        /* el total del 12-ago-2026 (España): desde Montevideo, nada cerca */
+        if (o[i].kind == OUT_SOLAR && y == 2026 && mo == 8) ok("12-ago-2026: no visible desde la región", o[i].vis == VIS_NONE);
+        /* el anular del 17-feb-2026 (Antártida): se ve parcial en el extremo sur de Sudamérica */
+        if (o[i].kind == OUT_SOLAR && y == 2026 && mo == 2)
+            ok("17-feb-2026: visible cerca (sur de Argentina y Chile)", o[i].vis == VIS_NEAR && o[i].near_km <= 3000);
+        /* 3-mar-2026: en Montevideo la Luna se pone (06:4x local) antes de entrar en la umbra (U1 06:49) */
+        if (o[i].kind == OUT_LUNAR && y == 2026 && mo == 3)
+            ok("3-mar-2026: desde Montevideo, solo el comienzo penumbral", o[i].vis == VIS_NONE && o[i].penumbral_only);
+        /* 28-ago-2026: parcial con el máximo a la 01:13 local, la Luna alta */
+        if (o[i].kind == OUT_LUNAR && y == 2026 && mo == 8)
+            ok("28-ago-2026: visible desde Montevideo", o[i].vis == VIS_SITE && o[i].moon_alt_max > 30);
+    }
+}
+
+static void test_plans(void)
+{
+    /* un .starplan exportado por Star Planner (Android) el 2-dic-2026 */
+    EpPlan p;
+    char err[256];
+    ok("starplan de Android: se lee", starplan_read("tests/data/star-party-test.starplan", &p, err, sizeof err));
+    ok("starplan: nombre, lugar y huso", !strcmp(p.name, "Star Party test") && !strcmp(p.place, "El Pinar") &&
+       !strcmp(p.tz, "America/Montevideo"));
+    ok("starplan: fecha y horario", !strcmp(p.date, "2026-11-23") && !strcmp(p.start, "15:00") && !strcmp(p.end, "05:00"));
+    ok("starplan: el equipo (Kasai 80/1200 y Vixen 15 mm)", p.ngear == 2 && plan_instrument(&p) &&
+       plan_instrument(&p)->aperture == 80 && plan_instrument(&p)->focal == 1200);
+    ok("starplan: cielo suburbano, seeing 2″, todo, el Sol", p.sky == PLAN_SKY_SUBURBAN && p.seeing == 2 &&
+       p.topics == TOPIC_ALL && p.solar);
+    ok("starplan: organizador y notas", !strcmp(p.organizer, "Club de prueba") && !strcmp(p.notes, "Test"));
+    near("starplan: magnitud límite a ojo (suburbano)", plan_nelm(&p), 5.6, 0);
+    double from, to;
+    plan_window(&p, &from, &to);
+    char b1[32], b2[32];
+    sas_fmt_iso(from, b1, sizeof b1, 'T');
+    sas_fmt_iso(to, b2, sizeof b2, 'T');
+    ok("starplan: 15:00 a 05:00 en Montevideo son 18:00 a 08:00 UT", !strcmp(b1, "2026-11-23T18:00:00Z") &&
+       !strcmp(b2, "2026-11-24T08:00:00Z"));
+    /* la noche del plan contra el PDF de Star Planner (El Pinar, 23-nov-2026, hora local): puesta 19:34, salida
+     * 05:25; civil 20:03 / 04:56; náutico 20:38 / 04:21; astronómico 21:15 / 03:44; la Luna sale 18:53 y se pone 04:53 */
+    {
+        EpSite site;
+        plan_site(&p, &site);
+        EpNightPlan *np = calloc(1, sizeof *np);
+        ep_night_plan_window(&site, from, to, np);
+        struct { const char *what; double jd; int h, m, next; } R[] = {
+            { "puesta del Sol", np->n.sunset, 19, 34, 0 }, { "salida del Sol", np->n.sunrise, 5, 25, 1 },
+            { "fin del civil", np->n.civil_dusk, 20, 3, 0 }, { "comienzo del civil", np->n.civil_dawn, 4, 56, 1 },
+            { "fin del náutico", np->n.nautical_dusk, 20, 38, 0 }, { "comienzo del náutico", np->n.nautical_dawn, 4, 21, 1 },
+            { "fin del astronómico", np->n.astro_dusk, 21, 15, 0 }, { "comienzo del astronómico", np->n.astro_dawn, 3, 44, 1 },
+            { "salida de la Luna", np->n.moonrise, 18, 53, 0 }, { "puesta de la Luna", np->n.moonset, 4, 53, 1 },
+        };
+        for (size_t i = 0; i < sizeof R / sizeof R[0]; i++) {
+            char what[96];
+            snprintf(what, sizeof what, "El Pinar 23-nov-2026 contra Star Planner: %s (min)", R[i].what);
+            double want = sas_jd(2026, 11, 23 + R[i].next, R[i].h + 3, R[i].m, 30);   /* UTC−3; el minuto de Star Planner */
+            near(what, (R[i].jd - want) * 1440, 0, 1.5);
+        }
+        int inside = 1;
+        for (int i = 0; i < np->nev; i++)
+            if (np->ev[i].kind >= EV_RISE && (np->ev[i].jd < from || np->ev[i].jd > to)) inside = 0;
+        ok("plan: los eventos de la Luna y los planetas dentro del horario", inside);
+        free(np);
+    }
+    /* ida y vuelta: guardar como .starplan y volver a leer */
+    snprintf(p.notes, sizeof p.notes, "Notas con \"comillas\", ñ y\nsalto de línea");
+    ok("starplan: se escribe", starplan_write(&p, "/tmp/ephemerides-test.starplan", err, sizeof err));
+    EpPlan q;
+    ok("starplan: el escrito se lee", starplan_read("/tmp/ephemerides-test.starplan", &q, err, sizeof err));
+    ok("starplan: ida y vuelta", !strcmp(q.notes, p.notes) && q.ngear == 2 && q.created == p.created &&
+       q.lat == p.lat && q.lon == p.lon && !strcmp(q.id, p.id));
+    plan_free(&q);
+    /* y en la carpeta de planes */
+    ok("plan: se guarda", plan_save(&p, "/tmp/ephemerides-test-plans"));
+    EpPlan *list;
+    int n = plan_list("/tmp/ephemerides-test-plans", &list);
+    ok("plan: se lista", n >= 1 && !strcmp(list[0].name, "Star Party test"));
+    plan_list_free(list, n);
+    plan_free(&p);
+    ok("starplan: un archivo que no es ZIP no se lee", !starplan_read("data/time/Leap_Second.dat", &p, err, sizeof err));
+    /* huso con nombre */
+    near("America/Montevideo en 2026: UTC−3", sas_utc_offset_zone(sas_jd(2026, 7, 1, 0, 0, 0), "America/Montevideo"), -3, 0);
+}
+
 int main(int argc, char **argv)
 {
     const char *data = argc > 1 ? argv[1] : "data";
@@ -392,6 +560,8 @@ int main(int argc, char **argv)
     test_plan();
     test_profile();
     test_datasets(data);
+    test_eclipses();
+    test_plans();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     return fails ? 1 : 0;
 }
