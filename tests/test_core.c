@@ -6,6 +6,7 @@
 #include "../core/elp.h"
 #include "../core/night.h"
 #include "../core/profile.h"
+#include "../core/datasets.h"
 #include "../core/sastime.h"
 
 #include <stdio.h>
@@ -330,6 +331,52 @@ static void test_profile(void)
     unlink(path);
 }
 
+static void test_datasets(const char *data)
+{
+    ds_set_dirs(data, "/tmp/ephemerides-test-data");
+    const Dataset *d = ds_find("leap-seconds");
+    ok("datos: los segundos intercalares están registrados", d && d->url && d->policy == DS_ON_START);
+    DsStatus st;
+    ds_status(d, &st);
+    ok("datos: la tabla incluida es válida, sin vencimiento", st.exists && st.valid && !st.user && isnan(st.expires));
+    near("datos: TT − UTC con la tabla incluida", (sas_leap_load(st.path), sas_tt_utc(sas_jd(2026, 1, 1, 0, 0, 0))), 69.184, 0);
+    /* una copia «bajada» con la línea de vencimiento y un segundo intercalar imaginario en 2030 */
+    const char *src = "/tmp/ephemerides-test-leap.dat";
+    FILE *in = fopen(st.path, "r"), *out = fopen(src, "w");
+    char line[256];
+    fputs("#  File expires on 28 June 2031\n", out);
+    while (fgets(line, sizeof line, in)) fputs(line, out);
+    fputs("    62683.0    1  7 2030       38\n", out);
+    fclose(in);
+    fclose(out);
+    char err[256];
+    ok("datos: se instala la copia nueva", ds_install(d, src, err, sizeof err));
+    ds_status(d, &st);
+    ok("datos: la copia del usuario tiene prioridad", st.user && st.valid);
+    near("datos: vencimiento leído", st.expires, sas_jd(2031, 6, 28, 0, 0, 0), 1e-6);
+    ok("datos: no venció", !ds_expired(&st));
+    near("datos: TT − UTC en 2031 con la copia nueva", sas_tt_utc(sas_jd(2031, 1, 1, 0, 0, 0)), 70.184, 0);
+    near("datos: TT − UTC en 2026 sigue igual", sas_tt_utc(sas_jd(2026, 1, 1, 0, 0, 0)), 69.184, 0);
+    /* un archivo que no es una tabla de segundos intercalares no se instala */
+    out = fopen(src, "w");
+    fputs("<html>Not found</html>\n", out);
+    fclose(out);
+    ok("datos: una página de error no se instala", !ds_install(d, src, err, sizeof err));
+    ds_status(d, &st);
+    ok("datos: sigue la copia buena", st.user && st.valid);
+    ok("datos: volver al incluido", ds_revert(d));
+    ds_status(d, &st);
+    ok("datos: de nuevo la incluida", !st.user && st.valid);
+    near("datos: TT − UTC en 2031 con la incluida", sas_tt_utc(sas_jd(2031, 1, 1, 0, 0, 0)), 69.184, 0);
+    for (int i = 0; i < ds_count(); i++) {
+        ds_status(ds_at(i), &st);
+        char what[96];
+        snprintf(what, sizeof what, "datos: %s incluido y válido", ds_at(i)->id);
+        ok(what, st.exists && st.valid);
+    }
+    unlink(src);
+}
+
 int main(int argc, char **argv)
 {
     const char *data = argc > 1 ? argv[1] : "data";
@@ -344,6 +391,7 @@ int main(int argc, char **argv)
     test_night();
     test_plan();
     test_profile();
+    test_datasets(data);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
     return fails ? 1 : 0;
 }

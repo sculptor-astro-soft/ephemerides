@@ -11,6 +11,7 @@ typedef struct {
     int    classic_theme;   /* tema «Clásico Unix» */
     int    night;           /* visión nocturna */
     int    south_up;        /* hemisferio sur: dibujos con el sur arriba */
+    int    auto_download;   /* bajar al iniciar los datos que cambian seguido (core/datasets) */
     int    has_site;        /* 0: el sitio es el de omisión (Montevideo) */
     EpSite site;            /* el sitio en uso; tz_hours NAN: el huso horario del sistema */
     SasProfile profile;     /* el perfil compartido por la familia: observador, equipo y sitios */

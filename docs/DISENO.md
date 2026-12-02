@@ -51,10 +51,23 @@ dobles, variables y novas (en espera).
   lat, lon, height, tz opcional) y `site`, el sitio en uso. Lo maneja `core/profile.{c,h}`, sin GLib, pensado como
   módulo común de la familia: cada app lo lee al iniciar y lo guarda entero, conservando las claves que no conoce. El
   sitio que había en `desktop.ini` se pasa al perfil la primera vez.
-- **Catálogos** (decidido el 2-dic-2026): los chicos vienen con el programa en `DATADIR` (ELP, VSOP, OpenNGC, HYG
-  hasta 4.5, dobles, formaciones lunares de la IAU, lluvias de la IMO, elementos besselianos: menos de 1 MB en total);
-  los mapas de detalle de Natural Earth para los eclipses (~4.5 MB) se bajan con `curl` la primera vez que hacen falta,
-  a `~/.local/share/ephemerides/`.
+- **Datos del programa** (decidido el 2-dic-2026, `core/datasets`):
+  - Todo lo que se pueda y cambie poco viene **incluido** en `DATADIR`, y lo renovamos en el repositorio cada tanto
+    (con los `tools/*.py` que generan cada archivo).
+  - Lo que cambia seguido se **baja con curl o wget**: al iniciar, si la copia en uso venció o falta (se puede apagar
+    en Datos), o a demanda (Archivo → Datos, `--update-data`).
+  - Cualquier conjunto se puede **cargar desde un archivo**. Lo bajado o cargado va a `~/.local/share/ephemerides/data/`
+    con la ruta relativa de `DATADIR` y tiene prioridad; «Volver al incluido» lo borra.
+  - Cada conjunto tiene su validación: un archivo que no sirve (una página de error, un formato roto) no se instala y
+    sigue la copia anterior.
+  - Clasificación:
+    - Incluidos: ELP/MPP02, VSOP87A; y cuando lleguen OpenNGC, HYG hasta 4.5, dobles, formaciones lunares de la IAU,
+      lluvias de la IMO, elementos besselianos 2000–2100, Natural Earth 1:10m (~4.5 MB) y XZ80Q.
+    - Al iniciar, si venció: segundos intercalares (IERS); y el pronóstico (Open-Meteo, 7Timer) y las manchas previstas
+      (NOAA SWPC) en la 0.4.
+    - A demanda: elementos de asteroides para sus ocultaciones (0.5).
+  - La tabla de segundos intercalares incluida no trae vencimiento (no se pudo copiar el archivo del IERS al armarla):
+    la primera vez que hay red se baja la del IERS, que sí lo trae.
 
 ## Hoja de ruta
 
