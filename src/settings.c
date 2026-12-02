@@ -1,0 +1,148 @@
+/* Ephemerides — preferencias y carpeta de los datos del programa.
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "settings.h"
+
+#include <glib.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#ifndef DATADIR
+#define DATADIR "/usr/local/share/ephemerides"
+#endif
+
+void settings_default(Settings *s)
+{
+    memset(s, 0, sizeof *s);
+    s->splash = 1;
+    s->south_up = 1;
+    /* hasta que se elija uno en Preferencias */
+    snprintf(s->site.name, sizeof s->site.name, "Montevideo");
+    s->site.lat = -34.90;
+    s->site.lon = -56.16;
+    s->site.height = 30;
+    s->site.tz_hours = NAN;
+}
+
+static char *ini_path(void)
+{
+    return g_build_filename(g_get_user_config_dir(), "ephemerides", "desktop.ini", NULL);
+}
+
+static int geti(GKeyFile *k, const char *g, const char *key, int def)
+{
+    GError *e = NULL;
+    int v = g_key_file_get_integer(k, g, key, &e);
+    if (e) { g_error_free(e); return def; }
+    return v;
+}
+
+static double getd(GKeyFile *k, const char *g, const char *key, double def)
+{
+    GError *e = NULL;
+    double v = g_key_file_get_double(k, g, key, &e);
+    if (e) { g_error_free(e); return def; }
+    return v;
+}
+
+void settings_load(Settings *s)
+{
+    settings_default(s);
+    char *p = ini_path();
+    GKeyFile *k = g_key_file_new();
+    if (g_key_file_load_from_file(k, p, G_KEY_FILE_NONE, NULL)) {
+        s->splash = geti(k, "app", "splash", s->splash);
+        s->classic_theme = geti(k, "app", "theme", s->classic_theme);
+        s->night = geti(k, "app", "night", s->night);
+        s->south_up = geti(k, "app", "south_up", s->south_up);
+        s->has_site = geti(k, "site", "set", 0);
+        if (s->has_site) {
+            char *v = g_key_file_get_string(k, "site", "name", NULL);
+            if (v) { snprintf(s->site.name, sizeof s->site.name, "%s", v); g_free(v); }
+            s->site.lat = getd(k, "site", "lat", s->site.lat);
+            s->site.lon = getd(k, "site", "lon", s->site.lon);
+            s->site.height = getd(k, "site", "height", s->site.height);
+            /* «auto» o sin la clave: el huso del sistema */
+            v = g_key_file_get_string(k, "site", "tz", NULL);
+            if (v && strcmp(v, "auto")) s->site.tz_hours = g_ascii_strtod(v, NULL);
+            g_free(v);
+        }
+    }
+    g_key_file_free(k);
+    g_free(p);
+}
+
+void settings_save(const Settings *s)
+{
+    char *p = ini_path(), *dir = g_path_get_dirname(p);
+    g_mkdir_with_parents(dir, 0755);
+    GKeyFile *k = g_key_file_new();
+    g_key_file_set_integer(k, "app", "splash", s->splash);
+    g_key_file_set_integer(k, "app", "theme", s->classic_theme);
+    g_key_file_set_integer(k, "app", "night", s->night);
+    g_key_file_set_integer(k, "app", "south_up", s->south_up);
+    g_key_file_set_integer(k, "site", "set", s->has_site);
+    g_key_file_set_string(k, "site", "name", s->site.name);
+    g_key_file_set_double(k, "site", "lat", s->site.lat);
+    g_key_file_set_double(k, "site", "lon", s->site.lon);
+    g_key_file_set_double(k, "site", "height", s->site.height);
+    if (isfinite(s->site.tz_hours)) {
+        char b[G_ASCII_DTOSTR_BUF_SIZE];
+        g_key_file_set_string(k, "site", "tz", g_ascii_dtostr(b, sizeof b, s->site.tz_hours));
+    } else g_key_file_set_string(k, "site", "tz", "auto");
+    gsize len;
+    char *data = g_key_file_to_data(k, &len, NULL);
+    g_file_set_contents(p, data, (gssize)len, NULL);
+    g_free(data);
+    g_key_file_free(k);
+    g_free(dir);
+    g_free(p);
+}
+
+static int has_data(const char *dir)
+{
+    char p[1200];
+    struct stat st;
+    snprintf(p, sizeof p, "%s/moon/elpmpp02.txt", dir);
+    return stat(p, &st) == 0;
+}
+
+static char datadir[1024];
+
+void app_set_datadir(const char *dir)
+{
+    snprintf(datadir, sizeof datadir, "%s", dir);
+}
+
+const char *app_datadir(void)
+{
+    if (datadir[0]) return datadir;
+    const char *env = getenv("EPHEMERIDES_SHARE");
+    if (env && has_data(env)) { snprintf(datadir, sizeof datadir, "%s", env); return datadir; }
+    char exe[1024];
+    ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
+    if (n <= 0) n = readlink("/proc/curproc/exe", exe, sizeof exe - 1);
+    if (n > 0) {
+        exe[n] = 0;
+        char *d = g_path_get_dirname(exe);
+        const char *rel[] = { "data", "../data", "../share/ephemerides" };
+        for (int i = 0; i < 3; i++) {
+            char *c = g_build_filename(d, rel[i], NULL);
+            if (has_data(c)) {
+                char *r = realpath(c, NULL);
+                snprintf(datadir, sizeof datadir, "%s", r ? r : c);
+                free(r);
+                g_free(c);
+                g_free(d);
+                return datadir;
+            }
+            g_free(c);
+        }
+        g_free(d);
+    }
+    if (has_data("data")) { snprintf(datadir, sizeof datadir, "data"); return datadir; }
+    snprintf(datadir, sizeof datadir, "%s", DATADIR);
+    return datadir;
+}

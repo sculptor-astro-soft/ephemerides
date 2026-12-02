@@ -1,0 +1,162 @@
+/* Ephemerides — línea de comandos sin ventana.
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "cli.h"
+#include "i18n.h"
+#include "nighttext.h"
+#include "settings.h"
+#include "version.h"
+#include "../core/sastime.h"
+
+#include <glib.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void usage(FILE *f)
+{
+    fprintf(f,
+        _("Ephemerides %s — la noche y sus eventos.\n\n"
+        "Uso: ephemerides [opciones]          (sin acciones abre la ventana)\n\n"
+        "  --night [FECHA]             la noche: crepúsculos, la Luna y los planetas con sus salidas,\n"
+        "                              tránsitos y puestas, y la mejor hora de cada planeta\n"
+        "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
+        "  --tz HORAS                  diferencia de la hora local con UTC (por defecto la del sistema)\n"
+        "  --data DIR                  carpeta de los datos del programa (series de la Luna y los planetas)\n"
+        "  --version, --help\n\n"
+        "FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 23:30\" (hora local); por defecto, hoy.\n"
+        "Longitudes del sitio positivas al Este (Montevideo: -34.90,-56.16).\n"), EP_VERSION);
+}
+
+int ep_cli_wants(int argc, char **argv)
+{
+    static const char *acts[] = { "--night", "--version", "--help", "-h", NULL };
+    for (int i = 1; i < argc; i++)
+        for (int k = 0; acts[k]; k++)
+            if (!strcmp(argv[i], acts[k])) return 1;
+    return 0;
+}
+
+static const char *opt(int argc, char **argv, const char *name)
+{
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], name)) return argv[i + 1];
+    return NULL;
+}
+
+static int flag(int argc, char **argv, const char *name)
+{
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], name)) return 1;
+    return 0;
+}
+
+/* El argumento que sigue a una opción, si no es otra opción. */
+static const char *arg_after(int argc, char **argv, const char *name)
+{
+    const char *v = opt(argc, argv, name);
+    return v && v[0] != '-' ? v : NULL;
+}
+
+static int parse_site(const char *s, EpSite *site)
+{
+    double lat, lon, alt = 0;
+    int n = sscanf(s, "%lf,%lf,%lf", &lat, &lon, &alt);
+    if (n < 2 || fabs(lat) > 90 || fabs(lon) > 360) return 0;
+    site->lat = lat;
+    site->lon = lon > 180 ? lon - 360 : lon;
+    site->height = alt;
+    site->name[0] = 0;   /* sin nombre: se escriben las coordenadas */
+    return 1;
+}
+
+/* Fecha local de la línea de comandos → JD UTC. Solo la fecha: las 18 h locales de ese día. */
+static int parse_local(const char *s, const EpSite *site, double *jd)
+{
+    double j;
+    if (!sas_parse_iso(s, &j)) return 0;
+    if (strlen(s) <= 10) j += 18.0 / 24;
+    *jd = j - sas_utc_offset(j, site->tz_hours) / 24.0;
+    /* el desfasaje del instante mismo (por el horario de verano) */
+    *jd = j - sas_utc_offset(*jd, site->tz_hours) / 24.0;
+    return 1;
+}
+
+/* Rellena hasta w columnas visibles (las letras con tilde ocupan una columna y dos bytes). */
+static void pad(const char *s, int w)
+{
+    fputs(s, stdout);
+    for (int n = (int)g_utf8_strlen(s, -1); n < w; n++) putchar(' ');
+}
+
+static int print_night(const EpNightPlan *p)
+{
+    char d[32], tz[24], site[96], t[16];
+    ep_fmt_night_date(p, d, sizeof d);
+    ep_fmt_utc_offset(sas_utc_offset(p->n.from, p->site.tz_hours), tz, sizeof tz);
+    ep_fmt_site(&p->site, site, sizeof site);
+    if (p->site.name[0]) printf(_("Noche del %s · %s (%s) · hora local %s\n\n"), d, p->site.name, site, tz);
+    else printf(_("Noche del %s · %s · hora local %s\n\n"), d, site, tz);
+    pad(_("Hora"), 7);
+    pad(_("Evento"), 38);
+    pad(_("Objeto"), 11);
+    printf("%s  %s\n", _("Altura"), _("Acimut"));
+    int es = strcmp(i18n_lang(), "en") != 0;
+    for (int i = 0; i < p->nev; i++) {
+        const EpEvent *e = &p->ev[i];
+        ep_fmt_local(e->jd, &p->site, t, sizeof t);
+        pad(t, 7);
+        pad(_(ep_event_name(e->kind)), 38);
+        pad(ep_event_object(e), 11);
+        double az = ep_az_round(e->az, 1);
+        printf("%5.1f°  %5.1f° %s\n", e->alt, az, ep_compass(az, es));
+    }
+    char line[640];
+    ep_moon_summary(p, line, sizeof line);
+    printf("\n%s: %s\n", _("Luna"), line);
+    printf("\n%s\n", _("Planetas (la mejor hora de la noche):"));
+    for (int k = 0; k < EP_NIGHT_PLANETS; k++) {
+        const EpNightPlanet *np = &p->planets[k];
+        ep_planet_summary(p, np, line, sizeof line);
+        printf("  ");
+        pad(_(ep_body_name(np->body)), 10);
+        printf("%s\n", line);
+        ep_planet_detail(np, line, sizeof line);
+        if (line[0]) printf("            %s\n", line);
+    }
+    return 0;
+}
+
+int ep_cli_run(int argc, char **argv)
+{
+    if (flag(argc, argv, "--help") || flag(argc, argv, "-h")) { usage(stdout); return 0; }
+    if (flag(argc, argv, "--version")) { printf("Ephemerides %s\n", EP_VERSION); return 0; }
+    Settings st;
+    settings_load(&st);
+    EpSite site = st.site;
+    const char *v;
+    if ((v = opt(argc, argv, "--site")) && !parse_site(v, &site)) {
+        fprintf(stderr, _("ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"), v);
+        return 2;
+    }
+    if ((v = opt(argc, argv, "--tz"))) site.tz_hours = g_ascii_strtod(v, NULL);
+    char err[512];
+    if (!ep_load(app_datadir(), err, sizeof err)) {
+        fprintf(stderr, "ephemerides: %s\n", err);
+        return 1;
+    }
+    if (flag(argc, argv, "--night")) {
+        double jd = sas_jd_now();
+        if ((v = arg_after(argc, argv, "--night")) && !parse_local(v, &site, &jd)) {
+            fprintf(stderr, _("ephemerides: fecha no válida: %s\n"), v);
+            return 2;
+        }
+        EpNightPlan *p = g_new(EpNightPlan, 1);
+        ep_night_plan(jd, &site, p);
+        int r = print_night(p);
+        g_free(p);
+        return r;
+    }
+    usage(stderr);
+    return 2;
+}

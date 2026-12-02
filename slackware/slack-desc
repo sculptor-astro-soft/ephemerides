@@ -1,0 +1,16 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+
+           |-----handy-ruler------------------------------------------------------|
+ephemerides: ephemerides (the night ahead, computed)
+ephemerides:
+ephemerides: Plans the observing night for your site: twilight, the Moon with
+ephemerides: its phase and libration, the planets with their best hour, Jupiter's
+ephemerides: moons and Saturn's rings; eclipses and occultations to come.
+ephemerides: ELP/MPP02 and VSOP87. GTK2 + Cairo. Sculptor Astro Soft.
+ephemerides:
+ephemerides: https://github.com/sculptor-astro-soft/ephemerides
+ephemerides:
+ephemerides:

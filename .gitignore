@@ -1,0 +1,5 @@
+/ephemerides
+*.o
+/locale/
+/tests/test_core
+/tests/test_core_asan
