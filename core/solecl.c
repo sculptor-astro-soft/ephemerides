@@ -212,6 +212,38 @@ double solecl_max_visible_mag(const SolEclipse *e, double lat, double lon)
     return best;
 }
 
+void solecl_view(const SolEclipse *e, double t, double lat, double lon, double height, SolView *v)
+{
+    Site s = site_of(lat, lon, height);
+    St st = state(e, t, &s);
+    double m = hypot(st.u, st.v), rsun = (st.l1 + st.l2) / 2, rmoon = (st.l1 - st.l2) / 2;
+    v->jd = solecl_jd(e, t);
+    /* en la fase central, la magnitud es el cociente de diámetros (como en solecl_local) */
+    v->magnitude = m < fabs(st.l2) ? (st.l1 - st.l2) / (st.l1 + st.l2) : mag_at(&st);
+    v->obscuration = ecl_obscuration(m, rsun, rmoon);
+    v->ratio = rmoon / rsun;
+    v->sep = m / rsun;
+    v->position_angle = fmod(atan2(st.u, st.v) / RAD + 360, 360);
+    v->sun_alt = st.sun_alt;
+    v->sun_az = st.sun_az;
+}
+
+int solecl_outline(const SolEclipse *e, double t, int umbra, int n, double *lat, double *lon)
+{
+    double x = poly(e->x, 4, t), y = poly(e->y, 4, t);
+    double l = poly(umbra ? e->l2 : e->l1, 3, t), tf = umbra ? e->tanf2 : e->tanf1;
+    /* el radio del cono a la altura zeta de la Tierra (en el centro de la sombra; para la umbra es lo que importa) */
+    double zz = 1 - x * x - y * y, zeta = zz > 0 ? sqrt(zz) : 0;
+    double r = fabs(l - zeta * tf);
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        double a = 2 * M_PI * i / n;
+        if (solecl_on_earth(e, t, x + r * cos(a), y + r * sin(a), &lat[i], &lon[i])) k++;
+        else lat[i] = lon[i] = NAN;
+    }
+    return k;
+}
+
 int solecl_on_earth(const SolEclipse *e, double t, double x, double y, double *lat, double *lon)
 {
     double d = poly(e->d, 3, t) * RAD, mu = poly(e->mu, 3, t);

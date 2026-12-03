@@ -1,6 +1,7 @@
 /* Ephemerides — diálogos: mensajes, preferencias (sitio, hora local, idioma, tema), teclas y acerca de.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
+#include "mapview.h"
 #include "i18n.h"
 #include "version.h"
 
@@ -151,10 +152,16 @@ int ep_prefs_dialog(App *a)
     if (saved.sites && a->st.profile.sites) memcpy(saved.sites, a->st.profile.sites, sizeof(SasSite) * (size_t)a->st.profile.nsites);
     int saved_n = a->st.profile.nsites, saved_cur = a->st.profile.current;
 
-    GtkWidget *f = gtk_frame_new(_("Observador y sitio (compartidos con las otras apps de la familia)"));
+    GtkWidget *f = gtk_frame_new(_("Observador y sitio de siempre (compartidos con las otras apps de la familia)"));
     GtkWidget *t = gtk_table_new(8, 2, FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(t), 4);
-    gtk_container_add(GTK_CONTAINER(f), t);
+    GtkWidget *fh = gtk_hbox_new(FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(fh), t, FALSE, FALSE, 0);
+    MapView *map = mapview_new();
+    gtk_widget_set_size_request(mapview_widget(map), 420, 280);
+    gtk_box_pack_start(GTK_BOX(fh), mapview_widget(map), TRUE, TRUE, 0);
+    gtk_container_set_border_width(GTK_CONTAINER(fh), 4);
+    gtk_container_add(GTK_CONTAINER(f), fh);
     gtk_box_pack_start(GTK_BOX(box), f, FALSE, FALSE, 0);
     SiteForm sf = { a, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
     int r = 0;
@@ -180,6 +187,18 @@ int ep_prefs_dialog(App *a)
     row(t, r++, _("Diferencia con UTC (h):"), sf.spin);
     fill_site(&sf, &a->st.site);
     fill_combo(&sf);
+    mapview_bind_entries(map, sf.lat, sf.lon, sf.name);
+    if (a->st.has_site) {
+        mapview_show(map, a->st.site.lat, a->st.site.lon, 12);
+        mapview_set_pin(map, a->st.site.lat, a->st.site.lon);
+    } else {
+        /* todavía sin ubicación: nada de proponer una, se elige */
+        gtk_entry_set_text(GTK_ENTRY(sf.name), "");
+        gtk_entry_set_text(GTK_ENTRY(sf.lat), "");
+        gtk_entry_set_text(GTK_ENTRY(sf.lon), "");
+        gtk_entry_set_text(GTK_ENTRY(sf.alt), "0");
+        mapview_show(map, -20, -60, 120);
+    }
     g_signal_connect(sf.combo, "changed", G_CALLBACK(on_site_pick), &sf);
     g_signal_connect(sf.remove, "clicked", G_CALLBACK(on_site_remove), &sf);
 
@@ -204,6 +223,10 @@ int ep_prefs_dialog(App *a)
     int changed = 0, done = 0;
     while (!done && gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK) {
         EpSite n = a->st.site;
+        if (!gtk_entry_get_text(GTK_ENTRY(sf.lat))[0] || !gtk_entry_get_text(GTK_ENTRY(sf.lon))[0]) {
+            ep_message(a, GTK_MESSAGE_WARNING, _("Elegí tu ubicación: un clic en el mapa o sus coordenadas."));
+            continue;
+        }
         if (!read_number(sf.lat, -90, 90, &n.lat) || !read_number(sf.lon, -180, 360, &n.lon) ||
             !read_number(sf.alt, -500, 9000, &n.height)) {
             ep_message(a, GTK_MESSAGE_WARNING, _("Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."));

@@ -3,6 +3,7 @@
  * vista, binoculares o telescopio) con sus oculares y Barlows, el cielo, el seeing y qué mirar.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
+#include "mapview.h"
 #include "i18n.h"
 #include "../core/sastime.h"
 
@@ -209,10 +210,10 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
 
     /* el lugar */
     f = gtk_frame_new(_("El lugar"));
-    t = gtk_table_new(6, 2, FALSE);
+    t = gtk_table_new(7, 2, FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(t), 4);
     gtk_container_add(GTK_CONTAINER(f), t);
-    gtk_box_pack_start(GTK_BOX(left), f, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(left), f, TRUE, TRUE, 0);
     r = 0;
     d.site_combo = row(t, r++, _("Sitio guardado:"), gtk_combo_box_new_text());
     gtk_combo_box_append_text(GTK_COMBO_BOX(d.site_combo), _("(a mano)"));
@@ -224,16 +225,22 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
     d.height = row(t, r++, _("Altura (m):"), gtk_entry_new());
     d.tz = row(t, r++, _("Huso horario:"), gtk_entry_new());
     gtk_widget_set_tooltip_text(d.tz, _("Como en la base de husos horarios: America/Montevideo, Europe/Madrid…"));
+    /* el mapa: un clic pone el lugar (y su nombre, el pueblo más cercano) */
+    MapView *map = mapview_new();
+    gtk_widget_set_size_request(mapview_widget(map), 380, 210);
+    gtk_table_attach(GTK_TABLE(t), mapview_widget(map), 0, 2, r, r + 1, GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 4, 4);
+    r++;
+    mapview_bind_entries(map, d.lat, d.lon, d.place);
+    if (a->st.has_site) mapview_set_home(map, a->st.site.lat, a->st.site.lon);
     if (is_new) {
-        /* el sitio en uso */
-        gtk_entry_set_text(GTK_ENTRY(d.place), a->st.site.name);
-        set_num(d.lat, "%.5f", a->st.site.lat);
-        set_num(d.lon, "%.5f", a->st.site.lon);
-        set_num(d.height, "%.0f", a->st.site.height);
+        /* cada noche tiene su lugar: se elige (un sitio guardado, el mapa o las coordenadas), no se hereda */
+        gtk_entry_set_text(GTK_ENTRY(d.height), "0");
         char z[64];
         system_zone(z, sizeof z);
         gtk_entry_set_text(GTK_ENTRY(d.tz), z);
-        gtk_combo_box_set_active(GTK_COMBO_BOX(d.site_combo), pr->current >= 0 ? pr->current + 1 : 0);
+        gtk_combo_box_set_active(GTK_COMBO_BOX(d.site_combo), 0);
+        if (a->st.has_site) mapview_show(map, a->st.site.lat, a->st.site.lon, 8);
+        else mapview_show(map, -20, -60, 120);
     } else {
         gtk_entry_set_text(GTK_ENTRY(d.place), p->place);
         set_num(d.lat, "%.5f", p->lat);
@@ -241,6 +248,8 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
         set_num(d.height, "%.0f", p->height);
         gtk_entry_set_text(GTK_ENTRY(d.tz), p->tz);
         gtk_combo_box_set_active(GTK_COMBO_BOX(d.site_combo), 0);
+        mapview_show(map, p->lat, p->lon, 8);
+        mapview_set_pin(map, p->lat, p->lon);
     }
     g_signal_connect(d.site_combo, "changed", G_CALLBACK(on_site_pick), &d);
 
@@ -339,6 +348,11 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
         }
         if (gtk_combo_box_get_active(GTK_COMBO_BOX(d.start)) == gtk_combo_box_get_active(GTK_COMBO_BOX(d.end))) {
             ep_message(a, GTK_MESSAGE_WARNING, _("El horario tiene que empezar y terminar a horas distintas."));
+            continue;
+        }
+        if (!gtk_entry_get_text(GTK_ENTRY(d.lat))[0] || !gtk_entry_get_text(GTK_ENTRY(d.lon))[0]) {
+            ep_message(a, GTK_MESSAGE_WARNING, _("Elegí el lugar de esta noche: un sitio guardado, un clic en el mapa o "
+                                                 "sus coordenadas."));
             continue;
         }
         if (!get_num(d.lat, -90, 90, &lat) || !get_num(d.lon, -180, 360, &lon) || !get_num(d.height, -500, 9000, &h)) {

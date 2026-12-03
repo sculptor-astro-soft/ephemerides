@@ -121,7 +121,9 @@ void app_refresh_home(App *a)
     if (a->win && a->win->window) gdk_window_set_cursor(a->win->window, c);
     while (gtk_events_pending()) gtk_main_iteration();
     double now = sas_jd_now();
-    a->necl = outlook_eclipses(&a->st.site, now - 0.5, now + 365.25 * EP_OUTLOOK_YEARS, a->ecl, EP_MAX_ECLIPSES);
+    /* los eclipses se calculan para la ubicación del observador: sin ella, Inicio la pide */
+    a->necl = a->st.has_site ? outlook_eclipses(&a->st.site, now - 0.5, now + 365.25 * EP_OUTLOOK_YEARS, a->ecl,
+                                                EP_MAX_ECLIPSES) : 0;
     a->cur_ecl = -1;
     eclview_fill(a);
     eclview_side(a);
@@ -339,16 +341,20 @@ static void fetch_at_start(App *a)
         if (dl_wanted_at_start(ds_at(i))) dl_fetch_async(ds_at(i), on_start_fetched, a);
 }
 
-static void act_prefs(GtkAction *x, App *a)
+void app_choose_site(App *a)
 {
-    (void)x;
     if (ep_prefs_dialog(a)) {
         app_refresh_home(a);
         if (a->cur_plan >= 0) nightview_open(a, a->cur_plan);
-        else app_show_page(a, gtk_notebook_get_current_page(GTK_NOTEBOOK(a->center)) == PAGE_ECLIPSE ? PAGE_HOME
-                                                                                                    : PAGE_HOME);
+        else app_show_page(a, PAGE_HOME);
     }
     app_apply_theme(a);
+}
+
+static void act_prefs(GtkAction *x, App *a)
+{
+    (void)x;
+    app_choose_site(a);
 }
 
 static void set_full(App *a, int on)
@@ -644,7 +650,7 @@ int main(int argc, char **argv)
         if ((d = ds_find("grs"))) phen_grs_load(ds_path(d, path, sizeof path), sas_jd_now());
         if ((d = ds_find("comets"))) comets_load(ds_path(d, path, sizeof path));
     }
-    splash_step(0.6, _("Calculando los eclipses para tu sitio…"));
+    splash_step(0.6, a->st.has_site ? _("Calculando los eclipses para tu sitio…") : _("Preparando…"));
     app_refresh_home(a);
     splash_step(0.9, _("Leyendo tus planes…"));
     app_reload_items(a, NULL);
@@ -653,7 +659,7 @@ int main(int argc, char **argv)
     app_show_page(a, PAGE_HOME);
     fetch_at_start(a);
     app_status(a, _("Ephemerides %s — F1 muestra las teclas%s"), EP_VERSION,
-               a->st.has_site ? "" : _(" · sitio de omisión: Montevideo (Sitio… para cambiarlo)"));
+               a->st.has_site ? "" : _(" · elegí tu ubicación (Sitio…) para calcular los eclipses"));
     /* un .starplan en la línea de comandos: importarlo */
     for (int i = 1; i < argc; i++) {
         size_t l = strlen(argv[i]);

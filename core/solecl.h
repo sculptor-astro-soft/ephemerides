@@ -47,6 +47,22 @@ int    solecl_local_visible(const SolLocal *l);
 /* La mayor magnitud vista desde el sitio con el Sol sobre el horizonte (0 si nada). */
 double solecl_max_visible_mag(const SolEclipse *e, double lat, double lon);
 
+/* Lo que ve el observador a la hora t (horas desde t0): para seguir el eclipse minuto a minuto. */
+typedef struct {
+    double jd;                        /* JD UTC */
+    double magnitude;                 /* ≤ 0: todavía (o ya) sin eclipse */
+    double obscuration;
+    double ratio;                     /* diámetros Luna/Sol */
+    double sep;                       /* distancia entre los centros, en radios del Sol */
+    double position_angle;            /* de la Luna desde el Sol (°) */
+    double sun_alt, sun_az;
+} SolView;
+void   solecl_view(const SolEclipse *e, double t, double lat, double lon, double height, SolView *v);
+
+/* El borde de la penumbra (umbra = 0) o de la umbra (umbra = 1) sobre la Tierra a la hora t, en n puntos: lat y lon NAN
+ * donde el borde cae fuera de la Tierra. Devuelve cuántos caen sobre ella. */
+int    solecl_outline(const SolEclipse *e, double t, int umbra, int n, double *lat, double *lon);
+
 /* Fracción del disco de radio rs tapada por otro de radio rm con los centros a d. */
 double ecl_obscuration(double d, double rs, double rm);
 

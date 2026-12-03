@@ -108,6 +108,7 @@ static void on_ecl_row(GtkTreeView *tv, GtkTreePath *path, GtkTreeViewColumn *co
 static void on_next_clicked(GtkButton *b, App *a)
 {
     (void)b;
+    if (!a->st.has_site) { app_choose_site(a); return; }
     int i = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(a->home_next), "eclipse"));
     if (i >= 0 && i < a->necl) eclview_open(a, i);
 }
@@ -198,6 +199,15 @@ void eclview_fill(App *a)
     }
     gtk_tree_view_expand_all(GTK_TREE_VIEW(a->ecl_view));
     char *m;
+    if (!a->st.has_site) {
+        gtk_label_set_markup(GTK_LABEL(a->home_next),
+                             _("<big><b>¿Desde dónde observás?</b></big>\nElegí tu ubicación en el mapa (clic acá o "
+                               "Sitio…) y se calculan los eclipses de Sol y de Luna que se ven desde ahí."));
+        g_object_set_data(G_OBJECT(a->home_next), "eclipse", GINT_TO_POINTER(-1));
+        gtk_label_set_markup(GTK_LABEL(a->home_sub),
+                             _("Es la ubicación de siempre. Cada noche que planifiques con <b>Nuevo</b> lleva la suya."));
+        return;
+    }
     if (next >= 0) {
         char when[96];
         const OutEclipse *o = &a->ecl[next];
@@ -217,140 +227,171 @@ void eclview_fill(App *a)
     g_free(m);
 }
 
-/* ------------------------------------------------------------------ el mapa del mundo */
-typedef struct { int n; float *xy; } Poly;
-static Poly *world;
-static int nworld;
-
-static void load_world(void)
+/* ------------------------------------------------------------------ el eclipse de Sol en el mapa */
+static const SolEclipse *cur_solar(const App *a)
 {
-    if (world) return;
-    char path[1200];
-    FILE *f = fopen(ds_path(ds_find("world"), path, sizeof path), "r");
-    if (!f) return;
-    char *line = NULL;
-    size_t cap = 0;
-    int pcap = 0;
-    while (getline(&line, &cap, f) > 0) {
-        if (line[0] != 'L' && line[0] != 'B') continue;
-        int n = 0, xcap = 64;
-        float *xy = malloc(sizeof(float) * 2 * (size_t)xcap);
-        char *p = line + 1;
-        float lo, la;
-        int used;
-        while (xy && sscanf(p, " %f,%f%n", &lo, &la, &used) == 2) {
-            if (n == xcap) { xcap *= 2; float *q = realloc(xy, sizeof(float) * 2 * (size_t)xcap); if (!q) break; xy = q; }
-            xy[2 * n] = lo;
-            xy[2 * n + 1] = la;
-            n++;
-            p += used;
-        }
-        if (nworld == pcap) { pcap = pcap ? 2 * pcap : 256; world = realloc(world, sizeof *world * (size_t)pcap); }
-        world[nworld].n = line[0] == 'B' ? -n : n;   /* negativo: frontera (solo trazo) */
-        world[nworld].xy = xy;
-        nworld++;
-    }
-    free(line);
-    fclose(f);
+    if (a->cur_ecl < 0 || a->cur_ecl >= a->necl || a->ecl[a->cur_ecl].kind != OUT_SOLAR) return NULL;
+    return a->ecl[a->cur_ecl].sol;
 }
 
-typedef struct { double lon0, lon1, lat0, lat1, x0, y0, w, h; } MapGeom;
-
-static void map_xy(const MapGeom *g, double lat, double lon, double *x, double *y)
+/* Un trazo de puntos lat/lon (NAN corta), sin cruzar el mapa de lado a lado. */
+static void trace(MapView *m, cairo_t *cr, const double *la, const double *lo, int n, int closed)
 {
-    double c = (g->lon0 + g->lon1) / 2, l = lon;
-    while (l < c - 180) l += 360;
-    while (l > c + 180) l -= 360;
-    *x = g->x0 + (l - g->lon0) / (g->lon1 - g->lon0) * g->w;
-    *y = g->y0 + (g->lat1 - lat) / (g->lat1 - g->lat0) * g->h;
-}
-
-static void draw_world(cairo_t *cr, const MapGeom *g, Rgb land, Rgb line)
-{
-    load_world();
-    for (int k = 0; k < nworld; k++) {
-        int n = abs(world[k].n);
-        double px = 0;
-        for (int i = 0; i < n; i++) {
-            double x, y;
-            map_xy(g, world[k].xy[2 * i + 1], world[k].xy[2 * i], &x, &y);
-            if (i == 0 || fabs(x - px) > g->w / 2) cairo_move_to(cr, x, y);
-            else cairo_line_to(cr, x, y);
-            px = x;
-        }
-        if (world[k].n > 0) {
-            cairo_set_source_rgb(cr, land.r, land.g, land.b);
-            cairo_fill_preserve(cr);
-        }
-        cairo_set_source_rgba(cr, line.r, line.g, line.b, world[k].n > 0 ? 0.7 : 0.35);
-        cairo_set_line_width(cr, 0.6);
-        cairo_stroke(cr);
-    }
-}
-
-/* Dónde se ve un eclipse de Sol: la mayor magnitud con el Sol arriba, en una grilla de 3°; la línea central; el sitio. */
-static void draw_solar_map(App *a, cairo_t *cr, const OutEclipse *o, double x0, double y0, double w, double h)
-{
-    const SolEclipse *e = o->sol;
-    int night = a->st.night;
-    /* el mundo de −180° a 180°: Natural Earth viene cortado en el antimeridiano */
-    MapGeom g = { -180, 180, -90, 90, x0, y0, w, h };
-    Rgb sea = night ? (Rgb){ 0.03, 0, 0 } : (Rgb){ 0.06, 0.09, 0.17 };
-    Rgb land = night ? (Rgb){ 0.12, 0, 0 } : (Rgb){ 0.20, 0.24, 0.33 };
-    Rgb ink = night ? (Rgb){ 0.8, 0.15, 0.15 } : (Rgb){ 0.85, 0.69, 0.33 };
-    cairo_rectangle(cr, x0, y0, w, h);
-    cairo_set_source_rgb(cr, sea.r, sea.g, sea.b);
-    cairo_fill(cr);
-    draw_world(cr, &g, land, night ? (Rgb){ 0.5, 0.1, 0.1 } : (Rgb){ 0.55, 0.62, 0.75 });
-    /* la grilla se calcula una vez por eclipse */
-    enum { NLA = 60, NLO = 120 };
-    static float grid[NLA][NLO];
-    static const SolEclipse *grid_of;
-    const double step = 3;
-    if (grid_of != e) {
-        for (int i = 0; i < NLA; i++)
-            for (int j = 0; j < NLO; j++)
-                grid[i][j] = (float)solecl_max_visible_mag(e, -88.5 + i * step, -180 + step / 2 + j * step);
-        grid_of = e;
-    }
-    for (int i = 0; i < NLA; i++)
-        for (int j = 0; j < NLO; j++) {
-            double la = -88.5 + i * step, lo = -180 + step / 2 + j * step, m = grid[i][j];
-            if (m <= 0) continue;
-            double x, y;
-            map_xy(&g, la + step / 2, lo - step / 2, &x, &y);
-            cairo_rectangle(cr, x, y, step / 360 * w + 0.5, step / 180 * h + 0.5);
-            cairo_set_source_rgba(cr, ink.r, ink.g, ink.b, 0.12 + 0.45 * (m > 1 ? 1 : m));
-            cairo_fill(cr);
-        }
-    /* la línea central */
-    cairo_set_source_rgb(cr, night ? 1 : 1, night ? 0.3 : 1, night ? 0.3 : 1);
-    cairo_set_line_width(cr, 1.4);
     double px = 0;
     int pen = 0;
-    for (double t = e->tmin; t <= e->tmax; t += 1.0 / 60) {
-        double la, lo, x, y;
-        if (!solecl_center(e, t, &la, &lo)) { pen = 0; continue; }
-        map_xy(&g, la, lo, &x, &y);
-        if (!pen || fabs(x - px) > w / 2) cairo_move_to(cr, x, y);
+    double W = mapview_width(m);
+    for (int k = 0; k < n + (closed ? 1 : 0); k++) {
+        int i = k % n;
+        if (isnan(la[i])) { pen = 0; continue; }
+        double x, y;
+        mapview_xy(m, la[i], lo[i], &x, &y);
+        if (!pen || fabs(x - px) > W / 2) cairo_move_to(cr, x, y);
         else cairo_line_to(cr, x, y);
         pen = 1;
         px = x;
     }
-    cairo_stroke(cr);
-    /* el máximo general y el sitio */
+}
+
+/* La magnitud máxima con el Sol arriba, en celdas de 8 píxeles de lo que se ve; se recalcula al mover o hacer zoom. */
+static void shade_magnitude(MapView *m, cairo_t *cr, const SolEclipse *e)
+{
+    enum { CELL = 8 };
+    static float *grid;
+    static int gw, gh;
+    static double key[5];
+    static const SolEclipse *of;
+    int W = mapview_width(m), H = mapview_height(m);
+    double la0, la1, lo0, lo1;
+    mapview_bounds(m, &la0, &la1, &lo0, &lo1);
+    double k[5] = { la0, la1, lo0, lo1, (double)W * 10000 + H };
+    int nw = W / CELL + 1, nh = H / CELL + 1;
+    if (of != e || memcmp(k, key, sizeof k) || !grid) {
+        free(grid);
+        grid = malloc(sizeof(float) * (size_t)nw * (size_t)nh);
+        gw = nw;
+        gh = nh;
+        for (int j = 0; j < nh; j++)
+            for (int i = 0; i < nw; i++) {
+                double lat, lon;
+                mapview_latlon(m, i * CELL + CELL / 2.0, j * CELL + CELL / 2.0, &lat, &lon);
+                grid[j * nw + i] = lat < -89.9 || lat > 89.9 ? 0 : (float)solecl_max_visible_mag(e, lat, lon);
+            }
+        memcpy(key, k, sizeof k);
+        of = e;
+    }
+    /* en bandas de 0,1: los bordes de las bandas hacen de curvas de igual magnitud */
+    for (int j = 0; j < gh; j++)
+        for (int i = 0; i < gw; i++) {
+            double mg = grid[j * gw + i];
+            if (mg <= 0) continue;
+            double b = floor(fmin(mg, 1) * 10) / 10;
+            cairo_rectangle(cr, i * CELL, j * CELL, CELL, CELL);
+            cairo_set_source_rgba(cr, 0.85, 0.42, 0.05, 0.07 + 0.38 * b);
+            cairo_fill(cr);
+        }
+}
+
+static void solar_overlay(MapView *m, cairo_t *cr, gpointer data)
+{
+    App *a = data;
+    const SolEclipse *e = cur_solar(a);
+    if (!e) return;
+    shade_magnitude(m, cr, e);
+    double sc = mapview_scale(m);
+    /* la franja de la sombra: la umbra minuto a minuto */
+    enum { NO = 48 };
+    double la[NO], lo[NO];
+    if (e->type != 'P') {
+        cairo_new_path(cr);
+        for (double t = e->tmin; t <= e->tmax; t += 1.0 / 60) {
+            if (solecl_outline(e, t, 1, NO, la, lo) < NO) continue;
+            trace(m, cr, la, lo, NO, 1);
+            cairo_close_path(cr);
+        }
+        cairo_set_fill_rule(cr, CAIRO_FILL_RULE_WINDING);
+        cairo_set_source_rgba(cr, 0.25, 0.10, 0.35, 0.22);
+        cairo_fill(cr);
+        /* la línea central, con marcas cada 10 minutos y la hora UT cada media hora (de cerca) */
+        double px = 0;
+        int pen = 0;
+        cairo_set_source_rgb(cr, 0.35, 0.10, 0.45);
+        cairo_set_line_width(cr, 1.3);
+        for (double t = e->tmin; t <= e->tmax; t += 1.0 / 120) {
+            double lt, ln, x, y;
+            if (!solecl_center(e, t, &lt, &ln)) { pen = 0; continue; }
+            mapview_xy(m, lt, ln, &x, &y);
+            if (!pen || fabs(x - px) > mapview_width(m) / 2.0) cairo_move_to(cr, x, y);
+            else cairo_line_to(cr, x, y);
+            pen = 1;
+            px = x;
+        }
+        cairo_stroke(cr);
+        cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+        cairo_set_font_size(cr, 10);
+        double jd0 = solecl_jd(e, e->tmin);
+        double first = ceil(jd0 * 144) / 144;   /* la primera hora redonda de 10 minutos */
+        for (double jd = first; jd <= solecl_jd(e, e->tmax); jd += 1.0 / 144) {
+            double t = e->tmin + (jd - jd0) * 24, lt, ln, x, y;
+            if (!solecl_center(e, t, &lt, &ln)) continue;
+            mapview_xy(m, lt, ln, &x, &y);
+            cairo_arc(cr, x, y, 2, 0, 2 * M_PI);
+            cairo_fill(cr);
+            int mins = (int)lround(fmod(jd + 0.5, 1.0) * 1440);
+            if (sc >= 4 && mins % 30 == 0) {
+                char lab[16];
+                snprintf(lab, sizeof lab, "%02d:%02d", mins / 60 % 24, mins % 60);
+                cairo_move_to(cr, x + 4, y - 4);
+                cairo_show_text(cr, lab);
+            }
+        }
+    }
+    /* la sombra a la hora del deslizador: la penumbra (trazo) y la umbra (llena) */
+    if (!isnan(a->ecl_t)) {
+        enum { NP = 120 };
+        double pla[NP], plo[NP];
+        if (solecl_outline(e, a->ecl_t, 0, NP, pla, plo)) {
+            cairo_new_path(cr);
+            trace(m, cr, pla, plo, NP, 1);
+            cairo_set_source_rgba(cr, 0.15, 0.10, 0.25, 0.85);
+            cairo_set_line_width(cr, 1.4);
+            double dash[] = { 5, 3 };
+            cairo_set_dash(cr, dash, 2, 0);
+            cairo_stroke(cr);
+            cairo_set_dash(cr, NULL, 0, 0);
+        }
+        if (e->type != 'P' && solecl_outline(e, a->ecl_t, 1, NO, la, lo) == NO) {
+            cairo_new_path(cr);
+            trace(m, cr, la, lo, NO, 1);
+            cairo_close_path(cr);
+            cairo_set_source_rgba(cr, 0.10, 0.02, 0.15, 0.85);
+            cairo_fill_preserve(cr);
+            cairo_set_source_rgb(cr, 1, 1, 1);
+            cairo_set_line_width(cr, 0.8);
+            cairo_stroke(cr);
+            /* si la umbra es un punto a esta escala, una marca para encontrarla */
+            double cx = 0, cy = 0;
+            int n = 0;
+            for (int i = 0; i < NO; i++) {
+                double x, y;
+                mapview_xy(m, la[i], lo[i], &x, &y);
+                cx += x;
+                cy += y;
+                n++;
+            }
+            cairo_arc(cr, cx / n, cy / n, 6, 0, 2 * M_PI);
+            cairo_set_source_rgb(cr, 0.10, 0.02, 0.15);
+            cairo_set_line_width(cr, 1.5);
+            cairo_stroke(cr);
+        }
+    }
+    /* el máximo general */
     double x, y;
-    map_xy(&g, e->lat_ge, e->lon_ge, &x, &y);
-    cairo_set_source_rgb(cr, ink.r, ink.g, ink.b);
-    cairo_move_to(cr, x - 4, y); cairo_line_to(cr, x + 4, y); cairo_move_to(cr, x, y - 4); cairo_line_to(cr, x, y + 4);
+    mapview_xy(m, e->lat_ge, e->lon_ge, &x, &y);
+    cairo_set_source_rgb(cr, 0.55, 0.05, 0.05);
+    cairo_set_line_width(cr, 2);
+    cairo_move_to(cr, x - 5, y - 5); cairo_line_to(cr, x + 5, y + 5);
+    cairo_move_to(cr, x - 5, y + 5); cairo_line_to(cr, x + 5, y - 5);
     cairo_stroke(cr);
-    map_xy(&g, a->st.site.lat, a->st.site.lon, &x, &y);
-    cairo_set_source_rgb(cr, night ? 1 : 1, night ? 0.4 : 1, night ? 0.4 : 1);
-    cairo_arc(cr, x, y, 4, 0, 2 * M_PI);
-    cairo_set_line_width(cr, 1.5);
-    cairo_stroke(cr);
-    cairo_arc(cr, x, y, 1.2, 0, 2 * M_PI);
-    cairo_fill(cr);
 }
 
 /* ------------------------------------------------------------------ cómo se ve */
@@ -359,27 +400,25 @@ static void moon_disk(cairo_t *cr, double cx, double cy, double r)
     cairo_arc(cr, cx, cy, r, 0, 2 * M_PI);
 }
 
-/* El Sol en el máximo, con la Luna delante: norte arriba y este a la izquierda, o al revés con el sur arriba. */
-static void draw_solar_view(App *a, cairo_t *cr, const OutEclipse *o, double cx, double cy, double R)
+/* El Sol con la Luna delante, a la hora del deslizador, desde el pin o el sitio: norte arriba y este a la izquierda, o
+ * al revés con el sur arriba. */
+static void draw_solar_view(App *a, cairo_t *cr, const SolView *v, double cx, double cy, double R)
 {
     int night = a->st.night;
-    const SolLocal *l = &o->local;
+    int up = v->sun_alt > -0.8;
     cairo_arc(cr, cx, cy, R, 0, 2 * M_PI);
-    if (night) cairo_set_source_rgb(cr, 0.8, 0.15, 0.1);
-    else cairo_set_source_rgb(cr, 0.98, 0.85, 0.45);
+    if (night) cairo_set_source_rgba(cr, 0.8, 0.15, 0.1, up ? 1 : 0.35);
+    else cairo_set_source_rgba(cr, 0.98, 0.85, 0.45, up ? 1 : 0.35);
     cairo_fill(cr);
-    double rm = R * l->ratio;
-    double d = R * (1 + l->ratio - 2 * l->magnitude);
-    if (l->central) d = 0.02 * R;
-    double pa = l->position_angle * M_PI / 180;
-    double sx = -sin(pa) * d, sy = -cos(pa) * d;
+    if (v->sep >= 1 + v->ratio) return;   /* la Luna no toca el Sol */
+    double pa = v->position_angle * M_PI / 180;
+    double sx = -sin(pa) * v->sep * R, sy = -cos(pa) * v->sep * R;
     if (a->st.south_up) { sx = -sx; sy = -sy; }
-    moon_disk(cr, cx + sx, cy + sy, rm);
+    moon_disk(cr, cx + sx, cy + sy, R * v->ratio);
     cairo_set_source_rgb(cr, night ? 0.05 : 0.08, night ? 0 : 0.1, night ? 0 : 0.16);
     cairo_fill(cr);
 }
 
-/* La Luna atravesando la sombra de la Tierra: la penumbra, la umbra y la Luna en cada contacto y en el máximo. */
 static void draw_lunar_diagram(App *a, cairo_t *cr, const OutEclipse *o, double cx, double cy, double size)
 {
     int night = a->st.night;
@@ -431,6 +470,126 @@ static void draw_lunar_diagram(App *a, cairo_t *cr, const OutEclipse *o, double 
     }
 }
 
+
+/* La hora del punto desde el que se mira: la local del sitio, o UT desde un pin. */
+static void point_time(const App *a, double jd, char *out, size_t n, int secs)
+{
+    if (a->ecl_pin) {
+        char t[16];
+        sas_fmt_hm(jd, t, sizeof t, secs);
+        snprintf(out, n, "%s UT", t);
+    } else sas_fmt_hm(jd + ep_site_offset(&a->ecl_point, jd) / 24.0, out, n, secs);
+}
+
+static void update_time_label(App *a)
+{
+    const SolEclipse *e = cur_solar(a);
+    if (!e || isnan(a->ecl_t)) return;
+    SolView v;
+    const EpSite *p = &a->ecl_point;
+    solecl_view(e, a->ecl_t, p->lat, p->lon, p->height, &v);
+    char t[24];
+    point_time(a, v.jd, t, sizeof t, 0);
+    char *m;
+    if (v.magnitude <= 0) m = g_markup_printf_escaped(_("<b>%s</b> · sin eclipse ahí a esa hora"), t);
+    else if (v.sun_alt < -0.8) m = g_markup_printf_escaped(_("<b>%s</b> · magnitud %.2f, con el Sol bajo el horizonte"),
+                                                           t, v.magnitude);
+    else m = g_markup_printf_escaped(_("<b>%s</b> · magnitud %.2f (%.0f %%) · Sol a %.0f°"), t, v.magnitude,
+                                     v.obscuration * 100, v.sun_alt);
+    gtk_label_set_markup(GTK_LABEL(a->ecl_tlabel), m);
+    g_free(m);
+}
+
+static void on_time_changed(GtkRange *r, App *a)
+{
+    a->ecl_t = gtk_range_get_value(r);
+    update_time_label(a);
+    gtk_widget_queue_draw(a->ecl_draw);
+    mapview_redraw(a->ecl_map);
+}
+
+static void set_time(App *a, double t)
+{
+    a->ecl_t = t;
+    gtk_range_set_value(GTK_RANGE(a->ecl_scale), t);
+    update_time_label(a);
+    gtk_widget_queue_draw(a->ecl_draw);
+    mapview_redraw(a->ecl_map);
+}
+
+/* ▶: la sombra avanza 2 minutos cada 0,1 s */
+static gboolean on_play_tick(gpointer data)
+{
+    App *a = data;
+    const SolEclipse *e = cur_solar(a);
+    if (!e || a->ecl_t + 2.0 / 60 > e->tmax) {
+        a->ecl_timer = 0;
+        gtk_button_set_label(GTK_BUTTON(a->ecl_play), "▶");
+        return FALSE;
+    }
+    set_time(a, a->ecl_t + 2.0 / 60);
+    return TRUE;
+}
+
+static void stop_play(App *a)
+{
+    if (a->ecl_timer) g_source_remove(a->ecl_timer);
+    a->ecl_timer = 0;
+    if (a->ecl_play) gtk_button_set_label(GTK_BUTTON(a->ecl_play), "▶");
+}
+
+static void on_play(GtkButton *b, App *a)
+{
+    (void)b;
+    const SolEclipse *e = cur_solar(a);
+    if (!e) return;
+    if (a->ecl_timer) { stop_play(a); return; }
+    if (a->ecl_t + 2.0 / 60 > e->tmax) set_time(a, e->tmin);
+    gtk_button_set_label(GTK_BUTTON(a->ecl_play), "❚❚");
+    a->ecl_timer = g_timeout_add(100, on_play_tick, a);
+}
+
+static void fill_text(App *a);
+
+/* Mirar desde (lat, lon): los contactos de ahí y el deslizador en su máximo (o en el general si no le llega). */
+static void look_from(App *a, const EpSite *p, int pin)
+{
+    const SolEclipse *e = cur_solar(a);
+    if (!e) return;
+    a->ecl_point = *p;
+    a->ecl_pin = pin;
+    a->ecl_local_ok = solecl_local(e, p->lat, p->lon, p->height, &a->ecl_local);
+    double jd = a->ecl_local_ok ? a->ecl_local.max.jd : solecl_greatest(e);
+    double t = e->tmin + (jd - solecl_jd(e, e->tmin)) * 24;
+    set_time(a, fmin(fmax(t, e->tmin), e->tmax));
+    gtk_widget_set_sensitive(a->ecl_back, pin && a->st.has_site);
+    mapview_set_pin(a->ecl_map, p->lat, p->lon);
+    fill_text(a);
+}
+
+static void on_map_pick(MapView *m, double lat, double lon, gpointer data)
+{
+    (void)m;
+    App *a = data;
+    EpSite p;
+    memset(&p, 0, sizeof p);
+    p.lat = lat;
+    p.lon = lon;
+    p.tz_hours = 0;
+    double km;
+    const char *town = mapview_nearest_town(lat, lon, 25, &km);
+    if (town && km < 3) snprintf(p.name, sizeof p.name, "%s", town);
+    else if (town) snprintf(p.name, sizeof p.name, _("cerca de %s"), town);
+    else p.name[0] = 0;   /* lejos de todo pueblo: sólo las coordenadas */
+    look_from(a, &p, 1);
+}
+
+static void on_back_home(GtkButton *b, App *a)
+{
+    (void)b;
+    look_from(a, &a->st.site, 0);
+}
+
 static gboolean on_ecl_expose(GtkWidget *w, GdkEventExpose *ev, App *a)
 {
     (void)ev;
@@ -447,17 +606,33 @@ static gboolean on_ecl_expose(GtkWidget *w, GdkEventExpose *ev, App *a)
     const char *orient = a->st.south_up ? _("sur arriba, como se ve a ojo desde el hemisferio sur")
                                         : _("norte arriba, como se ve a ojo desde el hemisferio norte");
     if (o->kind == OUT_SOLAR) {
-        double side = H < W * 0.32 ? H : W * 0.32;
-        if (o->local_ok) {
-            draw_solar_view(a, cr, o, side / 2 + 10, H / 2.0 - 8, side * 0.36);
-            cairo_set_source_rgb(cr, ink.r, ink.g, ink.b);
-            cairo_move_to(cr, 10, H - 8);
-            cairo_show_text(cr, orient);
-        }
-        double mx = o->local_ok ? side + 24 : 10, mw = W - mx - 10;
-        double mh = mw / 2 > H - 20 ? H - 20 : mw / 2;
-        mw = mh * 2;
-        draw_solar_map(a, cr, o, mx, (H - mh) / 2, mw, mh);
+        const SolEclipse *e = o->sol;
+        SolView v;
+        const EpSite *p = &a->ecl_point;
+        solecl_view(e, isnan(a->ecl_t) ? e->tmin : a->ecl_t, p->lat, p->lon, p->height, &v);
+        double R = fmin(W, H - 50) * 0.36;
+        draw_solar_view(a, cr, &v, W / 2.0, 14 + R * 1.15, R);
+        cairo_set_source_rgb(cr, ink.r, ink.g, ink.b);
+        char t[24];
+        point_time(a, v.jd, t, sizeof t, 0);
+        char *line = v.magnitude <= 0 ? g_strdup_printf(_("%s · sin eclipse"), t)
+                     : v.sun_alt < -0.8 ? g_strdup_printf(_("%s · el Sol bajo el horizonte"), t)
+                                        : g_strdup_printf(_("%s · %.0f %% tapado"), t, v.obscuration * 100);
+        cairo_text_extents_t te;
+        char where[128];
+        if (p->name[0]) snprintf(where, sizeof where, "%s", p->name);
+        else snprintf(where, sizeof where, "%.3f°, %.3f°", p->lat, p->lon);
+        cairo_text_extents(cr, where, &te);
+        cairo_move_to(cr, (W - te.x_advance) / 2, H - 34);
+        cairo_show_text(cr, where);
+        cairo_text_extents(cr, line, &te);
+        cairo_move_to(cr, (W - te.x_advance) / 2, H - 21);
+        cairo_show_text(cr, line);
+        g_free(line);
+        cairo_set_font_size(cr, 9);
+        cairo_text_extents(cr, orient, &te);
+        cairo_move_to(cr, fmax(4, (W - te.x_advance) / 2), H - 7);
+        cairo_show_text(cr, orient);
     } else {
         double side = H - 24 < W / 2.0 ? H - 24 : W / 2.0;
         draw_lunar_diagram(a, cr, o, side / 2 + 10, side / 2 + 6, side);
@@ -476,27 +651,57 @@ GtkWidget *eclview_detail_build(App *a)
     a->ecl_title = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(a->ecl_title), 0, 0.5);
     gtk_box_pack_start(GTK_BOX(box), a->ecl_title, FALSE, FALSE, 0);
+    a->ecl_row = gtk_hbox_new(FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(box), a->ecl_row, TRUE, TRUE, 0);
     a->ecl_draw = gtk_drawing_area_new();
-    gtk_widget_set_size_request(a->ecl_draw, -1, 300);
+    gtk_widget_set_size_request(a->ecl_draw, 250, 300);
     g_signal_connect(a->ecl_draw, "expose-event", G_CALLBACK(on_ecl_expose), a);
-    gtk_box_pack_start(GTK_BOX(box), a->ecl_draw, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(a->ecl_row), a->ecl_draw, FALSE, TRUE, 0);
+    /* el mapa con la sombra y, abajo, la hora */
+    a->ecl_mapbox = gtk_vbox_new(FALSE, 4);
+    a->ecl_map = mapview_new();
+    mapview_set_overlay(a->ecl_map, solar_overlay, a);
+    mapview_set_picked(a->ecl_map, on_map_pick, a);
+    gtk_box_pack_start(GTK_BOX(a->ecl_mapbox), mapview_widget(a->ecl_map), TRUE, TRUE, 0);
+    GtkWidget *hb = gtk_hbox_new(FALSE, 4);
+    a->ecl_play = gtk_button_new_with_label("▶");
+    gtk_widget_set_tooltip_text(a->ecl_play, _("Ver avanzar la sombra"));
+    g_signal_connect(a->ecl_play, "clicked", G_CALLBACK(on_play), a);
+    gtk_box_pack_start(GTK_BOX(hb), a->ecl_play, FALSE, FALSE, 0);
+    a->ecl_scale = gtk_hscale_new_with_range(0, 1, 1.0 / 60);
+    gtk_scale_set_draw_value(GTK_SCALE(a->ecl_scale), FALSE);
+    gtk_widget_set_size_request(a->ecl_scale, 160, -1);
+    g_signal_connect(a->ecl_scale, "value-changed", G_CALLBACK(on_time_changed), a);
+    gtk_box_pack_start(GTK_BOX(hb), a->ecl_scale, TRUE, TRUE, 0);
+    a->ecl_back = gtk_button_new_with_label(_("Mi sitio"));
+    gtk_widget_set_tooltip_text(a->ecl_back, _("Volver a mirar desde tu sitio"));
+    g_signal_connect(a->ecl_back, "clicked", G_CALLBACK(on_back_home), a);
+    gtk_box_pack_start(GTK_BOX(hb), a->ecl_back, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->ecl_mapbox), hb, FALSE, FALSE, 0);
+    a->ecl_tlabel = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(a->ecl_tlabel), 0, 0.5);
+    gtk_label_set_ellipsize(GTK_LABEL(a->ecl_tlabel), PANGO_ELLIPSIZE_END);
+    gtk_box_pack_start(GTK_BOX(a->ecl_mapbox), a->ecl_tlabel, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->ecl_row), a->ecl_mapbox, TRUE, TRUE, 0);
+    gtk_widget_set_no_show_all(a->ecl_mapbox, TRUE);
+    a->ecl_t = NAN;
     a->ecl_text = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(a->ecl_text), 0, 0);
     gtk_label_set_line_wrap(GTK_LABEL(a->ecl_text), TRUE);
     GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(sc), a->ecl_text);
-    gtk_widget_set_size_request(sc, -1, 220);
+    gtk_widget_set_size_request(sc, -1, 190);
     gtk_box_pack_start(GTK_BOX(box), sc, FALSE, TRUE, 0);
     return box;
 }
 
 /* ------------------------------------------------------------------ el detalle */
-static void solar_contact(GString *s, const EpSite *site, const char *name, const SolContact *c, int es)
+static void solar_contact(const App *a, GString *s, const char *name, const SolContact *c, int es)
 {
     if (!c->ok) return;
-    char t[16];
-    sas_fmt_hm(c->jd + ep_site_offset(site, c->jd) / 24.0, t, sizeof t, 1);
+    char t[24];
+    point_time(a, c->jd, t, sizeof t, 1);
     char *m = g_markup_printf_escaped(_("<tt>%-8s</tt> %s · Sol a %.0f° %s\n"), name, t, c->sun_alt,
                                       ep_compass(c->sun_az, es));
     g_string_append(s, m);
@@ -515,59 +720,98 @@ static void lunar_contact(GString *s, const EpSite *site, const char *name, doub
     g_free(m);
 }
 
+/* El texto del eclipse de Sol, visto desde el sitio o el pin. */
+static void fill_text(App *a)
+{
+    const SolEclipse *e = cur_solar(a);
+    if (!e) return;
+    int es = ep_spanish_compass();
+    const EpSite *p = &a->ecl_point;
+    GString *s = g_string_new(NULL);
+    char *m;
+    if (a->ecl_pin && p->name[0])
+        m = g_markup_printf_escaped(_("<b>Visto desde el pin: %s</b> (%.3f°, %.3f°; horas UT)\n"), p->name, p->lat, p->lon);
+    else if (a->ecl_pin) m = g_markup_printf_escaped(_("<b>Visto desde el pin</b> (%.3f°, %.3f°; horas UT)\n"), p->lat, p->lon);
+    else {
+        char tz[24];
+        ep_fmt_utc_offset(ep_site_offset(p, solecl_greatest(e)), tz, sizeof tz);
+        m = g_markup_printf_escaped(_("<b>Visto desde %s</b> (hora local %s)\n"), p->name, tz);
+    }
+    g_string_append(s, m);
+    g_free(m);
+    if (a->ecl_local_ok) {
+        const SolLocal *l = &a->ecl_local;
+        solar_contact(a, s, _("C1"), &l->c1, es);
+        solar_contact(a, s, _("C2"), &l->c2, es);
+        solar_contact(a, s, _("Máximo"), &l->max, es);
+        solar_contact(a, s, _("C3"), &l->c3, es);
+        solar_contact(a, s, _("C4"), &l->c4, es);
+        g_string_append_printf(s, _("Magnitud %.3f · %.0f %% del Sol cubierto"), l->magnitude, l->obscuration * 100);
+        if (l->central) {
+            char d[32];
+            fmt_duration(l->duration_s, d, sizeof d);
+            g_string_append_printf(s, l->central == 'T' ? _(" · en la franja: %s de totalidad")
+                                                         : _(" · en la franja: %s de anillo"), d);
+        }
+        if (!solecl_local_visible(l)) g_string_append(s, _(" · <i>con el Sol bajo el horizonte</i>"));
+        g_string_append(s, "\n");
+    } else g_string_append(s, _("La sombra de la Luna no pasa por ahí.\n"));
+    char ge[32];
+    sas_fmt_hm(solecl_greatest(e), ge, sizeof ge, 0);
+    g_string_append_printf(s, _("\n<b>En la Tierra</b>: magnitud %.3f; máximo general %s UT en %.1f° %s, %.1f° %s · Saros %d"),
+                           e->magnitude, ge, fabs(e->lat_ge), e->lat_ge < 0 ? "S" : "N", fabs(e->lon_ge),
+                           e->lon_ge < 0 ? (es ? "O" : "W") : "E", e->saros);
+    if (e->type != 'P') {
+        char d[32];
+        fmt_duration(e->duration_s, d, sizeof d);
+        g_string_append_printf(s, _("; franja de hasta %.0f km, fase central de hasta %s"), e->path_width, d);
+    }
+    g_string_append(s, _("\nMapa: naranja donde se ve con el Sol arriba (más oscuro, mayor magnitud, en pasos de 0,1); "
+                         "violeta, la franja de la umbra y la línea central con puntos cada 10 minutos y la hora UT; "
+                         "a la hora del deslizador, la penumbra punteada y la umbra llena; cruz, el máximo general; "
+                         "círculo, tu sitio. Un clic pone el pin y calcula el eclipse desde ahí; la rueda hace zoom."));
+    g_string_append(s, _("\nPredicciones de eclipses de Fred Espenak, NASA GSFC (elementos besselianos del Five "
+                         "Millennium Canon).\n<b>Nunca mires el Sol sin un filtro certificado delante del objetivo (o "
+                         "una cuña de Herschel). Tapá el buscador.</b>"));
+    gtk_label_set_markup(GTK_LABEL(a->ecl_text), s->str);
+    g_string_free(s, TRUE);
+}
+
 void eclview_open(App *a, int i)
 {
     if (i < 0 || i >= a->necl) return;
+    stop_play(a);
     a->cur_ecl = i;
     const OutEclipse *o = &a->ecl[i];
     const EpSite *site = &a->st.site;
-    int es = ep_spanish_compass();
-    char when[96], vis[256], tz[24];
+    char when[96], vis[256];
     fmt_when(o->kind == OUT_SOLAR && o->vis == VIS_SITE ? o->local.max.jd : o->jd, site, when, sizeof when);
     visibility(a, o, vis, sizeof vis);
-    ep_fmt_utc_offset(ep_site_offset(site, o->jd), tz, sizeof tz);
     char *m = g_markup_printf_escaped("<big><b>%s</b></big> · %s\n%s", kind_of(o), when, vis);
     gtk_label_set_markup(GTK_LABEL(a->ecl_title), m);
     g_free(m);
-    GString *s = g_string_new(NULL);
-    m = g_markup_printf_escaped(_("<b>Visto desde %s</b> (hora local %s)\n"), site->name, tz);
-    g_string_append(s, m);
-    g_free(m);
     if (o->kind == OUT_SOLAR) {
         const SolEclipse *e = o->sol;
-        if (o->local_ok) {
-            const SolLocal *l = &o->local;
-            solar_contact(s, site, _("C1"), &l->c1, es);
-            solar_contact(s, site, _("C2"), &l->c2, es);
-            solar_contact(s, site, _("Máximo"), &l->max, es);
-            solar_contact(s, site, _("C3"), &l->c3, es);
-            solar_contact(s, site, _("C4"), &l->c4, es);
-            g_string_append_printf(s, _("Magnitud %.3f · %.0f %% del Sol cubierto"), l->magnitude, l->obscuration * 100);
-            if (l->central) {
-                char d[32];
-                fmt_duration(l->duration_s, d, sizeof d);
-                g_string_append_printf(s, l->central == 'T' ? _(" · el sitio está en la franja: %s de totalidad")
-                                                             : _(" · el sitio está en la franja: %s de anillo"), d);
-            }
-            if (!solecl_local_visible(l)) g_string_append(s, _(" · <i>con el Sol bajo el horizonte</i>"));
-            g_string_append(s, "\n");
-        } else g_string_append(s, _("La sombra de la Luna no pasa por el sitio.\n"));
-        char ge[32];
-        sas_fmt_hm(solecl_greatest(e), ge, sizeof ge, 0);
-        g_string_append_printf(s, _("\n<b>En la Tierra</b>: magnitud %.3f; máximo general %s UT en %.1f° %s, %.1f° %s · Saros %d"),
-                               e->magnitude, ge, fabs(e->lat_ge), e->lat_ge < 0 ? "S" : "N", fabs(e->lon_ge),
-                               e->lon_ge < 0 ? (es ? "O" : "W") : "E", e->saros);
-        if (e->type != 'P') {
-            char d[32];
-            fmt_duration(e->duration_s, d, sizeof d);
-            g_string_append_printf(s, _("; franja de hasta %.0f km, fase central de hasta %s"), e->path_width, d);
-        }
-        g_string_append(s, _("\nMapa: sombreado donde se ve con el Sol arriba (más claro, mayor magnitud); línea blanca, "
-                             "la central; cruz, el máximo general; círculo, tu sitio."));
-        g_string_append(s, _("\nPredicciones de eclipses de Fred Espenak, NASA GSFC (elementos besselianos del Five "
-                             "Millennium Canon).\n<b>Nunca mires el Sol sin un filtro certificado delante del objetivo (o "
-                             "una cuña de Herschel). Tapá el buscador.</b>"));
+        gtk_box_set_child_packing(GTK_BOX(a->ecl_row), a->ecl_draw, FALSE, TRUE, 0, GTK_PACK_START);
+        gtk_widget_set_size_request(a->ecl_draw, 250, 300);
+        gtk_widget_set_no_show_all(a->ecl_mapbox, FALSE);
+        gtk_widget_show_all(a->ecl_mapbox);
+        gtk_range_set_range(GTK_RANGE(a->ecl_scale), e->tmin, e->tmax);
+        mapview_set_home(a->ecl_map, site->lat, site->lon);
+        /* de lejos, que se vea toda la zona del eclipse; si se ve desde el sitio, alrededor del sitio */
+        if (o->vis == VIS_SITE) mapview_show(a->ecl_map, site->lat, site->lon, 70);
+        else mapview_show(a->ecl_map, e->lat_ge, e->lon_ge, 160);
+        look_from(a, site, 0);
     } else {
+        gtk_widget_hide(a->ecl_mapbox);
+        gtk_widget_set_no_show_all(a->ecl_mapbox, TRUE);
+        gtk_box_set_child_packing(GTK_BOX(a->ecl_row), a->ecl_draw, TRUE, TRUE, 0, GTK_PACK_START);
+        char tz[24];
+        ep_fmt_utc_offset(ep_site_offset(site, o->jd), tz, sizeof tz);
+        GString *s = g_string_new(NULL);
+        m = g_markup_printf_escaped(_("<b>Visto desde %s</b> (hora local %s)\n"), site->name, tz);
+        g_string_append(s, m);
+        g_free(m);
         const LunEclipse *e = &o->lun;
         lunar_contact(s, site, _("P1"), e->p1);
         lunar_contact(s, site, _("U1"), e->u1);
@@ -584,9 +828,9 @@ void eclview_open(App *a, int i)
         }
         g_string_append(s, _("\nP1 y P4: la Luna entra y sale de la penumbra (apenas se nota); U1 y U4: de la umbra; U2 y "
                              "U3: la totalidad. Sombra agrandada según Danjon, como en el Astronomical Almanac."));
+        gtk_label_set_markup(GTK_LABEL(a->ecl_text), s->str);
+        g_string_free(s, TRUE);
     }
-    gtk_label_set_markup(GTK_LABEL(a->ecl_text), s->str);
-    g_string_free(s, TRUE);
     app_show_page(a, PAGE_ECLIPSE);
     eclview_side(a);
     gtk_widget_queue_draw(a->ecl_draw);
@@ -595,6 +839,11 @@ void eclview_open(App *a, int i)
 void eclview_side(App *a)
 {
     const EpSite *s = &a->st.site;
+    if (!a->st.has_site) {
+        gtk_label_set_markup(GTK_LABEL(a->site_label), _("<b>Sin ubicación</b>\nElegila con Sitio…"));
+        gtk_label_set_text(GTK_LABEL(a->ecl_side_label), "");
+        return;
+    }
     char site[96], tz[24];
     ep_fmt_site(s, site, sizeof site);
     ep_fmt_utc_offset(ep_site_offset(s, sas_jd_now()), tz, sizeof tz);

@@ -27,27 +27,35 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
 
 ![La misma noche por instrumento: qué se ve a simple vista y qué con el telescopio](docs/captura-instrumentos.png)
 
+![El eclipse anular de febrero de 2027 en el mapa con zoom: la franja, la línea central con la hora UT y la umbra a la hora del deslizador](docs/captura-eclipse.png)
+
 ## Qué hace (versión 0.1, en desarrollo)
 
-- **Inicio: los eclipses para tu sitio**, sin internet. Los eclipses de Sol y de Luna de los próximos tres años, por
-  año, con una ficha para el próximo que se ve desde el sitio:
+- **Inicio: los eclipses para tu sitio**, sin internet, una vez que elegiste tu ubicación (en el mapa, con zoom, o con
+  sus coordenadas; hasta entonces Inicio la pide). Los eclipses de Sol y de Luna de los próximos tres años, por año, con
+  una ficha para el próximo que se ve desde el sitio:
   - de Sol: si se ve desde el sitio (magnitud, fracción cubierta, duración de la fase central si el sitio está en la
     franja) o, si no, si **se ve cerca de tu ubicación**: a cuántos km y hacia dónde (se buscan hasta 3000 km);
   - de Luna: si se ve, si se ve en parte (de qué hora a qué hora está la Luna arriba) o si la Luna está bajo el
     horizonte.
 - **El detalle de cada eclipse** (doble clic): los contactos en hora local con la altura y el acimut del Sol o de la
-  Luna; el Sol eclipsado como se ve desde el sitio (sur arriba en el hemisferio sur); el mapa del mundo sombreado por
-  la magnitud visible, con la línea central, el máximo general y el sitio; de los de Luna, el paso por la sombra con
+  Luna y el Sol eclipsado como se ve desde el sitio (sur arriba en el hemisferio sur). Los de Sol, en **un mapa con
+  zoom** (rueda, + y −; de cerca, costas, límites, lagos y pueblos de Natural Earth 1:10m): sombreado por la magnitud
+  visible en pasos de 0,1, la franja de la umbra, la línea central con la hora UT, el máximo general y el sitio; un
+  **deslizador con ▶** mueve la penumbra y la umbra minuto a minuto, y **un clic pone un pin** y recalcula los
+  contactos y la vista simulada desde ese punto (Mi sitio vuelve al tuyo). De los de Luna, el paso por la sombra con
   P1, U1, el máximo, U4 y P4.
 - **Mis efemérides**, a la izquierda: cada plan como una hoja de calendario (el mes, el día grande y el día de la
   semana), con el nombre, el horario, el lugar y los íconos de lo que tiene la noche, como en Star Planner.
 - **Nuevo ▸ Planificar noche de observación** (N), lo que era Star Planner: el nombre, quién organiza, la fecha y el
-  horario en horas (por omisión de 19 a 05 h); el lugar (un sitio guardado o a mano, con su huso horario); **todo lo
+  horario en horas (por omisión de 19 a 05 h); **el lugar de esa noche**, que no se hereda: un sitio guardado, un clic
+  en el mapa (pone las coordenadas y el pueblo más cercano) o a mano, con su huso horario; **todo lo
   que se lleva esa noche** (telescopios, binoculares, oculares y Barlows; a simple vista siempre cuenta); el cielo
   (urbano, suburbano o rural, Bortle, seeing) y qué mirar. La noche del plan se ve de tres maneras:
   - **La noche**, como una agenda: las horas hacia abajo, una columna por tipo (Luna, Sol y planetas; cúmulos;
     nebulosas y galaxias; dobles y cometas; meteoros y fenómenos) y un bloque por objeto desde que está en su mejor
-    momento hasta que deja de estarlo; los que coinciden van lado a lado;
+    momento hasta que deja de estarlo; los que coinciden van lado a lado, en columnas finas con el nombre vertical, y
+    el elegido se abre con el nombre horizontal;
   - **Por instrumento**: una columna por lo que se lleva, y en cada una lo que se ve con él (las Pléyades a simple
     vista, con binoculares y con el telescopio; una doble cerrada, solo con el telescopio), con el aumento que lo
     encuadra;
