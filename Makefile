@@ -88,7 +88,7 @@ asan:
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: $(APP) $(MO)
 	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts \
-	  $(DESTDIR)$(DATADIR)/moon $(DESTDIR)$(DATADIR)/planets $(DESTDIR)$(DATADIR)/time $(DESTDIR)$(DATADIR)/eclipse $(SHARE)/applications $(SHARE)/doc/ephemerides
+	  $(DESTDIR)$(DATADIR)/moon $(DESTDIR)$(DATADIR)/planets $(DESTDIR)$(DATADIR)/time $(DESTDIR)$(DATADIR)/eclipse $(DESTDIR)$(DATADIR)/sky $(SHARE)/applications $(SHARE)/doc/ephemerides
 	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
 	install -m 644 data/themes/classic.gtkrc $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
@@ -96,6 +96,7 @@ install: $(APP) $(MO)
 	install -m 644 data/planets/* $(DESTDIR)$(DATADIR)/planets/
 	install -m 644 data/time/* $(DESTDIR)$(DATADIR)/time/
 	install -m 644 data/eclipse/* $(DESTDIR)$(DATADIR)/eclipse/
+	install -m 644 data/sky/* $(DESTDIR)$(DATADIR)/sky/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/ephemerides.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
 	install -m 644 ephemerides.desktop $(SHARE)/applications/
