@@ -19,7 +19,7 @@ void ep_message(App *a, GtkMessageType t, const char *fmt, ...)
     va_end(ap);
     GtkWidget *d = gtk_message_dialog_new(a && a->win ? GTK_WINDOW(a->win) : NULL, GTK_DIALOG_MODAL, t,
                                           GTK_BUTTONS_CLOSE, "%s", s);
-    gtk_window_set_title(GTK_WINDOW(d), "Ephemerides");
+    gtk_window_set_title(GTK_WINDOW(d), "Sculptor Ephemerides");
     gtk_dialog_run(GTK_DIALOG(d));
     gtk_widget_destroy(d);
     g_free(s);
@@ -33,7 +33,7 @@ int ep_confirm(App *a, const char *fmt, ...)
     va_end(ap);
     GtkWidget *d = gtk_message_dialog_new(a && a->win ? GTK_WINDOW(a->win) : NULL, GTK_DIALOG_MODAL,
                                           GTK_MESSAGE_QUESTION, GTK_BUTTONS_OK_CANCEL, "%s", s);
-    gtk_window_set_title(GTK_WINDOW(d), "Ephemerides");
+    gtk_window_set_title(GTK_WINDOW(d), "Sculptor Ephemerides");
     int r = gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK;
     gtk_widget_destroy(d);
     g_free(s);

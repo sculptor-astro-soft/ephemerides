@@ -475,7 +475,7 @@ static GtkWidget *action_button(App *a, const char *name)
 static void build(App *a)
 {
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(a->win), "Ephemerides");
+    gtk_window_set_title(GTK_WINDOW(a->win), "Sculptor Ephemerides");
     gtk_window_set_default_size(GTK_WINDOW(a->win), 1280, 820);
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     g_signal_connect(a->win, "key-press-event", G_CALLBACK(on_key), a);
