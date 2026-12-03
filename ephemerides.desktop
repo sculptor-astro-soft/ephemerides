@@ -10,6 +10,6 @@ Comment[es]=La noche calculada: crepúsculos, la Luna y los planetas para tu sit
 Comment[fr]=La nuit calculée : crépuscules, la Lune et les planètes pour votre site
 Comment[pt]=A noite calculada: crepúsculos, a Lua e os planetas para o seu local
 Exec=ephemerides
-Icon=sculptor-astro-soft
+Icon=ephemerides
 Terminal=false
 Categories=Education;Science;Astronomy;
