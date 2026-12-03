@@ -10,7 +10,8 @@
 
 #define HEAD_H 24
 #define PX_HOUR 66.0           /* agenda: alto de una hora */
-#define LANE_MIN 62            /* agenda: ancho mínimo de un bloque */
+#define LANE_MIN 24            /* agenda: ancho de un bloque angosto, con el nombre en vertical */
+#define LANE_OPEN 132          /* agenda: el bloque elegido se abre a este ancho, con el nombre en horizontal */
 #define COL_MIN 172            /* tableros: ancho mínimo de una columna */
 #define CARD_H 38
 #define PAD 6
@@ -256,7 +257,7 @@ static int widths(const Board *b, const Col *col, int nc, int avail, int *w)
     int total = 0, need[MAX_COLS];
     for (int c = 0; c < nc; c++) {
         Slot slot[256];
-        need[c] = b->mode == BOARD_AGENDA ? agenda_lanes(r, &col[c], slot) * LANE_MIN + 8 : COL_MIN;
+        need[c] = b->mode == BOARD_AGENDA ? (int)fmax(agenda_lanes(r, &col[c], slot) * LANE_MIN, LANE_OPEN) + 8 : COL_MIN;
         total += need[c];
     }
     int x0 = b->mode == BOARD_AGENDA ? 44 : 0;
@@ -307,6 +308,42 @@ static void draw_block(cairo_t *cr, GtkWidget *w, const PlReport *r, int oi, dou
                 icon_inst(cr, r->inst[j].kind, ix, y + bh - 15);
             }
     }
+}
+
+/* Un bloque angosto de la agenda: el nombre en vertical (se lee de abajo hacia arriba), el punto de dificultad arriba. */
+static void draw_vblock(cairo_t *cr, GtkWidget *w, const PlReport *r, int oi, double x, double y, double bw, double bh,
+                        int hover)
+{
+    const PlObject *o = &r->obj[oi];
+    const Ramp *rp = ramp_of(o->cat);
+    rounded(cr, x + 0.5, y + 0.5, bw - 1, bh - 1, 4);
+    set3(cr, rp->fill, 1);
+    cairo_fill_preserve(cr);
+    set3(cr, rp->line, 1);
+    cairo_set_line_width(cr, hover ? 1.4 : 0.8);
+    cairo_stroke(cr);
+    int dot = o->difficulty >= 0 && bh > 30;
+    if (dot) difficulty_dot(cr, o->difficulty, x + bw / 2, y + 7);
+    char name[200];
+    card_obj_name(r, o, name, sizeof name);
+    char *m = g_markup_printf_escaped("<b>%s</b>", name);
+    PangoLayout *l = layout(w, m, 0.82, (int)bh - (dot ? 18 : 8));
+    g_free(m);
+    int tw, th;
+    pango_layout_get_pixel_size(l, &tw, &th);
+    if (bh > 14 && bw > th - 2) {
+        cairo_save(cr);
+        cairo_rectangle(cr, x, y, bw, bh);
+        cairo_clip(cr);
+        cairo_translate(cr, x + (bw - th) / 2.0, y + (dot ? 15 : 4) + tw);   /* de arriba: se ve aunque sea largo */
+        cairo_rotate(cr, -M_PI / 2);
+        set3(cr, rp->text, 1);
+        cairo_move_to(cr, 0, 0);
+        pango_cairo_show_layout(cr, l);
+        cairo_new_path(cr);
+        cairo_restore(cr);
+    }
+    g_object_unref(l);
 }
 
 static gboolean on_head_expose(GtkWidget *w, GdkEventExpose *e, Board *b)
@@ -379,12 +416,24 @@ static void draw_agenda(cairo_t *cr, Board *b, const Col *col, int nc, const int
         cairo_stroke(cr);
         Slot slot[256];
         agenda_lanes(r, &col[c], slot);
+        int open = -1;
         for (int k = 0; k < col[c].n; k++) {
-            double lw = (wd[c] - 8) / (double)slot[k].lanes;
+            double lw = fmin(LANE_OPEN, (wd[c] - 8) / (double)slot[k].lanes);
             double bx = x + 4 + slot[k].lane * lw, by = slot[k].y0, bh = slot[k].y1 - slot[k].y0;
             int oi = col[c].obj[k];
-            draw_block(cr, w, r, oi, bx, by, lw - 2, bh, oi == b->a->sel_obj, oi == b->hover, 0);
+            if (oi == b->a->sel_obj) open = k;
+            if (lw >= 70) draw_block(cr, w, r, oi, bx, by, lw - 2, bh, 0, oi == b->hover, 0);
+            else draw_vblock(cr, w, r, oi, bx, by, lw - 2, bh, oi == b->hover);
             if (b->nhit < MAX_HITS) b->hit[b->nhit++] = (Hit){ bx, by, lw - 2, bh, oi };
+        }
+        if (open >= 0) {   /* el elegido se abre encima de los vecinos, con el nombre y sus datos en horizontal */
+            int k = open, oi = col[c].obj[k];
+            double lw = fmin(LANE_OPEN, (wd[c] - 8) / (double)slot[k].lanes);
+            double bw = fmax(lw - 2, LANE_OPEN), bx = x + 4 + slot[k].lane * lw;
+            if (bx + bw > x + wd[c] - 2) bx = fmax(x + 4, x + wd[c] - 2 - bw);
+            double by = slot[k].y0, bh = fmax(slot[k].y1 - slot[k].y0, 36);
+            draw_block(cr, w, r, oi, bx, by, bw, bh, 1, 0, 0);
+            if (b->nhit < MAX_HITS) b->hit[b->nhit++] = (Hit){ bx, by, bw, bh, oi };
         }
         x += wd[c];
     }

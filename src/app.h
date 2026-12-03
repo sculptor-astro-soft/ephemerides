@@ -16,6 +16,7 @@
 #include "../core/planner.h"
 #include "../core/forecast.h"
 #include "settings.h"
+#include "mapview.h"
 
 enum { PAGE_HOME, PAGE_NIGHT, PAGE_ECLIPSE };
 
@@ -41,6 +42,15 @@ typedef struct {
     OutEclipse ecl[EP_MAX_ECLIPSES];
     int necl, cur_ecl;
     GtkWidget *ecl_draw, *ecl_title, *ecl_text;
+    /* el eclipse de Sol en el mapa: la sombra a la hora del deslizador, vista desde el pin (o el sitio) */
+    MapView *ecl_map;
+    GtkWidget *ecl_mapbox, *ecl_scale, *ecl_tlabel, *ecl_play, *ecl_back, *ecl_row;
+    double ecl_t;                    /* horas desde t0 de los elementos besselianos */
+    guint  ecl_timer;
+    int    ecl_pin;                  /* 1: se mira desde el pin, no desde el sitio */
+    EpSite ecl_point;                /* desde dónde se mira (el sitio o el pin) */
+    SolLocal ecl_local;
+    int    ecl_local_ok;
 
     GtkWidget *band, *events_view, *night_nb;
     GtkListStore *events;
@@ -75,6 +85,8 @@ void app_show_page(App *a, int page);
 void app_data_changed(App *a, const Dataset *d);
 /* Recalcula los eclipses del sitio y la lista de Inicio. */
 void app_refresh_home(App *a);
+/* Elegir la ubicación del observador (con el mapa) y recalcular lo que depende de ella. */
+void app_choose_site(App *a);
 /* Vuelve a leer los planes y la barra izquierda; deja elegido el de id (o ninguno). */
 void app_reload_items(App *a, const char *select_id);
 

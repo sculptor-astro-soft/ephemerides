@@ -37,6 +37,20 @@ dobles, variables y novas (en espera).
 - **«Visible cerca de tu ubicación»**: para un eclipse de Sol que no se ve desde el sitio se busca la mayor magnitud
   visible (con el Sol arriba) en anillos de 250 a 3000 km y 24 rumbos; desde 0.01 se informa a cuántos km y hacia
   dónde.
+- **La ubicación se elige, no se supone** (decidido el 3-dic-2026): sin ubicación, Inicio no calcula eclipses y la
+  pide (un clic en la ficha abre Sitio, con el mapa); cada plan nuevo empieza sin lugar y no se acepta sin uno (un sitio
+  guardado, un clic en el mapa o las coordenadas). El sitio de siempre es sólo el círculo de referencia del mapa.
+- **Un mapa con zoom** (`src/mapview.{c,h}`, 3-dic-2026), el mismo para elegir un lugar (Sitio, el plan) y para los
+  eclipses de Sol: equirrectangular con la escala del paralelo central; Natural Earth 1:110m de lejos y, desde 7 px por
+  grado, costas, límites, lagos y pueblos de 1:10m; rueda o + y − (alrededor del puntero), arrastrar para mover, un clic
+  pone el pin. Enlazado a un formulario, el clic llena latitud, longitud y el nombre (el pueblo más cercano a menos de
+  25 km, «cerca de …» desde 3 km).
+- **El eclipse de Sol en el mapa**: la magnitud visible en bandas de 0,1 calculada para lo que se ve (celdas de 8 px), la
+  franja de la umbra, la línea central con un punto cada 10 minutos y la hora UT, y a la hora de un deslizador (con ▶)
+  la penumbra punteada y la umbra llena; un pin recalcula los contactos (en UT) y la vista simulada, que sigue al
+  deslizador. Núcleo: `solecl_view` (lo que se ve a una hora) y `solecl_outline` (los bordes de la sombra).
+- **La agenda en columnas finas** (3-dic-2026): los bloques que comparten horario van en carriles de 24 px con el nombre
+  vertical; el elegido se abre a 132 px con el nombre horizontal.
 - **Varios instrumentos por noche** (decidido el 2-dic-2026): el plan lleva todo el equipo marcado; a simple vista
   siempre cuenta. Cada objeto dice con qué se ve: el instrumento principal (el telescopio mayor) sigue el criterio
   de Star Planner, y los demás el suyo (a simple vista y con binoculares, margen menor, pero lo chico no se
@@ -84,8 +98,8 @@ dobles, variables y novas (en espera).
   abajo, «Planificar noche…».
 - Centro, según lo elegido:
   - Inicio: la ficha del próximo eclipse visible y la lista de los eclipses de tres años por año, con su visibilidad.
-  - Un eclipse: el título, el dibujo (de Sol: el Sol eclipsado desde el sitio y el mapa del mundo; de Luna: el paso
-    por la sombra) y los contactos en hora local.
+  - Un eclipse: el título, el dibujo (de Sol: el Sol eclipsado desde el sitio o el pin y el mapa con zoom, el
+    deslizador de la hora y Mi sitio; de Luna: el paso por la sombra) y los contactos.
   - Un plan: la franja de las horas (con las nubes del pronóstico arriba y la ventana del objeto elegido sombreada) y
     cuatro pestañas (`src/nightboards.c`, dibujadas con Cairo): **La noche** (agenda: horas hacia abajo, una columna
     por tipo, un bloque por objeto en su mejor momento, lado a lado si coinciden), **Por instrumento** y **Por tipo**
@@ -138,8 +152,9 @@ dobles, variables y novas (en espera).
   dobles, meteoros, cometas, conjunciones, el calendario, el Sol con la NOAA; el pronóstico (Open-Meteo, 7Timer)
   (hecho). Falta el dibujo de los planetas a escala y los dibujos de cada ficha (Júpiter con sus lunas, la Luna con el
   terminador), que entran con los PDF.
-- **0.3**: los PDF para imprimir y tipo infografía (planes y eclipses); el mapa del eclipse en detalle con Natural
-  Earth.
+- **0.3**: el mapa con zoom para la ubicación y los eclipses de Sol, con pin y la sombra minuto a minuto (hecho); las
+  ocultaciones de estrellas y planetas por la Luna en Nuevo; los PDF para imprimir y tipo infografía (planes y
+  eclipses).
 - **0.4**: en Nuevo, las efemérides planetarias: Júpiter (lunas, GRS, diagramas en S), Saturno (anillos), Venus y
   Mercurio (fases, elongaciones), Marte (oposiciones, cara visible), fases y perihelios; la resolución simulada.
 - **0.5**: ocultaciones por la Luna (XZ80Q) y por asteroides (elementos a demanda); cronometraje, si se decide;

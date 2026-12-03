@@ -422,6 +422,30 @@ static void test_eclipses(void)
     near("Dallas 2024: máximo (s)", (l.max.jd - sas_jd(2024, 4, 8, 18, 42, 35)) * 86400, 0, 60);
     near("Dallas 2024: totalidad (s)", l.duration_s, 230, 20);
     ok("Dallas 2024 no se ve desde Montevideo", !solecl_local(e, -34.9, -56.16, 0, &l));
+    {
+        /* minuto a minuto: en el máximo local, lo mismo que solecl_local; la umbra a esa hora rodea Dallas */
+        SolLocal L;
+        solecl_local(e, 32.7767, -96.7970, 0, &L);
+        double t = e->tmin + (L.max.jd - solecl_jd(e, e->tmin)) * 24;
+        SolView v;
+        solecl_view(e, t, 32.7767, -96.7970, 0, &v);
+        ok("Dallas 2024: vista en el máximo dentro de la sombra", v.sep < fabs(1 - v.ratio) + 0.01 && v.ratio > 1);
+        near("Dallas 2024: Sol en el máximo (vista)", v.sun_alt, L.max.sun_alt, 0.1);
+        double la[72], lo[72];
+        int nu = solecl_outline(e, t, 1, 72, la, lo);
+        double dmin = 1e9, dmax = 0;
+        for (int i = 0; i < 72; i++) {
+            double dd = hypot(la[i] - 32.7767, (lo[i] + 96.797) * cos(32.8 * M_PI / 180)) * 111;
+            if (dd < dmin) dmin = dd;
+            if (dd > dmax) dmax = dd;
+        }
+        ok("Dallas 2024: la umbra entera sobre la Tierra", nu == 72);
+        ok("Dallas 2024: la umbra mide ~200 km y rodea Dallas", dmin > 20 && dmax < 250);
+        int np = solecl_outline(e, t, 0, 72, la, lo);
+        ok("Dallas 2024: la penumbra (radio ~0,55 de la Tierra) cae sobre la Tierra", np > 60);
+        solecl_view(e, e->tmin, 32.7767, -96.7970, 0, &v);
+        ok("Dallas 2024: al principio, sin eclipse en Dallas", v.magnitude <= 0);
+    }
     double lat, lon;
     e = solar_of(2027, 2);
     ok("6-feb-2027: la línea central pasa cerca de La Paloma", e != NULL);
