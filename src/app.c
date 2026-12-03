@@ -619,8 +619,7 @@ int main(int argc, char **argv)
         for (int i = 0; def && def[i] && i < 8; i++) snprintf(a->rc_default[a->n_rc_default++], 512, "%s", def[i]);
     }
     app_apply_theme(a);
-    const SplashText st = { "Ephemerides", "The night ahead, computed",
-        N_("Efemérides, eclipses, ocultaciones y planificación de noches de observación"),
+    const SplashText st = { "Ephemerides", "Ephemerides, eclipses, occultations and observing-night planning",
         EP_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.2, _("Leyendo la Luna (ELP/MPP02), los planetas (VSOP87) y los eclipses…"));

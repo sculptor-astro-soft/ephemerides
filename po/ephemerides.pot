@@ -784,9 +784,6 @@ msgstr ""
 msgid "Planetas"
 msgstr ""
 
-#: src/app.c:623
-msgid "Efemérides, eclipses, ocultaciones y planificación de noches de observación"
-msgstr ""
 
 #: src/app.c:626
 msgid "Leyendo la Luna (ELP/MPP02), los planetas (VSOP87) y los eclipses…"
