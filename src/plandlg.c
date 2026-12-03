@@ -17,10 +17,10 @@ enum { G_ON, G_TEXT, G_INDEX, G_N };
 typedef struct {
     App *a;
     GtkWidget *dlg, *name, *organizer, *site_combo, *place, *lat, *lon, *height, *tz, *date, *start, *end;
-    GtkWidget *instrument, *acc_view, *sky, *bortle, *seeing, *topics[7], *solar, *notes;
-    GtkListStore *acc;
-    int ninst;
-    int inst_index[64];           /* fila del combo → índice en el equipo del perfil (−1: a simple vista) */
+    GtkWidget *acc_view, *sky, *bortle, *seeing, *topics[7], *solar, *notes;
+    GtkListStore *acc;            /* todo el equipo, con casillas; G_INDEX ≥ 0: del perfil; < 0: −1 − k, del plan */
+    SasGear *orig;                /* el equipo que traía el plan (uno importado puede traer cosas que no están en el perfil) */
+    int norig;
 } PlanDlg;
 
 static const char *TOPIC_NAME[7] = { N_("La Luna"), N_("Planetas"), N_("Cielo profundo"), N_("Estrellas dobles"),
@@ -82,53 +82,55 @@ static void on_site_pick(GtkComboBox *c, PlanDlg *d)
     set_num(d->height, "%.0f", s->height);
 }
 
-/* El instrumento y los accesorios, del equipo del perfil. */
+/* Una línea para un equipo, con su tipo. */
+static int gear_label(const SasGear *g, char *label, size_t n)
+{
+    if (!strcmp(g->kind, "telescope"))
+        snprintf(label, n, _("%s · telescopio %.0f/%.0f mm"), g->name, g->aperture, g->focal);
+    else if (!strcmp(g->kind, "binoculars"))
+        snprintf(label, n, _("%s · binoculares %.0f×%.0f"), g->name, g->magnification, g->aperture);
+    else if (!strcmp(g->kind, "eyepiece"))
+        snprintf(label, n, isnan(g->afov) ? _("%s · ocular de %.1f mm") : _("%s · ocular de %.1f mm, %.0f°"), g->name,
+                 g->focal, g->afov);
+    else if (!strcmp(g->kind, "barlow")) snprintf(label, n, _("%s · Barlow %.1f×"), g->name, g->factor);
+    else return 0;
+    return 1;
+}
+
+static int gear_rank(const SasGear *g)
+{
+    return !strcmp(g->kind, "telescope") ? 0 : !strcmp(g->kind, "binoculars") ? 1 : !strcmp(g->kind, "eyepiece") ? 2 : 3;
+}
+
+/* Todo el equipo del perfil (y lo que trae el plan y no está en el perfil), con casillas: primero los instrumentos,
+ * después los oculares y las Barlows. A simple vista siempre se cuenta. En un plan nuevo, todo marcado. */
 static void fill_gear(PlanDlg *d, const EpPlan *p)
 {
     const SasProfile *pr = &d->a->st.profile;
-    GtkListStore *m = GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(d->instrument)));
-    gtk_list_store_clear(m);
-    d->ninst = 0;
-    gtk_combo_box_append_text(GTK_COMBO_BOX(d->instrument), _("A simple vista"));
-    d->inst_index[d->ninst++] = -1;
-    int active = 0;
-    const SasGear *cur = p ? plan_instrument(p) : NULL;
-    for (int i = 0; i < pr->ngear && d->ninst < 64; i++) {
-        const SasGear *g = &pr->gear[i];
-        char label[160];
-        if (!strcmp(g->kind, "telescope"))
-            snprintf(label, sizeof label, _("%s · telescopio %.0f/%.0f mm"), g->name, g->aperture, g->focal);
-        else if (!strcmp(g->kind, "binoculars"))
-            snprintf(label, sizeof label, _("%s · binoculares %.0f×%.0f"), g->name, g->magnification, g->aperture);
-        else continue;
-        gtk_combo_box_append_text(GTK_COMBO_BOX(d->instrument), label);
-        if (cur && !strcmp(cur->id, g->id)) active = d->ninst;
-        d->inst_index[d->ninst++] = i;
-    }
-    /* un plan importado puede traer un instrumento que no está en el perfil: se ofrece igual */
-    if (cur && !active) {
-        char label[160];
-        snprintf(label, sizeof label, _("%s · del plan"), cur->name);
-        gtk_combo_box_append_text(GTK_COMBO_BOX(d->instrument), label);
-        active = d->ninst;
-        d->inst_index[d->ninst++] = -2;
-    }
-    gtk_combo_box_set_active(GTK_COMBO_BOX(d->instrument), active);
     gtk_list_store_clear(d->acc);
-    for (int i = 0; i < pr->ngear; i++) {
-        const SasGear *g = &pr->gear[i];
-        char label[160];
-        if (!strcmp(g->kind, "eyepiece"))
-            snprintf(label, sizeof label, isnan(g->afov) ? _("%s · ocular de %.1f mm") : _("%s · ocular de %.1f mm, %.0f°"),
-                     g->name, g->focal, g->afov);
-        else if (!strcmp(g->kind, "barlow")) snprintf(label, sizeof label, _("%s · Barlow %.1f×"), g->name, g->factor);
-        else continue;
-        int on = !p;
-        for (int k = 0; p && k < p->ngear; k++)
-            if (!strcmp(p->gear[k].id, g->id)) on = 1;
-        GtkTreeIter it;
-        gtk_list_store_append(d->acc, &it);
-        gtk_list_store_set(d->acc, &it, G_ON, on, G_TEXT, label, G_INDEX, i, -1);
+    for (int rank = 0; rank < 4; rank++) {
+        for (int i = 0; i < pr->ngear; i++) {
+            const SasGear *g = &pr->gear[i];
+            char label[200];
+            if (gear_rank(g) != rank || !gear_label(g, label, sizeof label)) continue;
+            int on = !p;
+            for (int k = 0; p && k < p->ngear; k++)
+                if (!strcmp(p->gear[k].id, g->id)) on = 1;
+            GtkTreeIter it;
+            gtk_list_store_append(d->acc, &it);
+            gtk_list_store_set(d->acc, &it, G_ON, on, G_TEXT, label, G_INDEX, i, -1);
+        }
+        for (int k = 0; k < d->norig; k++) {
+            const SasGear *g = &d->orig[k];
+            int in_profile = 0;
+            for (int i = 0; i < pr->ngear; i++) in_profile |= !strcmp(pr->gear[i].id, g->id);
+            char label[200], l2[240];
+            if (in_profile || gear_rank(g) != rank || !gear_label(g, label, sizeof label)) continue;
+            snprintf(l2, sizeof l2, _("%s (del plan)"), label);
+            GtkTreeIter it;
+            gtk_list_store_append(d->acc, &it);
+            gtk_list_store_set(d->acc, &it, G_ON, TRUE, G_TEXT, l2, G_INDEX, -1 - k, -1);
+        }
     }
 }
 
@@ -151,11 +153,19 @@ static void on_gear(GtkButton *b, PlanDlg *d)
     fill_gear(d, editing);
 }
 
-static int valid_hm(const char *s)
+/* Un desplegable de horas en punto, de 00 a 23. */
+static GtkWidget *hour_combo(const char *hm)
 {
-    int h, m;
-    char extra;
-    return sscanf(s, "%d:%d%c", &h, &m, &extra) == 2 && h >= 0 && h < 24 && m >= 0 && m < 60;
+    GtkWidget *c = gtk_combo_box_new_text();
+    for (int h = 0; h < 24; h++) {
+        char b[8];
+        snprintf(b, sizeof b, "%02d h", h);
+        gtk_combo_box_append_text(GTK_COMBO_BOX(c), b);
+    }
+    int h = atoi(hm);
+    if (strchr(hm, ':') && atoi(strchr(hm, ':') + 1) >= 30) h++;   /* un plan con minutos: a la hora más cercana */
+    gtk_combo_box_set_active(GTK_COMBO_BOX(c), ((h % 24) + 24) % 24);
+    return c;
 }
 
 int ep_plan_dialog(App *a, EpPlan *p, int is_new)
@@ -190,12 +200,8 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
     gtk_entry_set_text(GTK_ENTRY(d.date), p->date);
     gtk_widget_set_tooltip_text(d.date, _("2026-12-24: la noche que empieza esa tarde"));
     GtkWidget *hb = gtk_hbox_new(FALSE, 4);
-    d.start = gtk_entry_new();
-    d.end = gtk_entry_new();
-    gtk_entry_set_width_chars(GTK_ENTRY(d.start), 6);
-    gtk_entry_set_width_chars(GTK_ENTRY(d.end), 6);
-    gtk_entry_set_text(GTK_ENTRY(d.start), p->start);
-    gtk_entry_set_text(GTK_ENTRY(d.end), p->end);
+    d.start = hour_combo(p->start);
+    d.end = hour_combo(p->end);
     gtk_box_pack_start(GTK_BOX(hb), d.start, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hb), gtk_label_new(_("a")), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hb), d.end, FALSE, FALSE, 0);
@@ -244,15 +250,12 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
     gtk_container_set_border_width(GTK_CONTAINER(eb), 4);
     gtk_container_add(GTK_CONTAINER(f), eb);
     gtk_box_pack_start(GTK_BOX(right), f, TRUE, TRUE, 0);
-    hb = gtk_hbox_new(FALSE, 4);
-    gtk_box_pack_start(GTK_BOX(hb), gtk_label_new(_("Instrumento:")), FALSE, FALSE, 0);
-    d.instrument = gtk_combo_box_new_text();
-    gtk_box_pack_start(GTK_BOX(hb), d.instrument, TRUE, TRUE, 0);
-    GtkWidget *gb = gtk_button_new_with_label(_("Equipo…"));
-    gtk_widget_set_tooltip_text(gb, _("Agregar o cambiar telescopios, binoculares, oculares y Barlows"));
-    g_signal_connect(gb, "clicked", G_CALLBACK(on_gear), &d);
-    gtk_box_pack_start(GTK_BOX(hb), gb, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(eb), hb, FALSE, FALSE, 0);
+    GtkWidget *al = gtk_label_new(_("Lo que llevás esta noche (a simple vista siempre cuenta). Cada objeto dice con "
+                                    "qué se ve."));
+    gtk_label_set_line_wrap(GTK_LABEL(al), TRUE);
+    gtk_widget_set_size_request(al, 320, -1);
+    gtk_misc_set_alignment(GTK_MISC(al), 0, 0.5);
+    gtk_box_pack_start(GTK_BOX(eb), al, FALSE, FALSE, 0);
     d.acc = gtk_list_store_new(G_N, G_TYPE_BOOLEAN, G_TYPE_STRING, G_TYPE_INT);
     d.acc_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(d.acc));
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(d.acc_view), FALSE);
@@ -264,12 +267,21 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
     GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
-    gtk_widget_set_size_request(sc, 320, 90);
+    gtk_widget_set_size_request(sc, 320, 130);
     gtk_container_add(GTK_CONTAINER(sc), d.acc_view);
-    GtkWidget *al = gtk_label_new(_("Oculares y Barlows para esta noche:"));
-    gtk_misc_set_alignment(GTK_MISC(al), 0, 0.5);
-    gtk_box_pack_start(GTK_BOX(eb), al, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(eb), sc, TRUE, TRUE, 0);
+    GtkWidget *gb = gtk_button_new_with_label(_("Equipo…"));
+    gtk_widget_set_tooltip_text(gb, _("Agregar o cambiar telescopios, binoculares, oculares y Barlows"));
+    g_signal_connect(gb, "clicked", G_CALLBACK(on_gear), &d);
+    GtkWidget *gbb = gtk_hbutton_box_new();
+    gtk_button_box_set_layout(GTK_BUTTON_BOX(gbb), GTK_BUTTONBOX_END);
+    gtk_box_pack_start(GTK_BOX(gbb), gb, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(eb), gbb, FALSE, FALSE, 0);
+    if (!is_new && p->ngear) {
+        d.orig = calloc((size_t)p->ngear, sizeof *d.orig);
+        memcpy(d.orig, p->gear, (size_t)p->ngear * sizeof *d.orig);
+        d.norig = p->ngear;
+    }
     fill_gear(&d, is_new ? NULL : p);
 
     /* el cielo */
@@ -325,8 +337,8 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
             ep_message(a, GTK_MESSAGE_WARNING, _("La fecha va como 2026-12-24."));
             continue;
         }
-        if (!valid_hm(gtk_entry_get_text(GTK_ENTRY(d.start))) || !valid_hm(gtk_entry_get_text(GTK_ENTRY(d.end)))) {
-            ep_message(a, GTK_MESSAGE_WARNING, _("El horario va como 21:00 a 02:00."));
+        if (gtk_combo_box_get_active(GTK_COMBO_BOX(d.start)) == gtk_combo_box_get_active(GTK_COMBO_BOX(d.end))) {
+            ep_message(a, GTK_MESSAGE_WARNING, _("El horario tiene que empezar y terminar a horas distintas."));
             continue;
         }
         if (!get_num(d.lat, -90, 90, &lat) || !get_num(d.lon, -180, 360, &lon) || !get_num(d.height, -500, 9000, &h)) {
@@ -341,26 +353,17 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
         snprintf(p->name, sizeof p->name, "%s", gtk_entry_get_text(GTK_ENTRY(d.name)));
         snprintf(p->organizer, sizeof p->organizer, "%s", gtk_entry_get_text(GTK_ENTRY(d.organizer)));
         snprintf(p->date, sizeof p->date, "%s", date);
-        unsigned hh, mm;
-        sscanf(gtk_entry_get_text(GTK_ENTRY(d.start)), "%u:%u", &hh, &mm);
-        snprintf(p->start, sizeof p->start, "%02u:%02u", hh % 24, mm % 60);
-        sscanf(gtk_entry_get_text(GTK_ENTRY(d.end)), "%u:%u", &hh, &mm);
-        snprintf(p->end, sizeof p->end, "%02u:%02u", hh % 24, mm % 60);
+        snprintf(p->start, sizeof p->start, "%02d:00", gtk_combo_box_get_active(GTK_COMBO_BOX(d.start)));
+        snprintf(p->end, sizeof p->end, "%02d:00", gtk_combo_box_get_active(GTK_COMBO_BOX(d.end)));
         snprintf(p->place, sizeof p->place, "%s", gtk_entry_get_text(GTK_ENTRY(d.place)));
         p->lat = lat;
         p->lon = lon > 180 ? lon - 360 : lon;
         p->height = h;
         snprintf(p->tz, sizeof p->tz, "%s", tz);
-        /* el equipo elegido: el instrumento y los accesorios marcados, copiados del perfil */
+        /* el equipo marcado, copiado del perfil (o del plan, si no está en el perfil) */
         const SasProfile *prof = &a->st.profile;
-        int k = gtk_combo_box_get_active(GTK_COMBO_BOX(d.instrument));
-        SasGear keep;
-        int has_keep = 0;
-        if (k >= 0 && k < d.ninst && d.inst_index[k] == -2 && plan_instrument(p)) { keep = *plan_instrument(p); has_keep = 1; }
-        SasGear *g = calloc((size_t)prof->ngear + 2, sizeof *g);
+        SasGear *g = calloc((size_t)prof->ngear + (size_t)d.norig + 1, sizeof *g);
         int ng = 0;
-        if (has_keep) g[ng++] = keep;
-        else if (k >= 0 && k < d.ninst && d.inst_index[k] >= 0) g[ng++] = prof->gear[d.inst_index[k]];
         GtkTreeIter it;
         gboolean more = gtk_tree_model_get_iter_first(GTK_TREE_MODEL(d.acc), &it);
         while (more) {
@@ -368,6 +371,7 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
             int idx;
             gtk_tree_model_get(GTK_TREE_MODEL(d.acc), &it, G_ON, &on, G_INDEX, &idx, -1);
             if (on && idx >= 0 && idx < prof->ngear) g[ng++] = prof->gear[idx];
+            else if (on && idx < 0 && -1 - idx < d.norig) g[ng++] = d.orig[-1 - idx];
             more = gtk_tree_model_iter_next(GTK_TREE_MODEL(d.acc), &it);
         }
         free(p->gear);
@@ -392,6 +396,7 @@ int ep_plan_dialog(App *a, EpPlan *p, int is_new)
         break;
     }
     gtk_widget_destroy(d.dlg);
+    free(d.orig);
     editing = NULL;
     return ok;
 }

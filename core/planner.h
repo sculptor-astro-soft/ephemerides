@@ -25,6 +25,19 @@ typedef struct { CardKind kind; double jd; int index; } PlCard;
 
 typedef struct { const CatLunar *f; double sun_alt, facing; } PlFeature;
 
+/* Los instrumentos de la noche: a simple vista siempre (el primero), y los binoculares y telescopios del plan. */
+#define PL_MAX_INST 8
+typedef enum { INST_EYE, INST_BINOCULARS, INST_TELESCOPE } PlInstKind;
+
+typedef struct {
+    PlInstKind kind;
+    const SasGear *g;                       /* NULL a simple vista */
+    double aperture;                        /* mm (la pupila, 7, a simple vista) */
+    double mag;                             /* aumento fijo (binoculares, 1 a ojo); NAN en un telescopio */
+    OpCombo combos[OP_MAX_COMBOS];          /* de un telescopio, con los oculares y Barlows del plan */
+    int ncombos;
+} PlInst;
+
 typedef struct {
     double jd, alt, az, diameter;           /* la mejor hora, la Luna entonces; diámetro (″) */
     EpMoonPhase phase;
@@ -44,6 +57,7 @@ typedef struct {
     OpCombo combo;                          /* el aumento más alto que vale la pena esta noche */
     double limb_pa;
     double opposition;                      /* NAN si no está cerca */
+    unsigned mask;                          /* con qué instrumentos se ve */
     int has_greatest, at_greatest;
     AlmElongation greatest;
     EpRings rings;                          /* Saturno */
@@ -61,8 +75,13 @@ typedef struct {
     const CatDso *o;
     double jd, alt, az;
     int has_combo;
-    OpCombo combo;
-    int difficulty;                         /* 0 fácil, 1 moderado, 2 difícil */
+    OpCombo combo;                          /* con el instrumento principal */
+    int difficulty;                         /* 0 fácil, 1 moderado, 2 difícil: con el que mejor lo muestra */
+    double from, to;                        /* bien ubicado: alto y con el cielo oscuro */
+    unsigned mask;                          /* con qué instrumentos se ve (bit = índice en PlReport.inst) */
+    signed char diff[PL_MAX_INST];          /* la dificultad con cada uno; −1 no se ve */
+    OpCombo icombo[PL_MAX_INST];            /* el aumento que lo encuadra en cada telescopio */
+    unsigned has_icombo;
 } PlDso;
 
 typedef struct {
@@ -79,7 +98,9 @@ typedef struct {
     double jd, alt, min_mag, limit;         /* aumento mínimo (480/sep) y la separación que alcanza el equipo */
     int has_combo;
     OpCombo combo;
-    PlSplit split;
+    PlSplit split;                          /* con el instrumento que mejor la separa */
+    double from, to;
+    unsigned mask;                          /* con qué instrumentos se separa */
 } PlDoubleHit;
 
 typedef struct {
@@ -90,7 +111,22 @@ typedef struct {
 
 typedef struct { PhenConj c; double alt_a, alt_b; } PlConj;
 
-typedef struct { CometSeen s; double jd, alt, az; } PlCometHit;
+/* Lo que muestran las vistas de la noche (agenda, por instrumento, por tipo): cada objeto o fenómeno con su ventana. */
+typedef enum {
+    CAT_MOON, CAT_PLANET, CAT_SUN, CAT_OPEN, CAT_GLOBULAR, CAT_NEBULA, CAT_GALAXY, CAT_DOUBLE, CAT_COMET, CAT_METEOR,
+    CAT_EVENT, CAT_N
+} PlCat;
+
+typedef struct {
+    PlCat cat;
+    int card;                               /* índice en PlReport.card */
+    int item;                               /* el objeto dentro de la ficha (cielo profundo, dobles, cometas); −1 toda */
+    double from, to, best;                  /* un fenómeno puntual tiene from = to */
+    unsigned mask;
+    int difficulty;                         /* −1 si no corresponde */
+} PlObject;
+
+typedef struct { CometSeen s; double jd, alt, az, from, to; unsigned mask; } PlCometHit;
 typedef struct { PlCometHit item[10]; int n; double limit; } PlComets;   /* limit: la magnitud que se pide */
 
 typedef struct { LunEclipse e; double moon_alt_max; } PlLunarEclipse;
@@ -122,6 +158,11 @@ typedef struct {
 
     PlCard card[96];
     int ncards;
+
+    PlInst inst[PL_MAX_INST];
+    int ninst, main_inst;                   /* main_inst: el de las fichas (el telescopio mayor, o binoculares, u ojo) */
+    PlObject obj[256];
+    int nobj;
 } PlReport;
 
 /* Arma la noche del plan. Hay que haber cargado las series (ep_load), el cielo profundo (cat_dso_load) y los eclipses.
@@ -132,5 +173,8 @@ void planner_build(const EpPlan *p, PlReport *r);
 double planner_nelm_at(const PlReport *r, double jd);
 
 const char *planner_card_name(CardKind k);   /* "La Luna"… para _() */
+const char *planner_cat_name(PlCat c);       /* "Cúmulos abiertos"… para _() */
+/* Los fenómenos de Júpiter van como objetos de la ficha de Júpiter: item = evento de sus lunas, o PL_GRS + paso. */
+#define PL_GRS 1000
 
 #endif

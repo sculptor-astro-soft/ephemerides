@@ -590,3 +590,163 @@ void card_solar_summary(const FcSolar *sol, GString *s, int mk)
     }
     if (!isnan(sol->predicted_ssn)) add(s, mk, _("Número de manchas previsto para el mes: %.0f\n"), sol->predicted_ssn);
 }
+
+/* ------------------------------------------------------------------ los objetos de las vistas */
+const char *card_difficulty_name(int d) { return d < 0 ? "" : difficulty_name(d); }
+
+void card_inst_name(const PlReport *r, int j, char *out, size_t n)
+{
+    const PlInst *in = &r->inst[j];
+    if (in->kind == INST_EYE) snprintf(out, n, "%s", _("A simple vista"));
+    else if (in->kind == INST_BINOCULARS)
+        snprintf(out, n, _("%s %.0f×%.0f"), in->g->name[0] ? in->g->name : _("Binoculares"), in->mag, in->aperture);
+    else snprintf(out, n, _("%s %.0f mm"), in->g->name[0] ? in->g->name : _("Telescopio"), in->aperture);
+}
+
+static void dso_name(const CatDso *o, char *out, size_t n)
+{
+    char lab[32];
+    cat_dso_label(o, lab, sizeof lab);
+    if (o->common[0]) snprintf(out, n, "%s %s", lab, o->common);
+    else snprintf(out, n, "%s", lab);
+}
+
+void card_obj_name(const PlReport *r, const PlObject *o, char *out, size_t n)
+{
+    const PlCard *c = &r->card[o->card];
+    switch (o->cat) {
+    case CAT_OPEN:
+    case CAT_GLOBULAR:
+    case CAT_NEBULA:
+    case CAT_GALAXY: dso_name(r->dso[c->index].item[o->item].o, out, n); return;
+    case CAT_DOUBLE: snprintf(out, n, "%s", r->doubles.item[o->item].d->name); return;
+    case CAT_COMET: snprintf(out, n, "%s", r->comets.item[o->item].s.c->name); return;
+    default: break;
+    }
+    if (c->kind == CARD_PLANET && o->item >= PL_GRS) { snprintf(out, n, "%s", _("La Gran Mancha Roja en el centro")); return; }
+    if (c->kind == CARD_PLANET && o->item >= 0) {
+        const JupEvent *e = &r->planet[c->index].jev[o->item];
+        snprintf(out, n, "%s %s", _(phen_moon_name(e->moon)), _(phen_jup_kind_name(e->kind)));
+        return;
+    }
+    card_title(r, c, out, n);
+}
+
+void card_obj_sub(const PlReport *r, const PlObject *o, char *out, size_t n)
+{
+    const PlCard *c = &r->card[o->card];
+    char a[16], b[16];
+    hm(r, o->from, a, sizeof a);
+    hm(r, o->to, b, sizeof b);
+    switch (o->cat) {
+    case CAT_OPEN:
+    case CAT_GLOBULAR:
+    case CAT_NEBULA:
+    case CAT_GALAXY: {
+        const PlDso *h = &r->dso[c->index].item[o->item];
+        snprintf(out, n, _("mag %.1f · %s · %s–%s"), h->o->mag, difficulty_name(h->difficulty), a, b);
+        return;
+    }
+    case CAT_DOUBLE: {
+        const PlDoubleHit *h = &r->doubles.item[o->item];
+        snprintf(out, n, _("%.1f″ · %s · %s–%s"), h->d->sep, split_name(h->split), a, b);
+        return;
+    }
+    case CAT_COMET: snprintf(out, n, _("mag %.1f · %s–%s"), r->comets.item[o->item].s.mag, a, b); return;
+    case CAT_PLANET:
+        if (o->item < 0) {
+            const PlPlanet *p = &r->planet[c->index];
+            snprintf(out, n, _("mag %.1f · %.1f″ · %s–%s"), p->p.magnitude, p->p.diameter, a, b);
+            return;
+        }
+        break;
+    case CAT_MOON: snprintf(out, n, _("%.0f %% · %s–%s"), r->moon.phase.fraction * 100, a, b); return;
+    case CAT_METEOR: snprintf(out, n, _("THZ %.0f · %s–%s"), r->showers[c->index].zhr, a, b); return;
+    default: break;
+    }
+    if (o->to - o->from > 1.0 / 1440) snprintf(out, n, "%s–%s", a, b);
+    else snprintf(out, n, "%s", a);
+}
+
+static void inst_lines(const PlReport *r, const PlObject *o, GString *s, int mk)
+{
+    if (!o->mask) return;
+    const PlCard *c = &r->card[o->card];
+    g_string_append(s, "\n");
+    bold(s, _("Con qué se ve"), mk);
+    g_string_append(s, "\n");
+    for (int j = 0; j < r->ninst; j++) {
+        if (!(o->mask & (1u << j))) continue;
+        char name[96], buf[200];
+        card_inst_name(r, j, name, sizeof name);
+        add(s, mk, "• %s", name);
+        int is_dso = o->cat == CAT_OPEN || o->cat == CAT_GLOBULAR || o->cat == CAT_NEBULA || o->cat == CAT_GALAXY;
+        if (is_dso) {
+            const PlDso *h = &r->dso[c->index].item[o->item];
+            if (h->diff[j] >= 0) add(s, mk, " · %s", difficulty_name(h->diff[j]));
+            if (h->has_icombo & (1u << j)) {
+                combo_text(&h->icombo[j], buf, sizeof buf);
+                add(s, mk, " · %s", buf);
+                double size = isnan(h->o->maj) ? 0 : h->o->maj / 60.0;
+                if (!isnan(h->icombo[j].field) && size > h->icombo[j].field)
+                    add(s, mk, "%s", _(" · no entra entero en el campo"));
+            }
+        }
+        g_string_append(s, "\n");
+    }
+}
+
+void card_obj_detail(const PlReport *r, const PlObject *o, GString *s, int mk)
+{
+    const PlCard *c = &r->card[o->card];
+    char name[200], t[16], a[16], b[16];
+    card_obj_name(r, o, name, sizeof name);
+    hm(r, o->best, t, sizeof t);
+    hm(r, o->from, a, sizeof a);
+    hm(r, o->to, b, sizeof b);
+    bold(s, name, mk);
+    if (o->to - o->from > 1.0 / 1440) add(s, mk, _(" · en su mejor momento de %s a %s (lo mejor a las %s)\n\n"), a, b, t);
+    else add(s, mk, " · %s\n\n", t);
+    switch (o->cat) {
+    case CAT_OPEN:
+    case CAT_GLOBULAR:
+    case CAT_NEBULA:
+    case CAT_GALAXY: {
+        const PlDso *h = &r->dso[c->index].item[o->item];
+        add(s, mk, _("%s · magnitud %.1f"), _(cat_dso_kind_name(h->o->kind)), h->o->mag);
+        if (!isnan(h->o->maj)) add(s, mk, _(" · %.0f′"), h->o->maj);
+        if (!isnan(h->o->maj) && !isnan(h->o->min) && h->o->min != h->o->maj) add(s, mk, " × %.0f′", h->o->min);
+        add(s, mk, _("\nA las %s, %.0f° al %s · %s\n"), t, h->alt, compass(h->az), difficulty_name(h->difficulty));
+        break;
+    }
+    case CAT_DOUBLE: {
+        const PlDoubleHit *h = &r->doubles.item[o->item];
+        add(s, mk, _("Magnitudes %.1f y %.1f, separadas %.1f″ en %.0f° · %s\n"), h->d->mag_a, h->d->mag_b, h->d->sep,
+            h->d->pa, split_name(h->split));
+        add(s, mk, _("Aumento mínimo para separarlas: unos %.0f×"), h->min_mag);
+        if (h->has_combo) {
+            char buf[200];
+            combo_text(&h->combo, buf, sizeof buf);
+            add(s, mk, " · %s", buf);
+        }
+        g_string_append(s, "\n");
+        if (h->d->note[0]) add(s, mk, "%s\n", double_note(h->d->note));
+        break;
+    }
+    case CAT_COMET: {
+        const PlCometHit *h = &r->comets.item[o->item];
+        add(s, mk, _("Magnitud %.1f · a %.2f UA del Sol y %.2f de la Tierra · elongación %.0f°%s\n"), h->s.mag, h->s.r,
+            h->s.delta, h->s.elongation, comets_tail(&h->s) ? _(" · puede mostrar cola") : "");
+        add(s, mk, _("A las %s, %.0f° al %s\n"), t, h->alt, compass(h->az));
+        break;
+    }
+    default:
+        if (c->kind == CARD_PLANET && o->item >= 0) {
+            if (o->item >= PL_GRS)
+                add(s, mk, _("La Gran Mancha Roja cruza el meridiano central de Júpiter: se ve bien unos 50 min antes y "
+                             "después.\n"));
+            else add(s, mk, "%s\n", _("Un fenómeno de las lunas de Júpiter: con un telescopio, desde unos 60×."));
+        } else card_detail(r, c, s, mk);
+    }
+    inst_lines(r, o, s, mk);
+}

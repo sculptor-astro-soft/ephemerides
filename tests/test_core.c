@@ -647,7 +647,43 @@ static void test_planner(const char *data)
     ok("planner: las fichas en orden horario", r->ncards > 10);
     for (int i = 1; i < r->ncards; i++)
         if (r->card[i].jd < r->card[i - 1].jd) { ok("planner: orden", 0); break; }
+    /* las vistas: cada objeto con su ventana; los fenómenos de Júpiter también */
+    ok("planner: objetos para las vistas", r->nobj > 40);
+    int win_ok = 1;
+    for (int i = 0; i < r->nobj; i++)
+        if (r->obj[i].from > r->obj[i].to || r->obj[i].best < r->obj[i].from - 0.01 || r->obj[i].best > r->obj[i].to + 0.01)
+            win_ok = 0;
+    ok("planner: la mejor hora de cada objeto dentro de su ventana", win_ok);
+    ok("planner: a simple vista y el Kasai como instrumentos", r->ninst == 2 && r->inst[0].kind == INST_EYE &&
+       r->inst[1].kind == INST_TELESCOPE && r->main_inst == 1);
     free(r);
+
+    /* con binoculares además: M 41 se ve con los tres; las dobles cerradas, solo con el telescopio */
+    SasGear *g2 = realloc(p.gear, (size_t)(p.ngear + 1) * sizeof *g2);
+    if (g2) {
+        p.gear = g2;
+        SasGear *b = &p.gear[p.ngear++];
+        memset(b, 0, sizeof *b);
+        snprintf(b->id, sizeof b->id, "bino");
+        snprintf(b->kind, sizeof b->kind, "binoculars");
+        snprintf(b->name, sizeof b->name, "10x50");
+        b->aperture = 50;
+        b->magnification = 10;
+        r = calloc(1, sizeof *r);
+        planner_build(&p, r);
+        ok("planner: tres instrumentos, el telescopio sigue siendo el principal",
+           r->ninst == 3 && r->inst[1].kind == INST_BINOCULARS && r->main_inst == 2);
+        int m41 = 0, close_eye = 0;   /* con Luna llena: IC 2391 (mag 2.5); M 41 no llega a simple vista */
+        for (int i = 0; i < r->nobj; i++) {
+            const PlObject *o = &r->obj[i];
+            if (o->cat == CAT_OPEN && !strcmp(r->dso[r->card[o->card].index].item[o->item].o->id, "IC2391"))
+                m41 = o->mask == 7u;
+            if (o->cat == CAT_DOUBLE && r->doubles.item[o->item].d->sep < 10 && (o->mask & 3u)) close_eye = 1;
+        }
+        ok("planner: IC 2391 a simple vista, con binoculares y con el telescopio", m41);
+        ok("planner: las dobles de menos de 10″ no se separan a ojo ni con binoculares", !close_eye);
+        free(r);
+    }
     plan_free(&p);
 
     /* la Luna en cuarto creciente: formaciones cerca del terminador; la X lunar el 2026-12-17 (colongitud ~358.6°) */

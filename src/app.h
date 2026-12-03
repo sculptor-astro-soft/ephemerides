@@ -50,9 +50,8 @@ typedef struct {
 
     /* las fichas del plan (Star Planner) y el pronóstico */
     PlReport *rep;
-    GtkWidget *cards_view, *card_text;
-    GtkListStore *cards;
-    int    sel_card;                 /* ficha elegida, −1 ninguna */
+    GtkWidget *card_text;            /* el detalle de lo elegido en las vistas */
+    int    sel_obj;                  /* objeto elegido en las vistas (PlReport.obj), −1 ninguno */
     Forecast fc;
     FcSolar  sol;
     int    has_fc, has_sol, fc_pending;
@@ -60,7 +59,7 @@ typedef struct {
 
     /* derecha */
     GtkWidget *plan_frame, *plan_label, *site_frame, *site_label, *moon_frame, *moon_label, *planets_frame,
-              *planets_label, *ecl_frame, *ecl_side_label, *fc_frame, *fc_label;
+              *planets_label, *ecl_frame, *ecl_side_label, *fc_frame, *fc_label, *fc_table;
 
     Settings st;
     int    full, filling;
@@ -86,6 +85,10 @@ void nightview_side(App *a);
 int  nightview_key(App *a, GdkEventKey *e);
 /* Pide el pronóstico del plan abierto (si la fecha está al alcance); force: aunque haya uno reciente. */
 void nightview_forecast(App *a, int force);
+/* Cambió el objeto elegido en las vistas de la noche: el detalle y la franja. */
+void nightview_obj_changed(App *a);
+/* La tabla del pronóstico por hora, para el panel de la derecha. */
+GtkWidget *nightview_fc_table(App *a);
 /* La miniatura de un plan: el cielo por el crepúsculo, la curva de la Luna y su fase. */
 GdkPixbuf *nightview_thumb(App *a, const EpPlan *p);
 
@@ -110,7 +113,9 @@ int  ep_plan_dialog(App *a, EpPlan *p, int is_new);
 void ep_gear_dialog(App *a);
 
 /* textos comunes */
-void ep_fmt_day(double jd, const EpSite *s, char *out, size_t n);   /* "mié 24 dic" en la hora del sitio */
+void ep_fmt_day(double jd, const EpSite *s, char *out, size_t n);
+const char *ep_weekday_abbr(int i);   /* 0 lunes … 6 domingo, traducido */
+const char *ep_month_abbr(int i);     /* 0 enero … 11 diciembre, traducido */   /* "mié 24 dic" en la hora del sitio */
 int  ep_spanish_compass(void);
 
 #endif

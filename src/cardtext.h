@@ -14,6 +14,13 @@ void card_summary(const PlReport *r, const PlCard *c, char *out, size_t n);
 /* El detalle, en varias líneas; con markup = 1, con marcas de Pango (<b>, <i>). */
 void card_detail(const PlReport *r, const PlCard *c, GString *out, int markup);
 
+/* Los objetos de las vistas de la noche. */
+void card_inst_name(const PlReport *r, int j, char *out, size_t n);          /* "Binoculares 10×50", "Kasai 80 mm" */
+void card_obj_name(const PlReport *r, const PlObject *o, char *out, size_t n);
+void card_obj_sub(const PlReport *r, const PlObject *o, char *out, size_t n); /* una línea corta: "mag 6.5 · fácil" */
+void card_obj_detail(const PlReport *r, const PlObject *o, GString *out, int markup);
+const char *card_difficulty_name(int d);
+
 /* El nombre de un cuerpo o estrella de las conjunciones ("moon", "Antares"…), traducido. */
 const char *card_body_name(const char *key);
 

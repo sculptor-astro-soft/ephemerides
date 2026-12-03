@@ -37,6 +37,10 @@ dobles, variables y novas (en espera).
 - **«Visible cerca de tu ubicación»**: para un eclipse de Sol que no se ve desde el sitio se busca la mayor magnitud
   visible (con el Sol arriba) en anillos de 250 a 3000 km y 24 rumbos; desde 0.01 se informa a cuántos km y hacia
   dónde.
+- **Varios instrumentos por noche** (decidido el 2-dic-2026): el plan lleva todo el equipo marcado; a simple vista
+  siempre cuenta. Cada objeto dice con qué se ve: el instrumento principal (el telescopio mayor) sigue el criterio
+  de Star Planner, y los demás el suyo (a simple vista y con binoculares, margen menor, pero lo chico no se
+  reconoce). El horario va en horas enteras, por omisión de 19 a 05 h.
 - **Instrumentos**: en el perfil compartido, con un tipo nuevo `binoculars` (`aperture`, `magnification`, `field` real)
   además de los de Android (telescope, eyepiece, barlow…). Cada plan elige un instrumento (ninguno: a simple vista) y
   los oculares y Barlows de esa noche, por id, como Star Planner.
@@ -75,15 +79,22 @@ dobles, variables y novas (en espera).
 ## Ventana
 
 - Barra: Inicio, Nuevo (menú: Planificar noche, Importar un .starplan), Editar y Eliminar el plan | Equipo, Sitio.
-- Izquierda, «Mis efemérides»: los planes por año, con la miniatura de la noche; abajo, «Planificar noche…».
+- Izquierda, «Mis efemérides»: los planes por año, cada uno como una hoja de calendario (mes, día, día de la semana)
+  con el nombre, el horario en horas, el lugar y los íconos de sus temas (`src/plancell.c`, un GtkCellRenderer propio);
+  abajo, «Planificar noche…».
 - Centro, según lo elegido:
   - Inicio: la ficha del próximo eclipse visible y la lista de los eclipses de tres años por año, con su visibilidad.
   - Un eclipse: el título, el dibujo (de Sol: el Sol eclipsado desde el sitio y el mapa del mundo; de Luna: el paso
     por la sombra) y los contactos en hora local.
-  - Un plan: la franja de las horas (con las nubes del pronóstico arriba y las fichas como marcas sobre el horizonte) y
-    dos pestañas: **Fichas** (la lista y, abajo, el detalle de la elegida) y **Horarios** (salidas y puestas).
-- Derecha: según lo elegido, el plan (instrumento con Dawes, cielo, notas, Editar y Exportar), el pronóstico (con
-  Actualizar), la Luna; o el sitio y los eclipses en Inicio.
+  - Un plan: la franja de las horas (con las nubes del pronóstico arriba y la ventana del objeto elegido sombreada) y
+    cuatro pestañas (`src/nightboards.c`, dibujadas con Cairo): **La noche** (agenda: horas hacia abajo, una columna
+    por tipo, un bloque por objeto en su mejor momento, lado a lado si coinciden), **Por instrumento** y **Por tipo**
+    (tableros con tarjetas en orden horario) y **Horarios** (salidas y puestas). Abajo, el detalle de lo elegido.
+    Colores por familia: violeta Luna y planetas, ámbar el Sol, verde agua los cúmulos, coral nebulosas y galaxias,
+    gris lo demás; un punto verde, ámbar o rojo, fácil, moderado o difícil.
+- Derecha (262 px): según lo elegido, el plan (instrumento con Dawes, cielo, notas, Editar y Exportar), el pronóstico
+  por hora (una tabla con ícono del cielo, nubes total y por capas, °C, viento, seeing y transparencia en colores, gota
+  de rocío) con Actualizar, la Luna; o el sitio y los eclipses en Inicio.
 - Abajo: el evento elegido o lo que hay bajo el puntero, y la barra de estado.
 
 ## Datos
