@@ -23,6 +23,19 @@
 
 static int fails, checks;
 
+/* Los archivos de las pruebas van en una carpeta propia de cada corrida (mkdtemp), no en nombres fijos de
+ * /tmp: así no chocan con los que dejó otro usuario o una corrida anterior. */
+static char tmpdir[512];
+
+static const char *tmp(const char *name)
+{
+    static char buf[16][600];
+    static int i;
+    i = (i + 1) % 16;
+    snprintf(buf[i], sizeof buf[i], "%s/%s", tmpdir, name);
+    return buf[i];
+}
+
 static void near(const char *what, double got, double want, double tol)
 {
     checks++;
@@ -286,7 +299,7 @@ static void test_plan(void)
 
 static void test_profile(void)
 {
-    const char *path = "/tmp/ephemerides-test-profile.json";
+    const char *path = tmp("test-profile.json");
     /* uno como el sculptor_profile.json de Android: sin sitios, con una clave que este módulo no conoce */
     FILE *f = fopen(path, "w");
     fputs("{\"format\": \"sculptor-profile\", \"version\": 1, \"updated\": 1764700000000, \"source\": \"starplanner\",\n"
@@ -340,7 +353,7 @@ static void test_profile(void)
 
 static void test_datasets(const char *data)
 {
-    ds_set_dirs(data, "/tmp/ephemerides-test-data");
+    ds_set_dirs(data, tmp("test-data"));
     const Dataset *d = ds_find("leap-seconds");
     ok("datos: los segundos intercalares están registrados", d && d->url && d->policy == DS_ON_START);
     DsStatus st;
@@ -348,7 +361,7 @@ static void test_datasets(const char *data)
     ok("datos: la tabla incluida es válida, sin vencimiento", st.exists && st.valid && !st.user && isnan(st.expires));
     near("datos: TT − UTC con la tabla incluida", (sas_leap_load(st.path), sas_tt_utc(sas_jd(2026, 1, 1, 0, 0, 0))), 69.184, 0);
     /* una copia «bajada» con la línea de vencimiento y un segundo intercalar imaginario en 2030 */
-    const char *src = "/tmp/ephemerides-test-leap.dat";
+    const char *src = tmp("test-leap.dat");
     FILE *in = fopen(st.path, "r"), *out = fopen(src, "w");
     char line[256];
     fputs("#  File expires on 28 June 2031\n", out);
@@ -555,16 +568,16 @@ static void test_plans(void)
     }
     /* ida y vuelta: guardar como .starplan y volver a leer */
     snprintf(p.notes, sizeof p.notes, "Notas con \"comillas\", ñ y\nsalto de línea");
-    ok("starplan: se escribe", starplan_write(&p, "/tmp/ephemerides-test.starplan", err, sizeof err));
+    ok("starplan: se escribe", starplan_write(&p, tmp("test.starplan"), err, sizeof err));
     EpPlan q;
-    ok("starplan: el escrito se lee", starplan_read("/tmp/ephemerides-test.starplan", &q, err, sizeof err));
+    ok("starplan: el escrito se lee", starplan_read(tmp("test.starplan"), &q, err, sizeof err));
     ok("starplan: ida y vuelta", !strcmp(q.notes, p.notes) && q.ngear == 2 && q.created == p.created &&
        q.lat == p.lat && q.lon == p.lon && !strcmp(q.id, p.id));
     plan_free(&q);
     /* y en la carpeta de planes */
-    ok("plan: se guarda", plan_save(&p, "/tmp/ephemerides-test-plans"));
+    ok("plan: se guarda", plan_save(&p, tmp("test-plans")));
     EpPlan *list;
-    int n = plan_list("/tmp/ephemerides-test-plans", &list);
+    int n = plan_list(tmp("test-plans"), &list);
     ok("plan: se lista", n >= 1 && !strcmp(list[0].name, "Star Party test"));
     plan_list_free(list, n);
     plan_free(&p);
@@ -741,32 +754,32 @@ static void test_comets(void)
     /* el 10-mar-1986 Halley estaba en Sagitario/Capricornio, unos 20° S de declinación (de madrugada) */
     ok("cometas: Halley en el sur", s.dec < -10 && s.dec > -30);
     /* una línea con el formato del MPC */
-    FILE *f = fopen("/tmp/ephemerides-comets.txt", "w");
+    FILE *f = fopen(tmp("comets.txt"), "w");
     fputs("    PK13A010  2015 07  6.7500  1.330400  0.666280  255.1350  248.8290    3.8000  20250101  10.0  4.0  1P/Halley-like test                                       MPC 12345\n", f);
     fclose(f);
-    ok("cometas: una línea del MPC se lee", comets_count_file("/tmp/ephemerides-comets.txt") == 1);
+    ok("cometas: una línea del MPC se lee", comets_count_file(tmp("comets.txt")) == 1);
 }
 
 static void test_forecast(void)
 {
     /* respuestas de muestra con el formato de Open-Meteo (timezone=GMT) y de 7Timer */
-    FILE *f = fopen("/tmp/ephemerides-om.json", "w");
+    FILE *f = fopen(tmp("om.json"), "w");
     fputs("{\"utc_offset_seconds\":0,\"hourly\":{\"time\":[\"2026-12-24T23:00\",\"2026-12-25T00:00\",\"2026-12-25T01:00\"],"
           "\"cloud_cover\":[10,null,80],\"cloud_cover_low\":[0,0,50],\"cloud_cover_mid\":[5,0,20],\"cloud_cover_high\":[5,0,10],"
           "\"temperature_2m\":[18.5,17.0,16.2],\"relative_humidity_2m\":[70,85,92],\"dew_point_2m\":[13.0,14.6,15.0],"
           "\"wind_speed_10m\":[12,8,5]}}", f);
     fclose(f);
-    f = fopen("/tmp/ephemerides-7t.json", "w");
+    f = fopen(tmp("7t.json"), "w");
     fputs("{\"init\":\"2026122418\",\"dataseries\":[{\"timepoint\":3,\"cloudcover\":2,\"seeing\":3,\"transparency\":4},"
           "{\"timepoint\":6,\"cloudcover\":1,\"seeing\":0,\"transparency\":3},{\"timepoint\":9,\"cloudcover\":1,\"seeing\":5,\"transparency\":2}]}", f);
     fclose(f);
     Forecast fc;
     memset(&fc, 0, sizeof fc);
     double from = sas_jd(2026, 12, 24, 23, 0, 0), to = sas_jd(2026, 12, 25, 3, 0, 0);
-    ok("pronóstico: Open-Meteo se lee", fc_parse_openmeteo("/tmp/ephemerides-om.json", from, to, &fc) == 3);
+    ok("pronóstico: Open-Meteo se lee", fc_parse_openmeteo(tmp("om.json"), from, to, &fc) == 3);
     ok("pronóstico: nube que falta = −1", fc.hour[1].cloud == -1 && fc.hour[0].cloud == 10);
     ok("pronóstico: rocío a la 01 UT (16.2 y 15.0)", fc_dew_risk(&fc.hour[2]) && !fc_dew_risk(&fc.hour[0]));
-    ok("pronóstico: 7Timer se lee y descarta el seeing 0", fc_parse_seventimer("/tmp/ephemerides-7t.json", from, to, &fc) == 2);
+    ok("pronóstico: 7Timer se lee y descarta el seeing 0", fc_parse_seventimer(tmp("7t.json"), from, to, &fc) == 2);
     near("pronóstico: seeing 3 de 7Timer (″)", fc_seeing_arcsec(fc.seeing[0].seeing), 0.87, 0);
     ok("pronóstico: el dato más cercano", fc_hour_at(&fc, sas_jd(2026, 12, 25, 0, 20, 0)) == &fc.hour[1]);
     ok("pronóstico: un archivo que no es JSON no sirve", fc_parse_openmeteo("data/sky/dso.csv", from, to, &fc) < 0);
@@ -776,6 +789,12 @@ int main(int argc, char **argv)
 {
     const char *data = argc > 1 ? argv[1] : "data";
     char err[512];
+    const char *base = getenv("TMPDIR");
+    snprintf(tmpdir, sizeof tmpdir, "%s/ephemerides-test-XXXXXX", base && *base ? base : "/tmp");
+    if (!mkdtemp(tmpdir)) {
+        printf("no se pudo crear la carpeta temporal %s\n", tmpdir);
+        return 1;
+    }
     if (!ep_load(data, err, sizeof err)) {
         printf("no se pudieron leer las series: %s\n", err);
         return 1;
@@ -793,5 +812,8 @@ int main(int argc, char **argv)
     test_forecast();
     test_comets();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
+    char rm[600];
+    snprintf(rm, sizeof rm, "rm -rf '%s'", tmpdir);
+    if (system(rm) != 0) printf("no se pudo borrar %s\n", tmpdir);
     return fails ? 1 : 0;
 }
