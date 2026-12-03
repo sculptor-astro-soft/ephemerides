@@ -11,6 +11,7 @@
 #include "sculptor_icons.h"
 #include "splash.h"
 #include "version.h"
+#include "plancell.h"
 #include "../core/sastime.h"
 #include "../core/sastime.h"
 #include "../core/starplan.h"
@@ -24,7 +25,7 @@
 
 #include "splash_img.h"
 
-enum { IT_PIX, IT_TEXT, IT_INDEX, IT_N };
+enum { IT_TEXT, IT_INDEX, IT_N };
 
 /* «mar» es martes y marzo: cada uno con su contexto. Escritos con NC_ a la vista: xgettext no expande macros */
 static const char *WEEKDAYS[] = {
@@ -34,6 +35,9 @@ static const char *WEEKDAYS[] = {
 static const char *MONTHS[] = {
     NC_("mes", "ene"), NC_("mes", "feb"), NC_("mes", "mar"), NC_("mes", "abr"), NC_("mes", "may"), NC_("mes", "jun"),
     NC_("mes", "jul"), NC_("mes", "ago"), NC_("mes", "sep"), NC_("mes", "oct"), NC_("mes", "nov"), NC_("mes", "dic") };
+
+const char *ep_weekday_abbr(int i) { return g_dpgettext2(NULL, "día de la semana", WEEKDAYS[((i % 7) + 7) % 7]); }
+const char *ep_month_abbr(int i) { return g_dpgettext2(NULL, "mes", MONTHS[((i % 12) + 12) % 12]); }
 
 void app_status(App *a, const char *fmt, ...)
 {
@@ -127,6 +131,21 @@ void app_refresh_home(App *a)
 
 /* ---------- la barra izquierda: lo que generó el usuario ---------- */
 
+static void item_cell_data(GtkTreeViewColumn *col, GtkCellRenderer *r, GtkTreeModel *m, GtkTreeIter *it, gpointer data)
+{
+    App *a = data;
+    (void)col;
+    int i;
+    char *t;
+    gtk_tree_model_get(m, it, IT_TEXT, &t, IT_INDEX, &i, -1);
+    char *plain = NULL;
+    if (t) pango_parse_markup(t, -1, 0, NULL, &plain, NULL, NULL);
+    g_object_set(r, "plan", i >= 0 && i < a->nplans ? (gpointer)&a->plans[i] : NULL, "title", plain ? plain : t,
+                 "south-up", a->st.south_up, NULL);
+    g_free(plain);
+    g_free(t);
+}
+
 void app_reload_items(App *a, const char *select_id)
 {
     plan_list_free(a->plans, a->nplans);
@@ -143,22 +162,11 @@ void app_reload_items(App *a, const char *select_id)
             char ys[16];
             snprintf(ys, sizeof ys, "<b>%d</b>", y);
             gtk_tree_store_append(a->items, &year_it, NULL);
-            gtk_tree_store_set(a->items, &year_it, IT_PIX, NULL, IT_TEXT, ys, IT_INDEX, -1, -1);
+            gtk_tree_store_set(a->items, &year_it, IT_TEXT, ys, IT_INDEX, -1, -1);
             last_year = y;
         }
-        EpSite s;
-        plan_site(p, &s);
-        double from, to;
-        plan_window(p, &from, &to);
-        char day[48];
-        ep_fmt_day(from - 6.0 / 24, &s, day, sizeof day);   /* la fecha de la tarde, aunque empiece de madrugada */
-        GdkPixbuf *pb = nightview_thumb(a, p);
-        char *m = g_markup_printf_escaped(_("<b>%s</b>\n<small>%s · %s–%s · %s</small>"), p->name, day, p->start,
-                                          p->end, p->place[0] ? p->place : _("sin lugar"));
         gtk_tree_store_append(a->items, &it, &year_it);
-        gtk_tree_store_set(a->items, &it, IT_PIX, pb, IT_TEXT, m, IT_INDEX, i, -1);
-        g_free(m);
-        g_object_unref(pb);
+        gtk_tree_store_set(a->items, &it, IT_TEXT, NULL, IT_INDEX, i, -1);
         if (select_id && !strcmp(select_id, p->id)) { sel_it = it; found = i; }
     }
     gtk_tree_view_expand_all(GTK_TREE_VIEW(a->items_view));
@@ -495,19 +503,15 @@ static void build(App *a)
     /* Izquierda: lo que generó el usuario, con miniatura, agrupado por año. */
     a->left_nb = gtk_notebook_new();
     gtk_widget_set_size_request(a->left_nb, 230, -1);
-    a->items = gtk_tree_store_new(IT_N, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_INT);
+    a->items = gtk_tree_store_new(IT_N, G_TYPE_STRING, G_TYPE_INT);
     a->items_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->items));
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(a->items_view), FALSE);
     gtk_tree_view_set_show_expanders(GTK_TREE_VIEW(a->items_view), FALSE);
     gtk_tree_view_set_level_indentation(GTK_TREE_VIEW(a->items_view), 0);
     GtkTreeViewColumn *col = gtk_tree_view_column_new();
-    GtkCellRenderer *rp = gtk_cell_renderer_pixbuf_new(), *rt = gtk_cell_renderer_text_new();
-    g_object_set(rp, "ypad", 3, NULL);
-    g_object_set(rt, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
-    gtk_tree_view_column_pack_start(col, rp, FALSE);
-    gtk_tree_view_column_pack_start(col, rt, TRUE);
-    gtk_tree_view_column_add_attribute(col, rp, "pixbuf", IT_PIX);
-    gtk_tree_view_column_add_attribute(col, rt, "markup", IT_TEXT);
+    GtkCellRenderer *rc = plan_cell_new();
+    gtk_tree_view_column_pack_start(col, rc, TRUE);
+    gtk_tree_view_column_set_cell_data_func(col, rc, item_cell_data, a, NULL);
     gtk_tree_view_append_column(GTK_TREE_VIEW(a->items_view), col);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->items_view)), "changed", G_CALLBACK(on_item), a);
     GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
@@ -539,11 +543,11 @@ static void build(App *a)
     a->right_scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(a->right_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(a->right_scroll), rv);
-    gtk_widget_set_size_request(a->right_scroll, 300, -1);
+    gtk_widget_set_size_request(a->right_scroll, 262, -1);
     gtk_paned_pack2(GTK_PANED(a->paned_r), a->right_scroll, FALSE, FALSE);
 
     GtkWidget *pb = gtk_vbox_new(FALSE, 3);
-    a->plan_label = wrap_label(260);
+    a->plan_label = wrap_label(228);
     gtk_box_pack_start(GTK_BOX(pb), a->plan_label, FALSE, FALSE, 0);
     GtkWidget *hb = gtk_hbox_new(TRUE, 3);
     gtk_box_pack_start(GTK_BOX(hb), action_button(a, "EditPlan"), TRUE, TRUE, 0);
@@ -555,8 +559,9 @@ static void build(App *a)
     gtk_box_pack_start(GTK_BOX(rv), a->plan_frame, FALSE, FALSE, 0);
 
     GtkWidget *fb = gtk_vbox_new(FALSE, 3);
-    a->fc_label = wrap_label(260);
+    a->fc_label = wrap_label(228);
     gtk_box_pack_start(GTK_BOX(fb), a->fc_label, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(fb), nightview_fc_table(a), FALSE, FALSE, 0);
     GtkWidget *fbtn = gtk_button_new_with_mnemonic(_("_Actualizar"));
     gtk_widget_set_tooltip_text(fbtn, _("Volver a pedir el pronóstico (Open-Meteo, 7Timer) y el Sol (NOAA)"));
     g_signal_connect_swapped(fbtn, "clicked", G_CALLBACK(on_forecast_refresh), a);
@@ -565,20 +570,20 @@ static void build(App *a)
     gtk_box_pack_start(GTK_BOX(rv), a->fc_frame, FALSE, FALSE, 0);
 
     GtkWidget *sb = gtk_vbox_new(FALSE, 3);
-    a->site_label = wrap_label(260);
+    a->site_label = wrap_label(228);
     gtk_box_pack_start(GTK_BOX(sb), a->site_label, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(sb), action_button(a, "Site"), FALSE, FALSE, 0);
     a->site_frame = frame_box(_("Tu sitio"), sb);
     gtk_box_pack_start(GTK_BOX(rv), a->site_frame, FALSE, FALSE, 0);
 
-    a->ecl_side_label = wrap_label(260);
+    a->ecl_side_label = wrap_label(228);
     a->ecl_frame = frame_box(_("Eclipses"), a->ecl_side_label);
     gtk_box_pack_start(GTK_BOX(rv), a->ecl_frame, FALSE, FALSE, 0);
 
-    a->moon_label = wrap_label(260);
+    a->moon_label = wrap_label(228);
     a->moon_frame = frame_box(_("La Luna"), a->moon_label);
     gtk_box_pack_start(GTK_BOX(rv), a->moon_frame, FALSE, FALSE, 0);
-    a->planets_label = wrap_label(260);
+    a->planets_label = wrap_label(228);
     a->planets_frame = frame_box(_("Planetas"), a->planets_label);
     gtk_box_pack_start(GTK_BOX(rv), a->planets_frame, FALSE, FALSE, 0);
 
@@ -603,7 +608,7 @@ int main(int argc, char **argv)
 
     App *a = g_new0(App, 1);
     a->selected = -1;
-    a->sel_card = -1;
+    a->sel_obj = -1;
     a->rep = g_new0(PlReport, 1);
     a->cur_plan = -1;
     a->cur_ecl = -1;

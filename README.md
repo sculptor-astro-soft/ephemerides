@@ -23,7 +23,9 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
 
 ![Ephemerides 0.1: Inicio con los eclipses desde Montevideo](docs/captura.png)
 
-![La noche de un plan: la franja de las horas, las fichas y el detalle de Júpiter](docs/captura-plan.png)
+![La noche de un plan como agenda: las horas hacia abajo y un bloque por objeto en su mejor momento](docs/captura-plan.png)
+
+![La misma noche por instrumento: qué se ve a simple vista y qué con el telescopio](docs/captura-instrumentos.png)
 
 ## Qué hace (versión 0.1, en desarrollo)
 
@@ -37,10 +39,22 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
   Luna; el Sol eclipsado como se ve desde el sitio (sur arriba en el hemisferio sur); el mapa del mundo sombreado por
   la magnitud visible, con la línea central, el máximo general y el sitio; de los de Luna, el paso por la sombra con
   P1, U1, el máximo, U4 y P4.
+- **Mis efemérides**, a la izquierda: cada plan como una hoja de calendario (el mes, el día grande y el día de la
+  semana), con el nombre, el horario, el lugar y los íconos de lo que tiene la noche, como en Star Planner.
 - **Nuevo ▸ Planificar noche de observación** (N), lo que era Star Planner: el nombre, quién organiza, la fecha y el
-  horario; el lugar (un sitio guardado o a mano, con su huso horario); **el instrumento** (a simple vista, unos
-  binoculares o un telescopio) y los oculares y Barlows de esa noche; el cielo (urbano, suburbano o rural, Bortle,
-  seeing) y qué mirar. La noche del plan, dentro de su horario, en **fichas** ordenadas por hora:
+  horario en horas (por omisión de 19 a 05 h); el lugar (un sitio guardado o a mano, con su huso horario); **todo lo
+  que se lleva esa noche** (telescopios, binoculares, oculares y Barlows; a simple vista siempre cuenta); el cielo
+  (urbano, suburbano o rural, Bortle, seeing) y qué mirar. La noche del plan se ve de tres maneras:
+  - **La noche**, como una agenda: las horas hacia abajo, una columna por tipo (Luna, Sol y planetas; cúmulos;
+    nebulosas y galaxias; dobles y cometas; meteoros y fenómenos) y un bloque por objeto desde que está en su mejor
+    momento hasta que deja de estarlo; los que coinciden van lado a lado;
+  - **Por instrumento**: una columna por lo que se lleva, y en cada una lo que se ve con él (las Pléyades a simple
+    vista, con binoculares y con el telescopio; una doble cerrada, solo con el telescopio), con el aumento que lo
+    encuadra;
+  - **Por tipo**: una columna por tipo de objeto, en orden horario;
+  - y **Horarios**, las salidas y puestas.
+  Al elegir un objeto, abajo va su detalle (con qué se ve, cuándo y cómo) y su ventana se marca en la franja. Lo que
+  hay en la noche:
   - **la Luna** en su mejor hora, con las formaciones cerca del terminador (el Sol a pocos grados) y la X y la V lunares;
   - **cada planeta** en su mejor hora, con el aumento que vale la pena según la abertura y el seeing, la oposición o la
     máxima elongación cuando está cerca, los anillos de Saturno, y de Júpiter los meridianos centrales, los pasos de
@@ -52,9 +66,9 @@ Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `
   - **las conjunciones**, los eclipses, las fases exactas de la Luna, equinoccios, solsticios, perihelio y afelio;
   - **los cometas** más brillantes que el instrumento alcanza (elementos del MPC);
   - **el Sol** de día, con las regiones activas y el número de manchas previsto de la NOAA.
-  Además, **el pronóstico** de la noche, hasta 15 días antes: las nubes de cada hora sobre la franja, rocío, viento y
-  temperatura (Open-Meteo), y el seeing y la transparencia hasta 3 días antes (7Timer). La lista de salidas y puestas
-  sigue en la pestaña **Horarios**.
+  Además, **el pronóstico por hora**, a la derecha, hasta 15 días antes: el cielo de cada hora con un ícono, la
+  nubosidad total y por capas, la temperatura, el viento, una gota si hay riesgo de rocío (Open-Meteo) y, hasta 3
+  días antes, el seeing y la transparencia en colores (7Timer). Las nubes de cada hora también van arriba de la franja.
 - **Planes de Star Planner**: **Importar** y **Exportar un `.starplan`**, el mismo archivo que comparte Star Planner
   entre teléfonos (`ephemerides plan.starplan` también lo abre). Los planes quedan en
   `~/.local/share/ephemerides/plans/`, con el formato del `plan.json` de Star Planner.

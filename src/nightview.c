@@ -5,6 +5,7 @@
 #include "app.h"
 #include "i18n.h"
 #include "cardtext.h"
+#include "nightboards.h"
 #include "download.h"
 #include "nighttext.h"
 #include "../core/sastime.h"
@@ -15,10 +16,10 @@
 #include <string.h>
 
 enum { EV_COL_TIME, EV_COL_EVENT, EV_COL_OBJECT, EV_COL_ALT, EV_COL_AZ, EV_COL_INDEX, EV_NCOL };
-enum { CD_COL_TIME, CD_COL_TEXT, CD_COL_INDEX, CD_NCOL };
-enum { TAB_CARDS, TAB_EVENTS };
+enum { TAB_AGENDA, TAB_INSTRUMENT, TAB_TYPE, TAB_EVENTS };
 
-static int cards_tab(App *a) { return gtk_notebook_get_current_page(GTK_NOTEBOOK(a->night_nb)) == TAB_CARDS; }
+/* Las tres vistas de objetos (no la de salidas y puestas). */
+static int cards_tab(App *a) { return gtk_notebook_get_current_page(GTK_NOTEBOOK(a->night_nb)) != TAB_EVENTS; }
 
 GdkPixbuf *ep_pixbuf_of(cairo_surface_t *sf);
 
@@ -209,23 +210,24 @@ static void draw_band(App *a, cairo_t *cr, int W, int H)
             }
         }
     }
-    /* las fichas: marcas sobre el horizonte */
-    for (int i = 0; i < a->rep->ncards; i++) {
-        const PlCard *c = &a->rep->card[i];
-        if (c->jd < g.t0 || c->jd > g.t1) continue;
-        double x = floor(band_x(&g, c->jd)) + 0.5;
-        int sel = i == a->sel_card && cards_tab(a);
-        cairo_set_source_rgba(cr, 0.98, 0.80, 0.35, sel ? 1.0 : 0.75);
-        cairo_move_to(cr, x, g.y1 - (sel ? 9 : 6));
-        cairo_line_to(cr, x - (sel ? 5 : 3.5), g.y1);
-        cairo_line_to(cr, x + (sel ? 5 : 3.5), g.y1);
-        cairo_close_path(cr);
-        cairo_fill(cr);
+    /* el objeto elegido: su ventana, sombreada */
+    if (cards_tab(a) && a->sel_obj >= 0 && a->sel_obj < a->rep->nobj) {
+        const PlObject *o = &a->rep->obj[a->sel_obj];
+        if (o->to - o->from > 1.0 / 1440) {
+            double xa = fmax(g.x0, band_x(&g, o->from)), xb = fmin(g.x1, band_x(&g, o->to));
+            cairo_set_source_rgba(cr, 0.98, 0.80, 0.35, 0.18);
+            cairo_rectangle(cr, xa, g.y0, xb - xa, g.y1 - g.y0);
+            cairo_fill(cr);
+            cairo_set_source_rgba(cr, 0.98, 0.80, 0.35, 0.8);
+            cairo_set_line_width(cr, 1);
+            cairo_rectangle(cr, floor(xa) + 0.5, g.y0 + 0.5, floor(xb - xa), g.y1 - g.y0 - 1);
+            cairo_stroke(cr);
+        }
     }
     /* el evento o la ficha elegidos, y el puntero */
     double chosen = NAN;
     if (cards_tab(a)) {
-        if (a->sel_card >= 0 && a->sel_card < a->rep->ncards) chosen = a->rep->card[a->sel_card].jd;
+        if (a->sel_obj >= 0 && a->sel_obj < a->rep->nobj) chosen = a->rep->obj[a->sel_obj].best;
     } else if (a->selected >= 0 && a->selected < p->nev) chosen = p->ev[a->selected].jd;
     double marks[2] = { chosen, a->pointer_jd };
     for (int m = 0; m < 2; m++) {
@@ -311,13 +313,11 @@ static gboolean on_band_press(GtkWidget *w, GdkEventButton *e, App *a)
     double jd = band_jd_at(a, e->x);
     if (isnan(jd)) return TRUE;
     if (cards_tab(a)) {
-        if (!a->rep->ncards) return TRUE;
+        if (!a->rep->nobj) return TRUE;
         int best = 0;
-        for (int i = 1; i < a->rep->ncards; i++)
-            if (fabs(a->rep->card[i].jd - jd) < fabs(a->rep->card[best].jd - jd)) best = i;
-        GtkTreePath *path = gtk_tree_path_new_from_indices(best, -1);
-        gtk_tree_view_set_cursor(GTK_TREE_VIEW(a->cards_view), path, NULL, FALSE);
-        gtk_tree_path_free(path);
+        for (int i = 1; i < a->rep->nobj; i++)
+            if (fabs(a->rep->obj[i].best - jd) < fabs(a->rep->obj[best].best - jd)) best = i;
+        boards_select(a, best);
         return TRUE;
     }
     if (!a->plan.nev) return TRUE;
@@ -527,74 +527,241 @@ static void text_set_markup(GtkWidget *tv, const char *m)
     g_string_free(run, TRUE);
 }
 
-static void card_info(App *a)
+static void obj_info(App *a)
 {
     const PlReport *r = a->rep;
-    if (a->sel_card < 0 || a->sel_card >= r->ncards) {
-        text_set_markup(a->card_text, _("Elegí una ficha para ver el detalle. Las marcas amarillas sobre el horizonte de "
-                                        "la franja son las fichas; un clic en la franja elige la más cercana."));
+    if (a->sel_obj < 0 || a->sel_obj >= r->nobj) {
+        text_set_markup(a->card_text, _("Elegí un objeto para ver el detalle: con qué se ve, a qué hora y cómo. Su "
+                                        "ventana se marca en la franja; un clic en la franja elige el más cercano."));
         return;
     }
-    const PlCard *c = &r->card[a->sel_card];
-    char title[256], t[16];
-    card_title(r, c, title, sizeof title);
-    ep_fmt_local(c->jd, &r->site, t, sizeof t);
+    const PlObject *o = &r->obj[a->sel_obj];
     GString *s = g_string_new(NULL);
-    char *h = g_markup_printf_escaped("<b>%s</b> · %s\n\n", title, t);
-    g_string_append(s, h);
-    g_free(h);
-    card_detail(r, c, s, 1);
+    card_obj_detail(r, o, s, 1);
+    const PlCard *c = &r->card[o->card];
     if (c->kind == CARD_SUN && a->has_sol) {
         g_string_append(s, "\n");
         card_solar_summary(&a->sol, s, 1);
     }
     char fl[256];
-    card_forecast_line(a->has_fc ? &a->fc : NULL, c->jd, fl, sizeof fl);
+    card_forecast_line(a->has_fc ? &a->fc : NULL, o->best, fl, sizeof fl);
     if (fl[0]) {
-        h = g_markup_printf_escaped(_("\n<i>Pronóstico a esa hora: %s</i>\n"), fl);
+        char *h = g_markup_printf_escaped(_("\n<i>Pronóstico a esa hora: %s</i>\n"), fl);
         g_string_append(s, h);
         g_free(h);
     }
     text_set_markup(a->card_text, s->str);
     g_string_free(s, TRUE);
-    char sum[512];
-    card_summary(r, c, sum, sizeof sum);
-    char *line = g_strdup_printf("%s · %s — %s", t, title, sum);
+    char name[200], sub[200], t[16];
+    card_obj_name(r, o, name, sizeof name);
+    card_obj_sub(r, o, sub, sizeof sub);
+    ep_fmt_local(o->best, &r->site, t, sizeof t);
+    char *line = g_strdup_printf("%s · %s — %s", t, name, sub);
     gtk_label_set_text(GTK_LABEL(a->info_label), line);
     g_free(line);
 }
 
-static void on_card_row(GtkTreeSelection *sel, App *a)
+void nightview_obj_changed(App *a)
 {
-    GtkTreeIter it;
-    GtkTreeModel *m;
-    if (a->filling) return;
-    if (gtk_tree_selection_get_selected(sel, &m, &it)) gtk_tree_model_get(m, &it, CD_COL_INDEX, &a->sel_card, -1);
-    else a->sel_card = -1;
-    card_info(a);
+    obj_info(a);
     gtk_widget_queue_draw(a->band);
 }
 
-static void refresh_cards(App *a)
+/* ---------- el pronóstico por hora: una tabla con íconos, como las de 7Timer o Meteoblue ---------- */
+
+#define FC_ROW 18
+#define FC_HEAD 18
+
+/* Las horas del pronóstico dentro del horario del plan. */
+static int fc_rows(App *a, const FcHour **rows, int max)
 {
-    const PlReport *r = a->rep;
-    a->filling++;
-    gtk_list_store_clear(a->cards);
-    for (int i = 0; i < r->ncards; i++) {
-        const PlCard *c = &r->card[i];
-        char t[16], title[256], sum[512];
-        ep_fmt_local(c->jd, &r->site, t, sizeof t);
-        card_title(r, c, title, sizeof title);
-        card_summary(r, c, sum, sizeof sum);
-        char *m = g_markup_printf_escaped("<b>%s</b>\n<small>%s</small>", title, sum);
-        GtkTreeIter it;
-        gtk_list_store_append(a->cards, &it);
-        gtk_list_store_set(a->cards, &it, CD_COL_TIME, t, CD_COL_TEXT, m, CD_COL_INDEX, i, -1);
-        g_free(m);
+    int n = 0;
+    if (!a->has_fc) return 0;
+    for (int i = 0; i < a->fc.nhours && n < max; i++) {
+        const FcHour *h = &a->fc.hour[i];
+        if (h->jd >= a->rep->from - 0.5 / 24 && h->jd <= a->rep->to + 0.01) rows[n++] = h;
     }
-    a->filling--;
-    a->sel_card = -1;
-    card_info(a);
+    return n;
+}
+
+static void cloud_shape(cairo_t *cr, double x, double y, double s)
+{
+    cairo_new_path(cr);
+    cairo_arc(cr, x + 5 * s, y + 9 * s, 3.2 * s, 0, 2 * M_PI);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x + 9 * s, y + 7 * s, 4.2 * s, 0, 2 * M_PI);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x + 13 * s, y + 9.5 * s, 3 * s, 0, 2 * M_PI);
+    cairo_new_sub_path(cr);
+    cairo_rectangle(cr, x + 5 * s, y + 9 * s, 8 * s, 3.5 * s);
+    cairo_fill(cr);
+}
+
+/* El cielo de esa hora: el Sol o la Luna (o nada, sin Luna), tapados según la nubosidad. */
+static void sky_icon(cairo_t *cr, double x, double y, int cloud, double sun_alt, double moon_alt)
+{
+    cairo_save(cr);
+    if (cloud < 85) {
+        if (sun_alt > -0.8) {
+            cairo_set_source_rgb(cr, 0.96, 0.72, 0.20);
+            cairo_arc(cr, x + 7, y + 6, 4, 0, 2 * M_PI);
+            cairo_fill(cr);
+        } else if (moon_alt > 0) {
+            cairo_set_source_rgb(cr, 0.95, 0.85, 0.50);
+            cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
+            cairo_arc(cr, x + 7, y + 6, 4.5, 0, 2 * M_PI);
+            cairo_new_sub_path(cr);
+            cairo_arc(cr, x + 9.3, y + 4.6, 3.8, 0, 2 * M_PI);
+            cairo_fill(cr);
+            cairo_set_fill_rule(cr, CAIRO_FILL_RULE_WINDING);
+        } else {
+            cairo_set_source_rgb(cr, 0.55, 0.62, 0.85);   /* noche sin Luna: estrellas */
+            for (int k = 0; k < 3; k++) {
+                static const double P[3][2] = { { 3, 3 }, { 9, 5 }, { 5, 9 } };
+                cairo_arc(cr, x + P[k][0], y + P[k][1], 1.1, 0, 2 * M_PI);
+                cairo_fill(cr);
+            }
+        }
+    }
+    if (cloud >= 20) {
+        double s = cloud >= 85 ? 1.05 : cloud >= 55 ? 0.9 : 0.7, g = cloud >= 85 ? 0.55 : 0.72;
+        cairo_set_source_rgb(cr, g, g + 0.02, g + 0.06);
+        cloud_shape(cr, x + (cloud >= 85 ? 0 : 3), y + (cloud >= 85 ? 0 : 3), s);
+    }
+    cairo_restore(cr);
+}
+
+/* verde (bueno) → amarillo → rojo (malo); v entre 0 y 1 */
+static void quality(cairo_t *cr, double v)
+{
+    v = v < 0 ? 0 : v > 1 ? 1 : v;
+    double r = v < 0.5 ? 0.45 + v * 1.0 : 0.95, g = v < 0.5 ? 0.78 : 0.78 - (v - 0.5) * 1.1, b = 0.35;
+    cairo_set_source_rgb(cr, r, g, b);
+}
+
+static void fc_text(cairo_t *cr, GtkWidget *w, double x, double y, const char *t, int right, double scale)
+{
+    PangoLayout *l = gtk_widget_create_pango_layout(w, NULL);
+    PangoFontDescription *fd = pango_font_description_copy(w->style->font_desc);
+    pango_font_description_set_size(fd, (int)(pango_font_description_get_size(fd) * scale));
+    pango_layout_set_font_description(l, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_text(l, t, -1);
+    int tw, th;
+    pango_layout_get_pixel_size(l, &tw, &th);
+    cairo_move_to(cr, right ? x - tw : x, y + (FC_ROW - th) / 2.0);
+    pango_cairo_show_layout(cr, l);
+    cairo_new_path(cr);
+    g_object_unref(l);
+}
+
+static gboolean on_fc_expose(GtkWidget *w, GdkEventExpose *e, App *a)
+{
+    (void)e;
+    const FcHour *rows[FC_MAX_HOURS];
+    int n = fc_rows(a, rows, FC_MAX_HOURS);
+    if (!n) return TRUE;
+    cairo_t *cr = gdk_cairo_create(w->window);
+    GtkStyle *st = w->style;
+    /* columnas: hora, cielo, nubes, capas, °C, viento, seeing, transparencia, rocío */
+    const double XH = 24, XI = 28, XC = 48, XL = 82, XT = 128, XW = 160, XS = 196, XR = 214, XD = 222;
+    gdk_cairo_set_source_color(cr, &st->text[GTK_STATE_INSENSITIVE]);
+    fc_text(cr, w, XH, 0, "h", 1, 0.75);
+    fc_text(cr, w, XC + 27, 0, "%", 1, 0.75);
+    fc_text(cr, w, XL - 2, 0, _("b m a"), 0, 0.75);
+    fc_text(cr, w, XT, 0, "°C", 1, 0.75);
+    fc_text(cr, w, XW, 0, "km/h", 1, 0.75);
+    fc_text(cr, w, XS + 4, 0, "″", 1, 0.75);
+    fc_text(cr, w, XR - 3, 0, "T", 0, 0.75);
+    for (int i = 0; i < n; i++) {
+        const FcHour *h = rows[i];
+        double y = FC_HEAD + i * FC_ROW;
+        if (i % 2) {
+            gdk_cairo_set_source_color(cr, &st->bg[GTK_STATE_ACTIVE]);
+            cairo_rectangle(cr, 0, y, w->allocation.width, FC_ROW);
+            cairo_fill(cr);
+        }
+        char t[16];
+        ep_fmt_local(h->jd, &a->rep->site, t, sizeof t);
+        t[2] = 0;
+        gdk_cairo_set_source_color(cr, &st->fg[GTK_STATE_NORMAL]);
+        fc_text(cr, w, XH, y, t, 1, 0.85);
+        sky_icon(cr, XI, y + 3, h->cloud < 0 ? 0 : h->cloud, ep_altitude(EP_SUN, h->jd, &a->rep->site),
+                 ep_altitude(EP_MOON, h->jd, &a->rep->site));
+        if (h->cloud >= 0) {   /* la nubosidad total, en una celda de color */
+            quality(cr, h->cloud / 100.0);
+            cairo_rectangle(cr, XC, y + 2, 30, FC_ROW - 4);
+            cairo_fill(cr);
+            char b[8];
+            snprintf(b, sizeof b, "%d", h->cloud);
+            cairo_set_source_rgb(cr, 0.12, 0.12, 0.12);
+            fc_text(cr, w, XC + 27, y, b, 1, 0.8);
+        }
+        const int layer[3] = { h->low, h->mid, h->high };   /* baja, media y alta, en barritas */
+        for (int k = 0; k < 3; k++) {
+            if (layer[k] < 0) continue;
+            double bh = (FC_ROW - 5) * layer[k] / 100.0;
+            gdk_cairo_set_source_color(cr, &st->text[GTK_STATE_INSENSITIVE]);
+            cairo_rectangle(cr, XL + k * 6, y + FC_ROW - 2.5 - bh, 4, bh);
+            cairo_fill(cr);
+            cairo_rectangle(cr, XL + k * 6 + 0.5, y + 2.5, 3, FC_ROW - 5);
+            cairo_set_line_width(cr, 0.5);
+            cairo_stroke(cr);
+        }
+        char b[16];
+        gdk_cairo_set_source_color(cr, &st->fg[GTK_STATE_NORMAL]);
+        if (!isnan(h->temp)) { snprintf(b, sizeof b, "%.0f", h->temp); fc_text(cr, w, XT, y, b, 1, 0.85); }
+        if (!isnan(h->wind)) {
+            snprintf(b, sizeof b, "%.0f", h->wind);
+            if (h->wind > 25) cairo_set_source_rgb(cr, 0.80, 0.25, 0.20);
+            fc_text(cr, w, XW, y, b, 1, 0.85);
+        }
+        const FcSeeing *sg = fc_seeing_at(&a->fc, h->jd);
+        if (sg) {
+            double sec = fc_seeing_arcsec(sg->seeing);
+            quality(cr, (sec - 0.6) / 2.0);
+            cairo_rectangle(cr, XS - 22, y + 2, 26, FC_ROW - 4);
+            cairo_fill(cr);
+            snprintf(b, sizeof b, "%.1f", sec);
+            cairo_set_source_rgb(cr, 0.12, 0.12, 0.12);
+            fc_text(cr, w, XS + 2, y, b, 1, 0.78);
+            if (sg->transparency > 0) {
+                quality(cr, (sg->transparency - 1) / 6.0);
+                cairo_rectangle(cr, XR - 3, y + 4, 8, FC_ROW - 8);
+                cairo_fill(cr);
+            }
+        }
+        if (fc_dew_risk(h)) {   /* una gota */
+            cairo_set_source_rgb(cr, 0.35, 0.65, 0.95);
+            cairo_move_to(cr, XD + 3, y + 3);
+            cairo_curve_to(cr, XD + 7, y + 9, XD + 6.5, y + 14, XD + 3, y + 14);
+            cairo_curve_to(cr, XD - 0.5, y + 14, XD - 1, y + 9, XD + 3, y + 3);
+            cairo_fill(cr);
+        }
+    }
+    cairo_destroy(cr);
+    return TRUE;
+}
+
+static void fc_table_resize(App *a)
+{
+    const FcHour *rows[FC_MAX_HOURS];
+    int n = fc_rows(a, rows, FC_MAX_HOURS);
+    gtk_widget_set_size_request(a->fc_table, 228, n ? FC_HEAD + n * FC_ROW + 2 : 0);
+    if (n) gtk_widget_show(a->fc_table);
+    else gtk_widget_hide(a->fc_table);
+    gtk_widget_queue_draw(a->fc_table);
+}
+
+GtkWidget *nightview_fc_table(App *a)
+{
+    a->fc_table = gtk_drawing_area_new();
+    gtk_widget_set_no_show_all(a->fc_table, TRUE);
+    gtk_widget_set_tooltip_text(a->fc_table, _("Cada hora: el cielo, la nubosidad total y por capas (baja, media, "
+                                               "alta), la temperatura, el viento, el seeing y la transparencia de "
+                                               "7Timer (verde, bueno; rojo, malo) y una gota si hay riesgo de rocío."));
+    g_signal_connect(a->fc_table, "expose-event", G_CALLBACK(on_fc_expose), a);
+    return a->fc_table;
 }
 
 /* ---------- el pronóstico ---------- */
@@ -621,12 +788,12 @@ static void forecast_side(App *a)
         card_forecast_summary(a->rep, &a->fc, s, 1);
         if (!fc_seeing_in_range(a->rep->from, now))
             g_string_append(s, _("El seeing de 7Timer llega 3 días antes.\n"));
-        g_string_append(s, _("<small>Open-Meteo y 7Timer. Arriba de la franja, las nubes de cada hora; los puntos "
-                             "celestes, riesgo de rocío.</small>"));
+        g_string_append(s, _("<small>Open-Meteo y 7Timer; arriba de la franja, las nubes de cada hora.</small>"));
     } else if (a->fc_pending) g_string_append(s, _("Pidiendo el pronóstico…"));
     else g_string_append(s, _("Sin pronóstico: no hay red, o curl y wget faltan."));
     gtk_label_set_markup(GTK_LABEL(a->fc_label), s->str);
     g_string_free(s, TRUE);
+    fc_table_resize(a);
 }
 
 static void fc_reparse(App *a)
@@ -658,7 +825,7 @@ static void on_fc_done(const char *dest, int ok, gpointer p)
         if (a->fc_pending > 0) a->fc_pending--;
         fc_reparse(a);
         forecast_side(a);
-        card_info(a);
+        obj_info(a);
         gtk_widget_queue_draw(a->band);
     }
     g_free(j);
@@ -835,27 +1002,13 @@ GtkWidget *nightview_build(App *a)
     gtk_paned_pack1(GTK_PANED(vp), a->band, TRUE, FALSE);
 
     a->night_nb = gtk_notebook_new();
-    /* las fichas: la lista y, abajo, el detalle */
-    GtkWidget *cp = gtk_vpaned_new();
-    a->cards = gtk_list_store_new(CD_NCOL, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
-    a->cards_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->cards));
-    gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(a->cards_view), TRUE);
-    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(a->cards_view), FALSE);
-    GtkCellRenderer *r = gtk_cell_renderer_text_new();
-    g_object_set(r, "yalign", 0.0, NULL);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(a->cards_view),
-                                gtk_tree_view_column_new_with_attributes(_("Hora"), r, "text", CD_COL_TIME, NULL));
-    r = gtk_cell_renderer_text_new();
-    g_object_set(r, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
-    GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes(_("Ficha"), r, "markup", CD_COL_TEXT, NULL);
-    gtk_tree_view_column_set_expand(col, TRUE);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(a->cards_view), col);
-    g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->cards_view)), "changed", G_CALLBACK(on_card_row), a);
-    GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
-    gtk_container_add(GTK_CONTAINER(sc), a->cards_view);
-    gtk_paned_pack1(GTK_PANED(cp), sc, TRUE, FALSE);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), boards_build(a, BOARD_AGENDA),
+                             gtk_label_new_with_mnemonic(_("La _noche")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), boards_build(a, BOARD_INSTRUMENT),
+                             gtk_label_new_with_mnemonic(_("Por _instrumento")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), boards_build(a, BOARD_TYPE),
+                             gtk_label_new_with_mnemonic(_("Por _tipo")));
+    GtkWidget *sc;
     a->card_text = gtk_text_view_new();
     gtk_text_view_set_editable(GTK_TEXT_VIEW(a->card_text), FALSE);
     gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(a->card_text), FALSE);
@@ -865,13 +1018,10 @@ GtkWidget *nightview_build(App *a)
     GtkTextBuffer *tb = gtk_text_view_get_buffer(GTK_TEXT_VIEW(a->card_text));
     gtk_text_buffer_create_tag(tb, "b", "weight", PANGO_WEIGHT_BOLD, NULL);
     gtk_text_buffer_create_tag(tb, "i", "style", PANGO_STYLE_ITALIC, NULL);
-    sc = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
-    gtk_container_add(GTK_CONTAINER(sc), a->card_text);
-    gtk_paned_pack2(GTK_PANED(cp), sc, TRUE, FALSE);
-    gtk_paned_set_position(GTK_PANED(cp), 190);
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), cp, gtk_label_new_with_mnemonic(_("_Fichas")));
+    GtkWidget *detail = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(detail), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(detail), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(detail), a->card_text);
 
     /* las salidas y puestas */
     a->events = gtk_list_store_new(EV_NCOL, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
@@ -891,8 +1041,13 @@ GtkWidget *nightview_build(App *a)
     gtk_notebook_append_page(GTK_NOTEBOOK(a->night_nb), sc, gtk_label_new_with_mnemonic(_("_Horarios")));
     g_signal_connect_after(a->night_nb, "switch-page", G_CALLBACK(on_tab_switch), a);
 
-    gtk_paned_pack2(GTK_PANED(vp), a->night_nb, TRUE, FALSE);
-    gtk_paned_set_position(GTK_PANED(vp), 200);
+    GtkWidget *lower = gtk_vpaned_new();
+    gtk_paned_pack1(GTK_PANED(lower), a->night_nb, TRUE, FALSE);
+    gtk_paned_pack2(GTK_PANED(lower), detail, FALSE, FALSE);
+    gtk_widget_set_size_request(detail, -1, 110);
+    gtk_paned_set_position(GTK_PANED(lower), 2000);   /* todo lo posible para las vistas; el detalle, ~110 px */
+    gtk_paned_pack2(GTK_PANED(vp), lower, TRUE, FALSE);
+    gtk_paned_set_position(GTK_PANED(vp), 170);
     return vp;
 }
 
@@ -913,7 +1068,9 @@ void nightview_open(App *a, int i)
     if (a->win->window) gdk_window_set_cursor(a->win->window, NULL);
     gdk_cursor_unref(c);
     refresh_events(a);
-    refresh_cards(a);
+    a->sel_obj = -1;
+    boards_refresh(a);
+    obj_info(a);
     app_show_page(a, PAGE_NIGHT);
     nightview_side(a);
     nightview_forecast(a, 0);
@@ -922,13 +1079,14 @@ void nightview_open(App *a, int i)
 
 static void move_selection(App *a, int d)
 {
-    int cards = cards_tab(a), n = cards ? a->rep->ncards : a->plan.nev, cur = cards ? a->sel_card : a->selected;
+    int cards = cards_tab(a), n = cards ? a->rep->nobj : a->plan.nev, cur = cards ? a->sel_obj : a->selected;
     if (!n) return;
     int i = cur < 0 ? (d > 0 ? 0 : n - 1) : cur + d;
     if (i < 0) i = 0;
     if (i >= n) i = n - 1;
+    if (cards) { boards_select(a, i); return; }
     GtkTreePath *path = gtk_tree_path_new_from_indices(i, -1);
-    gtk_tree_view_set_cursor(GTK_TREE_VIEW(cards ? a->cards_view : a->events_view), path, NULL, FALSE);
+    gtk_tree_view_set_cursor(GTK_TREE_VIEW(a->events_view), path, NULL, FALSE);
     gtk_tree_path_free(path);
 }
 
@@ -939,8 +1097,8 @@ int nightview_key(App *a, GdkEventKey *e)
     case GDK_Up: move_selection(a, -1); return 1;
     case GDK_Down: move_selection(a, 1); return 1;
     case GDK_Escape:
-        if (cards_tab(a) && a->sel_card >= 0) {
-            gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->cards_view)));
+        if (cards_tab(a) && a->sel_obj >= 0) {
+            boards_select(a, -1);
             return 1;
         }
         if (!cards_tab(a) && a->selected >= 0) {

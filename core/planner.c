@@ -22,6 +22,69 @@ static void add_card(PlReport *r, CardKind k, double jd, int index)
 
 static double aperture_of(const SasGear *g) { return g && g->aperture > 0 ? g->aperture : NAN; }
 
+/* la precesión y la vertical de cada muestra, una vez por noche */
+static EpFrame frame[PL_MAX_SAMPLES];
+
+/* ------------------------------------------------------------------ los instrumentos */
+static void setup_instruments(const EpPlan *p, PlReport *r)
+{
+    r->ninst = 0;
+    PlInst *e = &r->inst[r->ninst++];
+    memset(e, 0, sizeof *e);
+    e->kind = INST_EYE;
+    e->aperture = 7.0;
+    e->mag = 1.0;
+    for (int pass = 0; pass < 2; pass++)   /* primero los binoculares, después los telescopios */
+        for (int i = 0; i < p->ngear && r->ninst < PL_MAX_INST; i++) {
+            const SasGear *g = &p->gear[i];
+            int scope = !strcmp(g->kind, "telescope"), bino = !strcmp(g->kind, "binoculars");
+            if (!(pass == 0 ? bino : scope) || !(g->aperture > 0)) continue;
+            PlInst *k = &r->inst[r->ninst++];
+            memset(k, 0, sizeof *k);
+            k->kind = scope ? INST_TELESCOPE : INST_BINOCULARS;
+            k->g = g;
+            k->aperture = g->aperture;
+            k->mag = scope ? NAN : (g->magnification > 0 ? g->magnification : 7);
+            if (scope) k->ncombos = op_combos(g, p->gear, p->ngear, k->combos);
+        }
+    /* el principal (el de las fichas): el telescopio mayor, si no los binoculares mayores, si no a simple vista */
+    r->main_inst = 0;
+    for (int i = 1; i < r->ninst; i++) {
+        const PlInst *a = &r->inst[i], *b = &r->inst[r->main_inst];
+        if (b->kind < a->kind || (a->kind == b->kind && a->aperture > b->aperture)) r->main_inst = i;
+    }
+}
+
+/* La ventana alrededor de la muestra best en la que vale ok(i): de la primera a la última muestra seguidas. */
+static void window_around(const PlReport *r, int best, const double *alt, double min_alt, double sun_max,
+                          double *from, double *to)
+{
+    int a = best, b = best;
+    while (a > 0 && alt[a - 1] >= min_alt && r->sun_alt[a - 1] < sun_max) a--;
+    while (b < r->nsamples - 1 && alt[b + 1] >= min_alt && r->sun_alt[b + 1] < sun_max) b++;
+    *from = r->t[a];
+    *to = r->t[b];
+}
+
+/* La ventana de un objeto fijo alrededor de su mejor momento (around; NAN: el más alto): alto (por encima de min_alt,
+ * y a menos de 12° de su altura en ese momento o en el más alto) y con el cielo oscuro. */
+static void fixed_window(const PlReport *r, double ra, double dec, double min_alt, double sun_max, double around,
+                         double *from, double *to)
+{
+    double alt[PL_MAX_SAMPLES];
+    int bi = -1, top = -1;
+    for (int i = 0; i < r->nsamples; i++) {
+        ep_frame_altaz(&frame[i], ra, dec, &alt[i], NULL);
+        if (r->sun_alt[i] < sun_max && (top < 0 || alt[i] > alt[top])) top = i;
+        if (!isnan(around) && (bi < 0 || fabs(r->t[i] - around) < fabs(r->t[bi] - around))) bi = i;
+    }
+    if (bi < 0) bi = top;
+    if (bi < 0) { *from = *to = NAN; return; }
+    double lim = fmax(min_alt, fmin(alt[bi], alt[top < 0 ? bi : top]) - 12);
+    if (alt[bi] < lim) lim = alt[bi];
+    window_around(r, bi, alt, lim, sun_max, from, to);
+}
+
 /* ------------------------------------------------------------------ el cielo: crepúsculo y Luna */
 static double moon_fraction_mid;
 
@@ -164,6 +227,11 @@ static void planets(const EpPlan *p, PlReport *r)
                 if (ep_altitude(EP_JUPITER, ev[i].jd, &r->site) > 8 && ep_altitude(EP_SUN, ev[i].jd, &r->site) < -5)
                     pl->jev[pl->njev++] = ev[i];
         }
+        for (int j = 0; j < r->ninst; j++) {
+            const PlInst *in = &r->inst[j];
+            double lim = in->kind == INST_EYE ? r->nelm - 0.5 : op_limiting_mag(in->aperture, r->nelm) - 1.0;
+            if (in->kind == INST_TELESCOPE || pl->p.magnitude <= lim) pl->mask |= 1u << j;
+        }
         add_card(r, CARD_PLANET, pl->jd, r->nplanets++);
     }
 }
@@ -216,6 +284,33 @@ static int field_combo(const OpCombo *c, int n, double size_deg, DsoKind k, OpCo
     return 1;
 }
 
+/* Cuánto le sobra a un objeto de cielo profundo para verse con un instrumento (negativo: no se ve). Lo extendido tiene
+ * que estar bastante por encima del límite estelar; el brillo superficial bajo lo hace más difícil. A simple vista y
+ * con binoculares el margen es menor (poco aumento, el objeto entero en el campo), pero lo chico no se reconoce. */
+static double dso_spare(const CatDso *o, const PlInst *in, double ap, double ne)
+{
+    double size = isnan(o->maj) ? 5.0 : o->maj;
+    double lim = in->kind == INST_EYE ? ne : op_limiting_mag(ap, ne);
+    double margin;
+    if (in->kind == INST_TELESCOPE)
+        margin = o->kind == DSO_PLANETARY ? 2.5 : (o->kind == DSO_NEBULA || o->kind == DSO_GALAXY) ? 3.5 : 3.0;
+    else if (in->kind == INST_BINOCULARS) {
+        margin = o->kind == DSO_PLANETARY ? 2.0 : (o->kind == DSO_NEBULA || o->kind == DSO_GALAXY) ? 2.5 : 2.0;
+        if (size * in->mag < 25) return -1;   /* menos de ~25′ en el ocular: un punto */
+    } else {
+        margin = (o->kind == DSO_NEBULA || o->kind == DSO_GALAXY || o->kind == DSO_PLANETARY) ? 1.5 : 1.0;
+        if (size < 8) return -1;
+    }
+    double spare = (lim - margin) - o->mag, sb = cat_dso_surface(o);
+    if (!isnan(sb) && o->kind != DSO_OPEN_CLUSTER && o->kind != DSO_PLANETARY) {
+        double sbl = 12.2 + 0.6 * (ne - 5.0) + 1.2 * log10(ap / 80.0);
+        if (sb > sbl + 1.5) return -1;
+        if (sb > sbl) spare -= sb - sbl;
+    }
+    if (in->kind == INST_TELESCOPE && o->kind != DSO_PLANETARY && size < 1.5) spare -= 0.7;
+    return spare;
+}
+
 static void deep_sky(const EpPlan *p, PlReport *r)
 {
     int idx[PL_MAX_SAMPLES], n = 0;
@@ -260,28 +355,45 @@ static void deep_sky(const EpPlan *p, PlReport *r)
         double ne = nelm[bk], lim = op_limiting_mag(ap, ne);
         if (lim > best_limit) { best_limit = lim; best_nelm = ne; }
         if (isnan(o->mag)) continue;
-        /* lo extendido se ve bien por encima del límite estelar; el brillo superficial bajo lo hace más difícil */
-        double margin = o->kind == DSO_PLANETARY ? 2.5 : (o->kind == DSO_NEBULA || o->kind == DSO_GALAXY) ? 3.5 : 3.0;
-        double spare = (lim - margin) - o->mag, sb = cat_dso_surface(o);
-        if (!isnan(sb) && o->kind != DSO_OPEN_CLUSTER && o->kind != DSO_PLANETARY) {
-            double sbl = 12.2 + 0.6 * (ne - 5.0) + 1.2 * log10(ap / 80.0);
-            if (sb > sbl + 1.5) continue;
-            if (sb > sbl) spare -= sb - sbl;
+        /* con cada instrumento: el principal con el criterio de Star Planner, los demás con el suyo */
+        double best_spare = -99, main_spare = -99;
+        unsigned mask = 0;
+        signed char diff[PL_MAX_INST];
+        for (int j = 0; j < r->ninst; j++) {
+            double sp = dso_spare(o, &r->inst[j], j == r->main_inst ? ap : r->inst[j].aperture, ne);
+            diff[j] = sp < 0 ? -1 : sp >= 2.0 ? 0 : sp >= 1.0 ? 1 : 2;
+            if (sp >= 0) mask |= 1u << j;
+            if (sp > best_spare) best_spare = sp;
+            if (j == r->main_inst) main_spare = sp;
         }
-        if (o->kind != DSO_PLANETARY && (isnan(o->maj) ? 5.0 : o->maj) < 1.5) spare -= 0.7;
-        if (spare < 0) continue;
+        if (!mask) continue;
+        double spare = main_spare >= 0 ? main_spare : best_spare;
         double famous = (o->messier[0] ? 2.5 : 0) + (o->caldwell[0] ? 1.5 : 0) + (o->common[0] ? 1.0 : 0);
         int kk = o->kind == DSO_PLANETARY ? DSO_NEBULA : o->kind;   /* las planetarias van con las nebulosas */
         if (nk[kk] >= 1200) continue;
         Scored *s = &by_kind[kk][nk[kk]++];
         memset(s, 0, sizeof *s);
-        s->score = famous + spare * 0.8 + (bh - 25) / 20.0;
+        s->score = famous + spare * 0.8 + (bh - 25) / 20.0 - (main_spare < 0 ? 1.5 : 0);
         s->h.o = o;
         s->h.jd = r->t[step[bk]];
         s->h.alt = bh;
         s->h.az = baz;
-        s->h.difficulty = spare >= 2.0 ? 0 : spare >= 1.0 ? 1 : 2;
-        s->h.has_combo = field_combo(combos, nc, (isnan(o->maj) ? 5.0 : o->maj) / 60.0, o->kind, &s->h.combo);
+        s->h.difficulty = best_spare >= 2.0 ? 0 : best_spare >= 1.0 ? 1 : 2;
+        if (main_spare >= 0) s->h.difficulty = main_spare >= 2.0 ? 0 : main_spare >= 1.0 ? 1 : 2;
+        s->h.has_combo = main_spare >= 0 &&
+                         field_combo(combos, nc, (isnan(o->maj) ? 5.0 : o->maj) / 60.0, o->kind, &s->h.combo);
+        s->h.mask = mask;
+        memcpy(s->h.diff, diff, sizeof diff);
+        for (int j = 0; j < r->ninst; j++) {
+            const PlInst *in = &r->inst[j];
+            if (in->kind != INST_TELESCOPE || !(mask & (1u << j))) continue;
+            OpCombo lc[OP_MAX_COMBOS];
+            int nl = 0;
+            for (int k = 0; k < in->ncombos; k++)
+                if (in->combos[k].mag <= in->aperture * 1.6) lc[nl++] = in->combos[k];
+            if (field_combo(lc, nl, (isnan(o->maj) ? 5.0 : o->maj) / 60.0, o->kind, &s->h.icombo[j]))
+                s->h.has_icombo |= 1u << j;
+        }
     }
     static const DsoKind ORDER[4] = { DSO_OPEN_CLUSTER, DSO_GLOBULAR, DSO_NEBULA, DSO_GALAXY };
     static const CardKind CARD[4] = { CARD_OPEN_CLUSTERS, CARD_GLOBULARS, CARD_NEBULAE, CARD_GALAXIES };
@@ -299,6 +411,11 @@ static void deep_sky(const EpPlan *p, PlReport *r)
             if (!dup) l->item[l->n++] = *h;
         }
         if (!l->n) continue;
+        for (int i = 0; i < l->n; i++) {
+            PlDso *h = &l->item[i];
+            fixed_window(r, h->o->ra, h->o->dec, 25, -15, h->jd, &h->from, &h->to);
+            if (isnan(h->from)) h->from = h->to = h->jd;
+        }
         qsort(l->item, l->n, sizeof l->item[0], by_time);
         l->limit = best_limit;
         l->nelm = best_nelm;
@@ -330,6 +447,22 @@ static int by_dtime(const void *a, const void *b)
 {
     double x = ((const PlDoubleHit *)a)->jd, y = ((const PlDoubleHit *)b)->jd;
     return x < y ? -1 : x > y;
+}
+
+/* Si un par se separa con un instrumento que no es el principal (el principal sigue el criterio de Star Planner). */
+static int double_splits(const CatDouble *d, const PlInst *in, double seeing, double nelm)
+{
+    double dm = fabs(d->mag_b - d->mag_a), k = 1.0 + 0.25 * fmax(0, dm - 1.0);
+    if (in->kind == INST_EYE) return d->sep >= 60 * k && d->mag_b <= nelm - 0.3;
+    double lim = op_limiting_mag(in->aperture, nelm) - 1.0;
+    if (d->mag_b > lim) return 0;
+    double res = fmax(op_dawes(in->aperture) * k, seeing > 0 ? seeing : 0);
+    if (d->sep < res * 0.85) return 0;
+    if (in->kind == INST_BINOCULARS) return in->mag * 1.25 >= 480.0 / d->sep;
+    double max_useful = op_max_useful(in->aperture) * 1.1;
+    for (int i = 0; i < in->ncombos; i++)
+        if (in->combos[i].mag <= max_useful && in->combos[i].mag >= 480.0 / d->sep * 0.8) return 1;
+    return 0;
 }
 
 static void doubles(const EpPlan *p, PlReport *r)
@@ -388,6 +521,11 @@ static void doubles(const EpPlan *p, PlReport *r)
         else if (d->sep < x->limit * 1.3) x->split = SPLIT_HARD;
         else if (d->sep < x->limit * 2.5 || (!isnan(used) && used < x->min_mag)) x->split = SPLIT_GOOD;
         else x->split = SPLIT_EASY;
+        for (int j = 0; j < r->ninst; j++) {
+            if (j == r->main_inst) { if (x->split != SPLIT_NO) x->mask |= 1u << j; }
+            else if (double_splits(d, &r->inst[j], p->seeing, r->nelm)) x->mask |= 1u << j;
+        }
+        if (x->split == SPLIT_NO && x->mask) x->split = SPLIT_GOOD;   /* otro instrumento la separa */
     }
     if (!nh) return;
     static PlDoubleHit close[128], easy[128], no[128];
@@ -407,6 +545,11 @@ static void doubles(const EpPlan *p, PlReport *r)
     qsort(o->item, o->n, sizeof o->item[0], by_dtime);
     for (int i = 0; i < nn && i < 3; i++) o->item[o->n++] = no[i];
     if (!o->n) return;
+    for (int i = 0; i < o->n; i++) {
+        PlDoubleHit *h = &o->item[i];
+        fixed_window(r, h->d->ra, h->d->dec, 20, -6, h->jd, &h->from, &h->to);
+        if (isnan(h->from)) h->from = h->to = h->jd;
+    }
     o->dawes = dawes;
     o->seeing = p->seeing > 0 ? p->seeing : NAN;
     r->has_doubles = 1;
@@ -458,13 +601,28 @@ static void comets(const EpPlan *p, PlReport *r)
             if (h > bh) { bh = h; baz = az; bt = r->t[step[k]]; }
         }
         if (bh < 12) continue;
-        hits[nh++] = (PlCometHit){ s, bt, bh, baz };
+        PlCometHit *ch = &hits[nh++];
+        memset(ch, 0, sizeof *ch);
+        ch->s = s;
+        ch->jd = bt;
+        ch->alt = bh;
+        ch->az = baz;
+        for (int j = 0; j < r->ninst; j++) {
+            const PlInst *in = &r->inst[j];
+            double lj = in->kind == INST_EYE ? plan_nelm(p) - 1.0 : fmin(12.0, op_limiting_mag(in->aperture, plan_nelm(p)) - 1.5);
+            if (s.mag <= lj) ch->mask |= 1u << j;
+        }
     }
     if (!nh) return;
     qsort(hits, nh, sizeof *hits, by_cmag);
     PlComets *o = &r->comets;
     o->n = nh < 10 ? nh : 10;
     memcpy(o->item, hits, o->n * sizeof *hits);
+    for (int i = 0; i < o->n; i++) {
+        PlCometHit *h = &o->item[i];
+        fixed_window(r, h->s.ra, h->s.dec, 15, -12, h->jd, &h->from, &h->to);
+        if (isnan(h->from)) h->from = h->to = h->jd;
+    }
     qsort(o->item, o->n, sizeof *hits, by_ctime);
     o->limit = limit;
     r->has_comets = 1;
@@ -508,6 +666,126 @@ static void phenomena(PlReport *r, double day_start)
     }
 }
 
+/* ------------------------------------------------------------------ los objetos de las vistas */
+static void add_obj(PlReport *r, PlCat cat, int card, int item, double from, double to, double best, unsigned mask,
+                    int diff)
+{
+    if (r->nobj >= (int)(sizeof r->obj / sizeof r->obj[0])) return;
+    if (isnan(from) || isnan(to)) from = to = best;
+    r->obj[r->nobj++] = (PlObject){ cat, card, item, fmin(from, to), fmax(from, to), best, mask, diff };
+}
+
+static int by_obj(const void *a, const void *b)
+{
+    const PlObject *x = a, *y = b;
+    if (x->best != y->best) return x->best < y->best ? -1 : 1;
+    return x->cat - y->cat;
+}
+
+static void build_objects(PlReport *r)
+{
+    unsigned all = (1u << r->ninst) - 1, optics = all & ~1u, scopes = 0;
+    for (int j = 0; j < r->ninst; j++)
+        if (r->inst[j].kind == INST_TELESCOPE) scopes |= 1u << j;
+    r->nobj = 0;
+    for (int ci = 0; ci < r->ncards; ci++) {
+        const PlCard *c = &r->card[ci];
+        switch (c->kind) {
+        case CARD_MOON: {
+            int bi = 0;
+            for (int i = 0; i < r->nsamples; i++)
+                if (fabs(r->t[i] - r->moon.jd) < fabs(r->t[bi] - r->moon.jd)) bi = i;
+            double from, to;
+            window_around(r, bi, r->moon_alt, fmax(5, r->moon_alt[bi] - 15), 0, &from, &to);
+            add_obj(r, CAT_MOON, ci, -1, from, to, c->jd, all, -1);
+            break;
+        }
+        case CARD_CLAIR: add_obj(r, CAT_EVENT, ci, -1, c->jd - 1.0 / 24, c->jd + 1.0 / 24, c->jd, optics, -1); break;
+        case CARD_PLANET: {
+            const PlPlanet *pl = &r->planet[c->index];
+            /* en las vistas, su mejor parte: a menos de 12° de su altura más alta en el horario (todo, en detalle) */
+            double alt[PL_MAX_SAMPLES], from = pl->vis_from, to = pl->vis_to;
+            int bi = -1, inner = pl->body == EP_MERCURY || pl->body == EP_VENUS;
+            for (int i = 0; i < r->nsamples; i++) {
+                alt[i] = (r->t[i] < pl->vis_from - 1e-6 || r->t[i] > pl->vis_to + 1e-6) ? -90
+                                                                                          : ep_altitude(pl->body, r->t[i], &r->site);
+                if (bi < 0 || alt[i] > alt[bi]) bi = i;
+            }
+            if (bi >= 0) window_around(r, bi, alt, fmax(inner ? 3 : 8, alt[bi] - 12), inner ? -2 : -5, &from, &to);
+            add_obj(r, CAT_PLANET, ci, -1, from, to, pl->jd, pl->mask, -1);
+            for (int i = 0; i < pl->ngrs; i++)
+                add_obj(r, CAT_EVENT, ci, PL_GRS + i, pl->grs[i], pl->grs[i], pl->grs[i], scopes, -1);
+            for (int i = 0; i < pl->njev; i++)
+                add_obj(r, CAT_EVENT, ci, i, pl->jev[i].jd, pl->jev[i].jd, pl->jev[i].jd, scopes, -1);
+            break;
+        }
+        case CARD_SUN: add_obj(r, CAT_SUN, ci, -1, r->sun.from, r->sun.to, r->sun.best, scopes, -1); break;   /* con filtro */
+        case CARD_OPEN_CLUSTERS:
+        case CARD_GLOBULARS:
+        case CARD_NEBULAE:
+        case CARD_GALAXIES: {
+            const PlDsoList *l = &r->dso[c->index];
+            PlCat cat = l->kind == DSO_OPEN_CLUSTER ? CAT_OPEN : l->kind == DSO_GLOBULAR ? CAT_GLOBULAR
+                        : l->kind == DSO_GALAXY ? CAT_GALAXY : CAT_NEBULA;
+            for (int i = 0; i < l->n; i++)
+                add_obj(r, cat, ci, i, l->item[i].from, l->item[i].to, l->item[i].jd, l->item[i].mask, l->item[i].difficulty);
+            break;
+        }
+        case CARD_DOUBLES:
+            for (int i = 0; i < r->doubles.n; i++) {
+                const PlDoubleHit *h = &r->doubles.item[i];
+                if (!h->mask) continue;
+                add_obj(r, CAT_DOUBLE, ci, i, h->from, h->to, h->jd, h->mask,
+                        h->split == SPLIT_EASY ? 0 : h->split == SPLIT_GOOD ? 1 : 2);
+            }
+            break;
+        case CARD_COMETS:
+            for (int i = 0; i < r->comets.n; i++) {
+                const PlCometHit *h = &r->comets.item[i];
+                add_obj(r, CAT_COMET, ci, i, h->from, h->to, h->jd, h->mask, -1);
+            }
+            break;
+        case CARD_METEORS: {
+            const PhenShower *m = &r->showers[c->index];
+            double from, to;
+            fixed_window(r, m->ra, m->dec, 15, -12, m->best, &from, &to);
+            add_obj(r, CAT_METEOR, ci, -1, from, to, m->best, 1u, -1);
+            break;
+        }
+        case CARD_CONJUNCTION: add_obj(r, CAT_EVENT, ci, -1, c->jd, c->jd, c->jd, all & 3u, -1); break;
+        case CARD_LUNAR_ECLIPSE: {
+            const LunEclipse *e = &r->lecl.e;
+            add_obj(r, CAT_EVENT, ci, -1, isnan(e->p1) ? e->max : e->p1, isnan(e->p4) ? e->max : e->p4, e->max, all, -1);
+            break;
+        }
+        case CARD_SOLAR_ECLIPSE: {
+            const SolLocal *l = &r->secl.l;
+            add_obj(r, CAT_EVENT, ci, -1, l->c1.ok ? l->c1.jd : l->max.jd, l->c4.ok ? l->c4.jd : l->max.jd, l->max.jd, all, -1);
+            break;
+        }
+        default: add_obj(r, CAT_EVENT, ci, -1, c->jd, c->jd, c->jd, 0, -1); break;
+        }
+    }
+    qsort(r->obj, r->nobj, sizeof r->obj[0], by_obj);
+}
+
+const char *planner_cat_name(PlCat c)
+{
+    switch (c) {
+    case CAT_MOON: return N_("La Luna");
+    case CAT_PLANET: return N_("Planetas");
+    case CAT_SUN: return N_("El Sol");
+    case CAT_OPEN: return N_("Cúmulos abiertos");
+    case CAT_GLOBULAR: return N_("Cúmulos globulares");
+    case CAT_NEBULA: return N_("Nebulosas");
+    case CAT_GALAXY: return N_("Galaxias");
+    case CAT_DOUBLE: return N_("Estrellas dobles");
+    case CAT_COMET: return N_("Cometas");
+    case CAT_METEOR: return N_("Meteoros");
+    default: return N_("Fenómenos");
+    }
+}
+
 /* ------------------------------------------------------------------ todo */
 static int by_card(const void *a, const void *b)
 {
@@ -524,10 +802,14 @@ void planner_build(const EpPlan *p, PlReport *r)
     if (r->to - r->from > 2) r->to = r->from + 2;
     r->instrument = plan_instrument(p);
     r->scope = r->instrument && !strcmp(r->instrument->kind, "telescope") ? r->instrument : NULL;
-    /* entre varios telescopios, el de mayor abertura (como Star Planner) */
+    /* entre varios telescopios, el de mayor abertura (como Star Planner); entre binoculares solos, los mayores */
     for (int i = 0; i < p->ngear; i++)
         if (!strcmp(p->gear[i].kind, "telescope") && (!r->scope || p->gear[i].aperture > r->scope->aperture))
             r->scope = r->instrument = &p->gear[i];
+    if (!r->scope)
+        for (int i = 0; i < p->ngear; i++)
+            if (!strcmp(p->gear[i].kind, "binoculars") && (!r->instrument || p->gear[i].aperture > r->instrument->aperture))
+                r->instrument = &p->gear[i];
     r->nelm = plan_nelm(p);
     /* cada 10 min, con el final del horario incluido (por índice: sumar pasos acumula error) */
     int ns = (int)floor((r->to - r->from) / STEP + 1e-6) + 1;
@@ -539,6 +821,8 @@ void planner_build(const EpPlan *p, PlReport *r)
         r->sun_alt[i] = ep_altitude(EP_SUN, t, &r->site);
         r->moon_alt[i] = ep_altitude(EP_MOON, t, &r->site);
     }
+    for (int i = 0; i < r->nsamples; i++) ep_frame(r->t[i], &r->site, &frame[i]);
+    setup_instruments(p, r);
     EpMoonPhase mp;
     ep_moon_phase((r->from + r->to) / 2, &mp);
     moon_fraction_mid = mp.fraction;
@@ -571,6 +855,7 @@ void planner_build(const EpPlan *p, PlReport *r)
     }
     if (p->topics & TOPIC_PHENOMENA) phenomena(r, day_start);
     qsort(r->card, r->ncards, sizeof r->card[0], by_card);
+    build_objects(r);
 }
 
 const char *planner_card_name(CardKind k)

@@ -38,8 +38,8 @@ void plan_init(EpPlan *p)
     /* antes de las 8 de la mañana, la noche que empezó ayer */
     if (lt.tm_hour < 8) { t -= 86400; localtime_r(&t, &lt); }
     strftime(p->date, sizeof p->date, "%Y-%m-%d", &lt);
-    snprintf(p->start, sizeof p->start, "21:00");
-    snprintf(p->end, sizeof p->end, "02:00");
+    snprintf(p->start, sizeof p->start, "19:00");
+    snprintf(p->end, sizeof p->end, "05:00");
     p->sky = PLAN_SKY_SUBURBAN;
     p->seeing = NAN;
     p->topics = TOPIC_ALL;
