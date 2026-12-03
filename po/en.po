@@ -786,12 +786,8 @@ msgid "Planetas"
 msgstr "Planets"
 
 #: src/app.c:623
-msgid ""
-"Los eclipses para tu sitio y las noches de observación que planifiques: "
-"crepúsculos, la Luna y los planetas."
-msgstr ""
-"The eclipses for your site and the observing nights you plan: twilight, the "
-"Moon and the planets."
+msgid "Efemérides, eclipses, ocultaciones y planificación de noches de observación"
+msgstr "Ephemerides, eclipses, occultations and observing-night planning"
 
 #: src/app.c:626
 msgid "Leyendo la Luna (ELP/MPP02), los planetas (VSOP87) y los eclipses…"

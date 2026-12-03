@@ -620,7 +620,7 @@ int main(int argc, char **argv)
     }
     app_apply_theme(a);
     const SplashText st = { "Ephemerides", "The night ahead, computed",
-        N_("Los eclipses para tu sitio y las noches de observación que planifiques: crepúsculos, la Luna y los planetas."),
+        N_("Efemérides, eclipses, ocultaciones y planificación de noches de observación"),
         EP_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.2, _("Leyendo la Luna (ELP/MPP02), los planetas (VSOP87) y los eclipses…"));
