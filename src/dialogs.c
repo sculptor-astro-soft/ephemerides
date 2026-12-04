@@ -1,5 +1,6 @@
 /* Ephemerides — diálogos: mensajes, preferencias (sitio, hora local, idioma, tema), teclas y acerca de.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "about.h"
 #include "app.h"
 #include "mapview.h"
 #include "i18n.h"
@@ -295,16 +296,13 @@ void ep_keys_dialog(App *a)
 
 void ep_about_dialog(App *a)
 {
-    ep_message(a, GTK_MESSAGE_INFO,
-               _("Ephemerides %s\nThe night ahead, computed\n\n"
-               "Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que planifiques: crepúsculos, la "
-               "Luna y los planetas; más adelante, el cielo profundo, las dobles, los meteoros, las ocultaciones y las "
-               "efemérides planetarias de precisión.\n\n"
-               "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
-               "La Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A (Bretagnon y Francou), con "
-               "precesión, nutación, aberración y tiempo de luz. Libración, anillos de Saturno y lunas de Júpiter "
-               "según J. Meeus, Astronomical Algorithms.\n"
-               "Eclipses de Sol con los elementos besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth.\n"
-               "Une Star Planner y Ephem Calc de Android."),
-               EP_VERSION);
+    const AboutText t = { "ephemerides", "Ephemerides", EP_VERSION,
+        "Ephemerides, eclipses, occultations and observing-night planning",
+        _("Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que planifiques: "
+                 "crepúsculos, la Luna y los planetas. Une Star Planner y Ephem Calc de Android.\n"
+                 "\n"
+                 "La Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A (Bretagnon y Francou). "
+                 "Libración, anillos de Saturno y lunas de Júpiter según J. Meeus, Astronomical Algorithms. Eclipses "
+                 "de Sol con los elementos besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth.") };
+    about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
 }

@@ -3109,3 +3109,42 @@ msgstr "Iniciando…"
 #: src/splash.c:234
 msgid "Listo."
 msgstr "Pronto."
+
+#: src/about.c
+#, c-format
+msgid "Acerca de %s"
+msgstr "Sobre %s"
+
+#: src/about.c
+#, c-format
+msgid "versión %s"
+msgstr "versão %s"
+
+#: src/about.c
+msgid "Desarrollo"
+msgstr "Desenvolvimento"
+
+#: src/about.c
+msgid "Código fuente"
+msgstr "Código-fonte"
+
+#: src/about.c
+msgid "Apoyá el desarrollo"
+msgstr "Apoie o desenvolvimento"
+
+#: src/about.c
+msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr "É software livre (GPL v3 ou posterior): gratuito, e continuará sendo. Se for útil para você, pode apoiar o desenvolvimento com uma contribuição voluntária."
+
+#: src/about.c
+msgid "Contribuir con PayPal"
+msgstr "Contribuir com PayPal"
+
+#: src/about.c
+#, c-format
+msgid "Los programas de %s"
+msgstr "Os programas de %s"
+
+#: src/about.c
+msgid "Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que planifiques: crepúsculos, la Luna y los planetas. Une Star Planner y Ephem Calc de Android.\n\nLa Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A (Bretagnon y Francou). Libración, anillos de Saturno y lunas de Júpiter según J. Meeus, Astronomical Algorithms. Eclipses de Sol con los elementos besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth."
+msgstr "Os eclipses do Sol e da Lua para o seu local, e as noites de observação que você planejar: crepúsculos, a Lua e os planetas. Reúne o Star Planner e o Ephem Calc do Android.\n\nA Lua do ELP/MPP02 (Chapront e Francou) e os planetas do VSOP87A (Bretagnon e Francou). Libração, anéis de Saturno e luas de Júpiter segundo J. Meeus, Astronomical Algorithms. Eclipses do Sol com os elementos besselianos de Fred Espenak (NASA GSFC). Mapas do Natural Earth."
