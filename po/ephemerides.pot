@@ -2981,3 +2981,42 @@ msgstr ""
 #: src/splash.c:234
 msgid "Listo."
 msgstr ""
+
+#: src/about.c
+#, c-format
+msgid "Acerca de %s"
+msgstr ""
+
+#: src/about.c
+#, c-format
+msgid "versión %s"
+msgstr ""
+
+#: src/about.c
+msgid "Desarrollo"
+msgstr ""
+
+#: src/about.c
+msgid "Código fuente"
+msgstr ""
+
+#: src/about.c
+msgid "Apoyá el desarrollo"
+msgstr ""
+
+#: src/about.c
+msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr ""
+
+#: src/about.c
+msgid "Contribuir con PayPal"
+msgstr ""
+
+#: src/about.c
+#, c-format
+msgid "Los programas de %s"
+msgstr ""
+
+#: src/about.c
+msgid "Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que planifiques: crepúsculos, la Luna y los planetas. Une Star Planner y Ephem Calc de Android.\n\nLa Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A (Bretagnon y Francou). Libración, anillos de Saturno y lunas de Júpiter según J. Meeus, Astronomical Algorithms. Eclipses de Sol con los elementos besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth."
+msgstr ""
