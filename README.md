@@ -133,7 +133,7 @@ make asan       # las mismas con AddressSanitizer y UBSan
 make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
 ```
 
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99 y zlib.
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`), zlib y un compilador de C99.
 `curl` (o `wget`) baja los datos que cambian seguido.
 
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
@@ -221,6 +221,8 @@ El **perfil compartido** tiene el mismo formato que el `sculptor_profile.json` d
 en `core/profile.h`. Las apps de escritorio de la familia lo leen y lo guardan entero, conservando las claves que no
 conocen.
 
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
+
 ## Créditos
 
 - La Luna: ELP/MPP02, J. Chapront y G. Francou (2003), *A&A* 404, 735, según la versión en C++ de Yuk Tung Liu.
@@ -239,6 +241,7 @@ conocen.
   `src/app_icon_img.h`, el ícono de la ventana (el dibujo del medallón sin el anillo, `art/icon/`, se rehace con
   `make icon`), que `make install` pone en el tema hicolor como `ephemerides`;
   `src/sculptor_icons.*`, la barra de herramientas.
+- El perfil compartido, `core/profile`, nació en Ephemerides; `core/json` viene de Uranographia.
 
 ## Autor
 
@@ -249,3 +252,6 @@ Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas
 ## Licencia
 
 GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
+
+Los datos de terceros conservan su licencia: OpenNGC (CC BY-SA 4.0), los pronósticos de Open-Meteo (CC BY 4.0) y
+Natural Earth (dominio público).
