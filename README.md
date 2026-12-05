@@ -2,24 +2,19 @@
 
 *The night ahead, computed*
 
-**Ephemerides** es la app de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) para las efemérides en el
-escritorio Unix. Funciona como Ephem Calc de Android: dado el sitio, lo único que calcula de entrada son **los eclipses
-de Sol y de Luna**; todo lo demás lo **genera el usuario** con **Nuevo**: una noche de observación planificada (lo que
-era Star Planner), y más adelante las efemérides de precisión y planetarias. Lo generado queda en la barra de la
-izquierda, «Mis efemérides». Junta dos apps Android de la familia, **Star Planner** y **Ephem Calc**. El nombre viene
-de los anuarios astronómicos con las posiciones y los eventos del año. No es una app para usar en el telescopio: no
-tiene visión nocturna.
+**Ephemerides** es la app de las efemérides para el escritorio (Linux y otros Unix). Funciona como Ephem Calc de
+Android: dado el sitio, lo único que calcula de entrada son **los eclipses de Sol y de Luna**; todo lo demás lo
+**genera el usuario** con **Nuevo**: una noche de observación planificada (lo que era Star Planner), y más adelante
+las efemérides de precisión y planetarias. Lo generado queda en la barra de la izquierda, «Mis efemérides». El nombre
+viene de los anuarios astronómicos con las posiciones y los eventos del año. No es una app para usar en el
+telescopio: no tiene visión nocturna.
 
-Es parte de la familia de escritorio, junto con
-[Uranographia](https://github.com/sculptor-astro-soft/uranographia) (mapas estelares),
-[Photometria](https://github.com/sculptor-astro-soft/photometria) (procesamiento y fotometría),
-[Astrographia](https://github.com/sculptor-astro-soft/astrographia) (astrometría),
-[Heliographia](https://github.com/sculptor-astro-soft/heliographia) (manchas solares) y
-[Selenographia](https://github.com/sculptor-astro-soft/selenographia) (la Luna). Está pensada para aficionados y para
-estudiantes de liceo y de los primeros años de facultad.
+Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
+Soft, que reúne los programas de escritorio. Junta dos apps Android de la familia, **Star Planner** y **Ephem Calc**.
+Está pensada para aficionados y para estudiantes de liceo y de los primeros años de facultad. Está escrita en C con
+GTK2 y Cairo, sin otras dependencias que zlib (para los `.starplan`).
 
-Está escrita en C con GTK2 y Cairo, sin otras dependencias que zlib (para los `.starplan`). Compila en Slackware 15.0
-(también de 32 bits) y en cualquier Linux o BSD con GTK 2.24.
+**Página oficial:** [sculptor-astro.net/escritorio/ephemerides.html](https://sculptor-astro.net/escritorio/ephemerides.html)
 
 ![Ephemerides 0.1: Inicio con los eclipses desde Montevideo](docs/captura.png)
 
@@ -116,7 +111,61 @@ contactos dentro del minuto y los crepúsculos y la Luna dentro de 1.5 min; las 
 cúmulos y nebulosas, los planetas, los fenómenos de las lunas de Júpiter al minuto, la lluvia) coinciden con las de
 Star Planner. La Luna nueva y el solsticio de los ejemplos 49.a y 27.a de Meeus salen a pocos segundos.
 
-## Línea de comandos
+## Instalar
+
+### Con la suite
+
+Ephemerides se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh ephemerides          # solo Ephemerides; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`), zlib y un compilador de C99.
+`curl` (o `wget`) baja los datos que cambian seguido.
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl zlib1g-dev
+git clone https://github.com/sculptor-astro-soft/ephemerides.git
+cd ephemerides
+make
+make test
+sudo make install          # o ./ephemerides sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl zlib-devel`
+
+**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+Makefile usa `$(shell …)`).
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C y zlib.
+
+## Uso
+
+### Línea de comandos
 
 ```
 ephemerides --eclipses                   # los eclipses de los próximos 3 años desde el sitio de Preferencias
@@ -131,7 +180,7 @@ La fecha es la de la tarde en que empieza la noche, en hora local. `--site LAT,L
 sitio de Preferencias; `--tz HORAS` fija la diferencia con UTC (si no, la del sistema); `--data DIR` usa otra carpeta de
 datos. Lo que se escribe en archivos (los planes, los `.starplan`) no se traduce.
 
-## Datos
+## Datos y archivos
 
 **Lo que cambia poco viene incluido** y se renueva en el repositorio cada tanto. **Lo que cambia seguido se baja**:
 al iniciar, si la copia en uso venció (se puede apagar), o cuando se pide. Cualquier conjunto se puede **cargar desde un
@@ -172,43 +221,7 @@ El **perfil compartido** tiene el mismo formato que el `sculptor_profile.json` d
 en `core/profile.h`. Las apps de escritorio de la familia lo leen y lo guardan entero, conservando las claves que no
 conocen.
 
-## Compilar
-
-```
-make            # programa
-make test       # pruebas del núcleo, sin GTK
-make asan       # las mismas con AddressSanitizer y UBSan
-make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
-```
-
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
-Hay un SlackBuild en `slackware/`.
-
-### Debian y Ubuntu
-
-GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
-los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig), `gettext`, que
-compila las traducciones, y `curl`, que baja los datos que cambian seguido:
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext curl git
-git clone https://github.com/sculptor-astro-soft/ephemerides.git
-cd ephemerides
-make
-make test
-sudo make install          # o ./ephemerides sin instalar
-```
-
-Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
-
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext curl git`.
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
 ## Créditos
 
@@ -228,7 +241,17 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel g
   `src/app_icon_img.h`, el ícono de la ventana (el dibujo del medallón sin el anillo, `art/icon/`, se rehace con
   `make icon`), que `make install` pone en el tema hicolor como `ephemerides`;
   `src/sculptor_icons.*`, la barra de herramientas.
+- El perfil compartido, `core/profile`, nació en Ephemerides; `core/json` viene de Uranographia.
+
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
 
 ## Licencia
 
-GNU General Public License, versión 3 o posterior. © 2026 Sculptor Astro Soft.
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
+
+Los datos de terceros conservan su licencia: OpenNGC (CC BY-SA 4.0), los pronósticos de Open-Meteo (CC BY 4.0) y
+Natural Earth (dominio público).
