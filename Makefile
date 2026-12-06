@@ -111,11 +111,11 @@ install: $(APP) $(MO)
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
 	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/ephemerides/
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
+# Lo instalado, sin tocar los archivos del usuario (para eso, ./uninstall.sh)
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/ephemerides.desktop
-	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/ephemerides.mo; done
-	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/ephemerides
+	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-user-files
 
 clean:
 	rm -rf locale
