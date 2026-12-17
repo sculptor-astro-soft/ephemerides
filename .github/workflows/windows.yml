@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: observatorium/windows/build/i686/root
-          key: pila-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+          key: win7-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
 
       - name: Compilar la pila GTK2 (solo si cambió)
         if: steps.pila.outputs.cache-hit != 'true'
@@ -66,7 +66,7 @@ jobs:
           mkdir -p dist
           cp observatorium/windows/build/i686/ephemerides-win7-i686.zip dist/
           makensis -V2 -DSRC="$GITHUB_WORKSPACE/observatorium/windows/build/i686/ephemerides-win7-i686" \
-            -DVERSION="$VERSION+$SHORT" -DOUT="$GITHUB_WORKSPACE/dist/ephemerides-setup.exe" \
+            -DVERSION="$VERSION+$SHORT" -DOUT="$GITHUB_WORKSPACE/dist/ephemerides-win7-setup.exe" \
             ephemerides/windows/installer.nsi
           ls -la dist
 
@@ -86,9 +86,9 @@ jobs:
           cat > ../notas.md <<EOF
           Ephemerides $VERSION para **Windows 7 en adelante** (32 bits; anda también en Windows de 64), armado de \`main\` en el commit $SHORT. Se rehace solo con cada cambio en \`main\`.
 
-          - **\`ephemerides-setup.exe\`**: el instalador. Pone el programa en *Program Files\\Sculptor Observatorium\\Ephemerides*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio, y se desinstala desde *Agregar o quitar programas* (pregunta si borra también tus archivos de \`%LOCALAPPDATA%\\ephemerides\`; por omisión, no).
+          - **\`ephemerides-win7-setup.exe\`**: el instalador. Pone el programa en *Program Files\\Sculptor Observatorium\\Ephemerides*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio, y se desinstala desde *Agregar o quitar programas* (pregunta si borra también tus archivos de \`%LOCALAPPDATA%\\ephemerides\`; por omisión, no).
           - **\`ephemerides-win7-i686.zip\`**: la versión portable. Se descomprime en cualquier carpeta y se abre \`bin\\ephemerides.exe\`; no instala nada.
           EOF
           gh release delete windows --cleanup-tag --yes 2>/dev/null || true
-          gh release create windows ../dist/ephemerides-setup.exe ../dist/ephemerides-win7-i686.zip \
+          gh release create windows ../dist/ephemerides-win7-setup.exe ../dist/ephemerides-win7-i686.zip \
             --target "$GITHUB_SHA" --prerelease --title "Ephemerides para Windows ($SHORT)" --notes-file ../notas.md

@@ -132,7 +132,7 @@ Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un 
 que se arman solos con cada cambio en `main`. Están en la versión
 [«windows»](https://github.com/sculptor-astro-soft/ephemerides/releases/tag/windows) del repositorio:
 
-- **`ephemerides-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor Observatorium\Ephemerides*,
+- **`ephemerides-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor Observatorium\Ephemerides*,
   con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en el escritorio).
 - **`ephemerides-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
   `bin\ephemerides.exe`; no instala nada. `pruebas.cmd` corre las pruebas del núcleo.
@@ -151,8 +151,8 @@ sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf 
                  autopoint pkg-config zip nsis libglib2.0-dev-bin && pip install meson ninja
 sh ../observatorium/windows/build-deps.sh                       # la pila, una sola vez (unos 10 minutos)
 sh ../observatorium/windows/make-app.sh ephemerides "$PWD"      # el zip
-makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" -DOUT="$PWD/ephemerides-setup.exe" \
-         windows/installer.nsi
+makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" \
+         -DOUT="$PWD/ephemerides-win7-setup.exe" windows/installer.nsi   # el instalador
 ```
 
 ### Compilar desde el código

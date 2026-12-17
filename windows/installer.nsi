@@ -1,7 +1,7 @@
 ; windows/installer.nsi — el instalador de Ephemerides para Windows 7 en adelante (NSIS 3, se arma en Linux).
 ; © 2026 Santiago Roland, Sculptor Astro Soft. GNU General Public License, versión 3 o posterior.
 ;
-;   makensis -DSRC=<carpeta del zip de make-app.sh> -DVERSION=0.1-dev -DOUT=ephemerides-setup.exe windows/installer.nsi
+;   makensis -DSRC=<carpeta del zip de make-app.sh> -DVERSION=0.1-dev -DOUT=ephemerides-win7-setup.exe windows/installer.nsi
 ;
 ; (el ícono sale de art/icon/ephemerides.ico; otro con -DICON=)
 ;
@@ -22,14 +22,14 @@ Unicode true
   !define ICON "../art/icon/ephemerides.ico"   ; makensis trabaja desde la carpeta del script
 !endif
 !ifndef OUT
-  !define OUT "ephemerides-setup.exe"
+  !define OUT "ephemerides-win7-setup.exe"
 !endif
 
 !define APP     "ephemerides"
 !define NAME    "Ephemerides"
 !define SUITE   "Sculptor Observatorium"
 !define VENDOR  "Sculptor Astro Soft"
-!define UNKEY   "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sculptor ${NAME}"
+!define UNKEY   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SUITE} ${NAME}"   ; la misma clave que usaría el instalador de la suite
 
 Name "${NAME}"
 Caption "${NAME} ${VERSION} — ${SUITE}"
