@@ -18,6 +18,11 @@ CFLAGS    += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
 CPPFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
 LDLIBS    += -lz -lm
 
+# FreeBSD y los otros BSD: gettext está en los paquetes (LOCALBASE), no en el sistema
+include tools/sas-bsd.mk
+CFLAGS  += $(SAS_CPPFLAGS)
+LDLIBS  += $(SAS_LIBS)
+
 # zlib (los .starplan son ZIP): la usan también las pruebas.
 ifneq ($(filter clean pot,$(or $(MAKECMDGOALS),all)),$(or $(MAKECMDGOALS),all))
 ifneq ($(shell printf '\043include <zlib.h>\n' | $(CC) -E - >/dev/null 2>&1 && echo si),si)
@@ -29,10 +34,10 @@ endif
 # «glib.h: No such file or directory». Se avisa antes, solo si se compila el programa (las pruebas no usan GTK).
 ifneq ($(if $(MAKECMDGOALS),$(filter all ephemerides install,$(MAKECMDGOALS)),si),)
 ifneq ($(shell pkg-config --exists gtk+-2.0 2>/dev/null && echo si),si)
-$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext ; Slackware 15: vienen con gtk+2)
+$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext ; Slackware 15: vienen con gtk+2 ; FreeBSD: pkg install gtk2 pkgconf gettext-tools gmake)
 endif
 ifeq ($(shell command -v msgfmt 2>/dev/null),)
-$(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; Slackware 15: paquete gettext-tools)
+$(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; Slackware 15: paquete gettext-tools ; FreeBSD: pkg install gtk2 pkgconf gettext-tools gmake)
 endif
 endif
 
@@ -83,8 +88,8 @@ test: tests/test_core
 	./tests/test_core data
 
 asan:
-	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lz -lm
+	$(CC) $(CPPFLAGS) $(SAS_CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lz -lm $(SAS_LIBS)
 	./tests/test_core_asan data
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
@@ -109,7 +114,6 @@ install: $(APP) $(MO)
 	  install -m 644 art/icon/ephemerides-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/ephemerides.png; fi; done
 	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
 	install -m 644 art/icon/ephemerides.svg $(SHARE)/icons/hicolor/scalable/apps/
-	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 # si ya hay una caché de íconos en este PREFIX, se rehace: con una caché vieja el menú no ve el ícono nuevo
 	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
