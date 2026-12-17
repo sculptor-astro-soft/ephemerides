@@ -222,7 +222,7 @@ gmake install              # en /usr/local
 Makefile los busca ahí solo:
 
 ```sh
-pkgin install gtk2+ pkgconf gettext-tools gmake git curl
+pkgin install gtk2+ pkg-config gettext-tools gmake git curl
 git clone https://github.com/sculptor-astro-soft/ephemerides.git
 cd ephemerides
 gmake
