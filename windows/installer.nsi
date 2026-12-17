@@ -92,7 +92,7 @@ Section "!$(SecApp)" SecMain
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateDirectory "$SMPROGRAMS\${SUITE}"
   CreateShortcut "$SMPROGRAMS\${SUITE}\${NAME}.lnk" "$INSTDIR\bin\${APP}.exe"
-  WriteRegStr   HKLM "${UNKEY}" "DisplayName"     "${NAME} (${SUITE})"
+  WriteRegStr   HKLM "${UNKEY}" "DisplayName"     "${NAME}"
   WriteRegStr   HKLM "${UNKEY}" "DisplayVersion"  "${VERSION}"
   WriteRegStr   HKLM "${UNKEY}" "Publisher"       "${VENDOR}"
   WriteRegStr   HKLM "${UNKEY}" "URLInfoAbout"    "https://sculptor-astro.net/escritorio/${APP}.html"
