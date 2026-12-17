@@ -11,11 +11,14 @@ typedef struct {
     int    classic_theme;   /* tema «Clásico Unix» */
     int    night;           /* visión nocturna */
     int    south_up;        /* hemisferio sur: dibujos con el sur arriba */
-    int    auto_download;   /* bajar al iniciar los datos que cambian seguido (core/datasets) */
+    int    data_at_start;   /* los datos que cambian seguido, si vencieron al iniciar: DATA_ASK, DATA_AUTO o DATA_NEVER */
+    int    forecast_on_open; /* pedir el pronóstico (y el Sol) al abrir un plan; si no, solo con el botón */
     int    has_site;        /* 0: el sitio es el de omisión (Montevideo) */
     EpSite site;            /* el sitio en uso; tz_hours NAN: el huso horario del sistema */
     SasProfile profile;     /* el perfil compartido por la familia: observador, equipo y sitios */
 } Settings;
+
+enum { DATA_NEVER = 0, DATA_ASK = 1, DATA_AUTO = 2 };
 
 void settings_default(Settings *s);
 /* Las preferencias de la app (desktop.ini) y el perfil compartido (profile.json), con el sitio en uso. */

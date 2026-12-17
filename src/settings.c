@@ -18,7 +18,9 @@ void settings_default(Settings *s)
     memset(s, 0, sizeof *s);
     s->splash = 1;
     s->south_up = 1;
-    s->auto_download = 1;
+    /* nada se baja sin que el usuario lo pida o lo acepte */
+    s->data_at_start = DATA_ASK;
+    s->forecast_on_open = 0;
     /* hasta que se elija uno en Preferencias */
     snprintf(s->site.name, sizeof s->site.name, "Montevideo");
     s->site.lat = -34.90;
@@ -85,7 +87,11 @@ void settings_load(Settings *s)
         s->classic_theme = geti(k, "app", "theme", s->classic_theme);
         s->night = geti(k, "app", "night", s->night);
         s->south_up = geti(k, "app", "south_up", s->south_up);
-        s->auto_download = geti(k, "data", "auto_download", s->auto_download);
+        /* antes era una casilla que venía marcada: si se desmarcó, se respeta; si no, se vuelve a preguntar */
+        if (!geti(k, "data", "auto_download", 1)) s->data_at_start = DATA_NEVER;
+        s->data_at_start = geti(k, "data", "at_start", s->data_at_start);
+        if (s->data_at_start < DATA_NEVER || s->data_at_start > DATA_AUTO) s->data_at_start = DATA_ASK;
+        s->forecast_on_open = geti(k, "data", "forecast_on_open", s->forecast_on_open) != 0;
         /* el sitio estuvo en desktop.ini antes del perfil compartido: se pasa al perfil una vez */
         ini_site = geti(k, "site", "set", 0);
         if (ini_site) {
@@ -118,7 +124,8 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "app", "theme", s->classic_theme);
     g_key_file_set_integer(k, "app", "night", s->night);
     g_key_file_set_integer(k, "app", "south_up", s->south_up);
-    g_key_file_set_integer(k, "data", "auto_download", s->auto_download);
+    g_key_file_set_integer(k, "data", "at_start", s->data_at_start);
+    g_key_file_set_integer(k, "data", "forecast_on_open", s->forecast_on_open);
     gsize len;
     char *data = g_key_file_to_data(k, &len, NULL);
     g_file_set_contents(p, data, (gssize)len, NULL);

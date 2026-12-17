@@ -124,8 +124,10 @@ dobles, variables y novas (en espera).
 - **Datos del programa** (decidido el 2-dic-2026, `core/datasets`):
   - Todo lo que se pueda y cambie poco viene **incluido** en `DATADIR`, y lo renovamos en el repositorio cada tanto
     (con los `tools/*.py` que generan cada archivo).
-  - Lo que cambia seguido se **baja con curl o wget**: al iniciar, si la copia en uso venció o falta (se puede apagar
-    en Datos), o a demanda (Archivo → Datos, `--update-data`).
+  - Lo que cambia seguido se **baja con curl o wget**: al iniciar, si la copia en uso venció o falta y el
+    usuario lo acepta (pregunta, con «Recordar la respuesta»; en Datos: preguntar, bajarlo sin preguntar o no bajar
+    nada), o a demanda (Archivo → Datos, `--update-data`). Nada se conecta sin que el usuario lo pida o lo acepte
+    (16-dic-2026, con la política de privacidad).
   - Cualquier conjunto se puede **cargar desde un archivo**. Lo bajado o cargado va a `~/.local/share/ephemerides/data/`
     con la ruta relativa de `DATADIR` y tiene prioridad; «Volver al incluido» lo borra.
   - Cada conjunto tiene su validación: un archivo que no sirve (una página de error, un formato roto) no se instala y
@@ -136,8 +138,9 @@ dobles, variables y novas (en espera).
       lluvias de la IMO y XZ80Q.
     - Al iniciar, si venció: segundos intercalares (IERS), la Gran Mancha Roja (JUPOS, 60 días) y los cometas (MPC, una
       semana).
-    - Al abrir un plan: su pronóstico (Open-Meteo, 7Timer) y el Sol (NOAA SWPC), guardados en `~/.cache/ephemerides/`
-      por una hora (el Sol, seis).
+    - Con el botón del pronóstico (o al abrir un plan, si se marcó «Pedirlo al abrir cada plan»): su pronóstico
+      (Open-Meteo, 7Timer, que reciben las coordenadas del lugar) y el Sol (NOAA SWPC), guardados en
+      `~/.cache/ephemerides/` por una hora (el Sol, seis).
     - A demanda: elementos de asteroides para sus ocultaciones (0.5).
   - La tabla de segundos intercalares incluida no trae vencimiento (no se pudo copiar el archivo del IERS al armarla):
     la primera vez que hay red se baja la del IERS, que sí lo trae.

@@ -324,6 +324,13 @@ void app_data_changed(App *a, const Dataset *d)
 
 static void on_forecast_refresh(App *a) { nightview_forecast(a, 1); }
 
+static void on_forecast_on_open(GtkToggleButton *b, App *a)
+{
+    a->st.forecast_on_open = gtk_toggle_button_get_active(b);
+    settings_save(&a->st);
+    if (a->st.forecast_on_open) nightview_forecast(a, 0);
+}
+
 /* Lo que cambia seguido, al iniciar: solo lo que falta o venció, y en segundo plano. */
 static void on_start_fetched(const Dataset *d, int ok, const char *msg, gpointer p)
 {
@@ -334,11 +341,53 @@ static void on_start_fetched(const Dataset *d, int ok, const char *msg, gpointer
     } else app_status(a, _("«%s»: %s"), _(d->name), msg);
 }
 
-static void fetch_at_start(App *a)
+/* El servidor de una dirección, para decir a quién se le pide. */
+static void url_host(const char *url, char *out, size_t n)
 {
-    if (!a->st.auto_download) return;
-    for (int i = 0; i < ds_count(); i++)
-        if (dl_wanted_at_start(ds_at(i))) dl_fetch_async(ds_at(i), on_start_fetched, a);
+    const char *h = strstr(url, "://");
+    h = h ? h + 3 : url;
+    size_t k = strcspn(h, "/");
+    snprintf(out, n, "%.*s", (int)(k < n ? k : n - 1), h);
+}
+
+/* Al iniciar, los datos que cambian seguido y vencieron: se bajan solo si el usuario lo acepta (o eligió que se bajen
+ * sin preguntar en Archivo → Datos). */
+static gboolean fetch_at_start(gpointer p)
+{
+    App *a = p;
+    const Dataset *want[16];
+    int n = 0;
+    for (int i = 0; i < ds_count() && n < 16; i++)
+        if (dl_wanted_at_start(ds_at(i))) want[n++] = ds_at(i);
+    if (!n || a->st.data_at_start == DATA_NEVER) return FALSE;
+    if (a->st.data_at_start == DATA_ASK) {
+        GString *s = g_string_new(NULL);
+        for (int i = 0; i < n; i++) {
+            char host[128];
+            url_host(want[i]->url, host, sizeof host);
+            g_string_append_printf(s, "• %s (%s)\n", _(want[i]->name), host);
+        }
+        g_string_append(s, _("\nFaltan o vencieron. Son descargas de archivos: no se envía ningún dato tuyo. Sin ellas, "
+                             "Ephemerides sigue con lo que tiene."));
+        GtkWidget *q = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
+                                              "%s", _("¿Bajar los datos que cambian seguido?"));
+        gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(q), "%s", s->str);
+        g_string_free(s, TRUE);
+        GtkWidget *keep = gtk_check_button_new_with_mnemonic(_("_Recordar la respuesta (se cambia en Archivo → Datos)"));
+        gtk_box_pack_end(GTK_BOX(GTK_DIALOG(q)->vbox), keep, FALSE, FALSE, 4);
+        gtk_widget_show(keep);
+        gtk_dialog_add_buttons(GTK_DIALOG(q), _("Más _tarde"), GTK_RESPONSE_CANCEL, _("_Bajar"), GTK_RESPONSE_OK, NULL);
+        gtk_dialog_set_default_response(GTK_DIALOG(q), GTK_RESPONSE_OK);
+        int r = gtk_dialog_run(GTK_DIALOG(q));
+        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(keep))) {
+            a->st.data_at_start = r == GTK_RESPONSE_OK ? DATA_AUTO : DATA_NEVER;
+            settings_save(&a->st);
+        }
+        gtk_widget_destroy(q);
+        if (r != GTK_RESPONSE_OK) return FALSE;
+    }
+    for (int i = 0; i < n; i++) dl_fetch_async(want[i], on_start_fetched, a);
+    return FALSE;
 }
 
 void app_choose_site(App *a)
@@ -568,10 +617,15 @@ static void build(App *a)
     a->fc_label = wrap_label(228);
     gtk_box_pack_start(GTK_BOX(fb), a->fc_label, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(fb), nightview_fc_table(a), FALSE, FALSE, 0);
-    GtkWidget *fbtn = gtk_button_new_with_mnemonic(_("_Actualizar"));
-    gtk_widget_set_tooltip_text(fbtn, _("Volver a pedir el pronóstico (Open-Meteo, 7Timer) y el Sol (NOAA)"));
-    g_signal_connect_swapped(fbtn, "clicked", G_CALLBACK(on_forecast_refresh), a);
-    gtk_box_pack_start(GTK_BOX(fb), fbtn, FALSE, FALSE, 0);
+    a->fc_button = gtk_button_new_with_mnemonic(_("_Pedir el pronóstico"));
+    gtk_widget_set_tooltip_text(a->fc_button, _("Envía las coordenadas del lugar del plan a Open-Meteo y 7Timer, y baja "
+                                                "el Sol del día de la NOAA"));
+    g_signal_connect_swapped(a->fc_button, "clicked", G_CALLBACK(on_forecast_refresh), a);
+    gtk_box_pack_start(GTK_BOX(fb), a->fc_button, FALSE, FALSE, 0);
+    a->fc_on_open = gtk_check_button_new_with_label(_("Pedirlo al abrir cada plan"));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->fc_on_open), a->st.forecast_on_open);
+    g_signal_connect(a->fc_on_open, "toggled", G_CALLBACK(on_forecast_on_open), a);
+    gtk_box_pack_start(GTK_BOX(fb), a->fc_on_open, FALSE, FALSE, 0);
     a->fc_frame = frame_box(_("El pronóstico"), fb);
     gtk_box_pack_start(GTK_BOX(rv), a->fc_frame, FALSE, FALSE, 0);
 
@@ -657,7 +711,7 @@ int main(int argc, char **argv)
     splash_close();
     gtk_widget_show_all(a->win);
     app_show_page(a, PAGE_HOME);
-    fetch_at_start(a);
+    g_idle_add(fetch_at_start, a);   /* con la ventana ya dibujada */
     app_status(a, _("Ephemerides %s — F1 muestra las teclas%s"), EP_VERSION,
                a->st.has_site ? "" : _(" · elegí tu ubicación (Sitio…) para calcular los eclipses"));
     /* un .starplan en la línea de comandos: importarlo */

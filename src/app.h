@@ -64,12 +64,12 @@ typedef struct {
     int    sel_obj;                  /* objeto elegido en las vistas (PlReport.obj), −1 ninguno */
     Forecast fc;
     FcSolar  sol;
-    int    has_fc, has_sol, fc_pending;
+    int    has_fc, has_sol, fc_pending, fc_asked;
     unsigned fc_serial;              /* para descartar respuestas de un plan que ya no está abierto */
 
     /* derecha */
     GtkWidget *plan_frame, *plan_label, *site_frame, *site_label, *moon_frame, *moon_label, *planets_frame,
-              *planets_label, *ecl_frame, *ecl_side_label, *fc_frame, *fc_label, *fc_table;
+              *planets_label, *ecl_frame, *ecl_side_label, *fc_frame, *fc_label, *fc_table, *fc_button, *fc_on_open;
 
     Settings st;
     int    full, filling;
