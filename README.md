@@ -2,7 +2,7 @@
 
 *The night ahead, computed*
 
-**Ephemerides** es la app de las efemérides para el escritorio (Linux y otros Unix). Funciona como Ephem Calc de
+**Ephemerides** es la app de las efemérides para el escritorio (Linux, otros Unix y Windows). Funciona como Ephem Calc de
 Android: dado el sitio, lo único que calcula de entrada son **los eclipses de Sol y de Luna**; todo lo demás lo
 **genera el usuario** con **Nuevo**: una noche de observación planificada (lo que era Star Planner), y más adelante
 las efemérides de precisión y planetarias. Lo generado queda en la barra de la izquierda, «Mis efemérides». El nombre
@@ -126,6 +126,35 @@ cd observatorium
 ./install.sh ephemerides          # solo Ephemerides; sin nombres, todas las apps
 ```
 
+### Windows
+
+Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
+que se arman solos con cada cambio en `main`. Están en la versión
+[«windows»](https://github.com/sculptor-astro-soft/ephemerides/releases/tag/windows) del repositorio:
+
+- **`ephemerides-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor Observatorium\Ephemerides*,
+  con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en el escritorio).
+- **`ephemerides-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
+  `bin\ephemerides.exe`; no instala nada. `pruebas.cmd` corre las pruebas del núcleo.
+
+Trae todo lo que necesita: GTK 2, las traducciones y su propio `curl.exe` para los datos y el pronóstico (Windows 7 no
+lo trae). Tus archivos van en `%LOCALAPPDATA%\ephemerides`, y lo que comparten las apps de la suite, en
+`%LOCALAPPDATA%\sculptor-astro-soft`. Se desinstala desde *Agregar o quitar programas*: pregunta si se borran también
+tus archivos (por omisión, no) y nunca toca lo compartido.
+
+Se arma desde Linux. La acción [`windows.yml`](.github/workflows/windows.yml) compila la pila de GTK 2 para Windows 7
+de [observatorium](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows), el zip con su
+`windows/make-app.sh` y el instalador con NSIS (`windows/installer.nsi`). A mano, con observatorium al lado:
+
+```sh
+sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake libtool gettext \
+                 autopoint pkg-config zip nsis && pip install meson ninja
+sh ../observatorium/windows/build-deps.sh                       # la pila, una sola vez (unos 10 minutos)
+sh ../observatorium/windows/make-app.sh ephemerides "$PWD"      # el zip
+makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" -DOUT="$PWD/ephemerides-setup.exe" \
+         windows/installer.nsi
+```
+
 ### Compilar desde el código
 
 ```sh
@@ -242,6 +271,10 @@ Más adelante van **incluidos** HYG hasta 4.5 y XZ80Q (para las ocultaciones), y
 DATADIR/                                     los datos incluidos
 ```
 
+En Windows, todo eso va en `%LOCALAPPDATA%\ephemerides` (las preferencias, los planes, las copias propias, la caché
+del pronóstico y, si el programa se cierra por un error, `error.txt`) y en `%LOCALAPPDATA%\sculptor-astro-soft` (el
+perfil compartido y el idioma); los datos incluidos, en `share\ephemerides` junto a `bin\`.
+
 ```
 ephemerides --data-status                    qué copia usa de cada conjunto, contenido y vencimiento
 ephemerides --update-data                    baja todo lo que se baja (o --update-data leap-seconds)
@@ -273,6 +306,10 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
   `make icon`), que `make install` pone en el tema hicolor como `ephemerides`;
   `src/sculptor_icons.*`, la barra de herramientas.
 - El perfil compartido, `core/profile`, nació en Ephemerides; `core/json` viene de Uranographia.
+- Para Windows: `core/sas_compat` (común de la familia), la pila de GTK 2 de
+  [observatorium](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) y el instalador hecho con
+  [NSIS](https://nsis.sourceforge.io) (licencia zlib/libpng). Para los BSD: `tools/sas-bsd.mk`, copia de
+  `observatorium/bsd/`.
 
 ## Autor
 
