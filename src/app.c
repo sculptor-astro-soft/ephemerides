@@ -24,6 +24,7 @@
 #include <string.h>
 
 #include "splash_img.h"
+#include "../core/sas_compat.h"
 
 enum { IT_TEXT, IT_INDEX, IT_N };
 
@@ -661,10 +662,12 @@ static void build(App *a)
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("ephemerides"); /* Windows: si se cae, dice dónde */
+    sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) app_set_datadir(argv[i + 1]);
-    if (ep_cli_wants(argc, argv)) return ep_cli_run(argc, argv);
+    if (ep_cli_wants(argc, argv)) { sas_attach_console(); return ep_cli_run(argc, argv); }
 
     App *a = g_new0(App, 1);
     a->selected = -1;

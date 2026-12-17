@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 static int fails, checks;
 
@@ -787,7 +788,9 @@ static void test_forecast(void)
 
 int main(int argc, char **argv)
 {
-    const char *data = argc > 1 ? argv[1] : "data";
+    /* los datos del repositorio, o los del zip de Windows (share\ephemerides) */
+    const char *data = argc > 1 ? argv[1] : access("data", 0) == 0 || access("share/ephemerides", 0) != 0 ? "data"
+                                                                                                    : "share/ephemerides";
     char err[512];
     const char *base = getenv("TMPDIR");
     snprintf(tmpdir, sizeof tmpdir, "%s/ephemerides-test-XXXXXX", base && *base ? base : "/tmp");
@@ -812,8 +815,6 @@ int main(int argc, char **argv)
     test_forecast();
     test_comets();
     printf("%d comprobaciones, %d fallas\n", checks, fails);
-    char rm[600];
-    snprintf(rm, sizeof rm, "rm -rf '%s'", tmpdir);
-    if (system(rm) != 0) printf("no se pudo borrar %s\n", tmpdir);
+    if (sas_rmtree(tmpdir) != 0) printf("no se pudo borrar %s\n", tmpdir);
     return fails ? 1 : 0;
 }

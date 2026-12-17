@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 #ifndef DATADIR
 #define DATADIR "/usr/local/share/ephemerides"
@@ -196,8 +197,12 @@ const char *app_datadir(void)
     const char *env = getenv("EPHEMERIDES_SHARE");
     if (env && has_data(env)) { snprintf(datadir, sizeof datadir, "%s", env); return datadir; }
     char exe[1024];
+#ifdef _WIN32
+    ssize_t n = -1;                     /* Windows: share\ephemerides junto a bin\, abajo */
+#else
     ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
     if (n <= 0) n = readlink("/proc/curproc/exe", exe, sizeof exe - 1);
+#endif
     if (n > 0) {
         exe[n] = 0;
         char *d = g_path_get_dirname(exe);
@@ -217,6 +222,8 @@ const char *app_datadir(void)
         g_free(d);
     }
     if (has_data("data")) { snprintf(datadir, sizeof datadir, "data"); return datadir; }
-    snprintf(datadir, sizeof datadir, "%s", DATADIR);
+    char top[400];                      /* Windows: …\share\ephemerides, junto a bin\ */
+    if (sas_prog_dir(top, sizeof top)) snprintf(datadir, sizeof datadir, "%s\\share\\ephemerides", top);
+    else snprintf(datadir, sizeof datadir, "%s", DATADIR);
     return datadir;
 }

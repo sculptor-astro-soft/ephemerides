@@ -15,6 +15,7 @@
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 static const char *TOPIC_KEY[] = { "moon", "planets", "deepsky", "doubles", "meteors", "phenomena", "comets" };
 static const char *SKY_KEY[] = { "urban", "suburban", "rural" };
@@ -187,9 +188,8 @@ const char *plan_dir(void)
 {
     static char dir[1024];
     if (!dir[0]) {
-        const char *x = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
-        if (x && x[0] == '/') snprintf(dir, sizeof dir, "%s/ephemerides/plans", x);
-        else snprintf(dir, sizeof dir, "%s/.local/share/ephemerides/plans", home ? home : ".");
+        char base[700];
+        snprintf(dir, sizeof dir, "%s/ephemerides/plans", sas_user_data_dir(base, sizeof base));
     }
     return dir;
 }
