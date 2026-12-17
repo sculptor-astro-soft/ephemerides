@@ -10,6 +10,7 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 /* El comando para bajar url a dest: curl si está, si no wget. NULL si no hay ninguno. */
 static char **command(const char *url, const char *dest)
@@ -26,6 +27,22 @@ static char **command(const char *url, const char *dest)
     g_free(curl);
     g_free(wget);
     return argv;
+}
+
+/* Lanza la descarga sin esperar.  En Windows, sin ventana de consola (g_spawn le abre una a curl). */
+static gboolean spawn_bg(char **argv, GPid *pid)
+{
+#ifdef _WIN32
+    void *proc = NULL;
+    int errfd = -1;
+    if (sas_spawn_hidden(argv, &proc, &errfd) != 0) return FALSE;
+    if (errfd >= 0) close(errfd);             /* el avance no se usa: se cierra y curl escribe a nada */
+    *pid = proc;
+    return TRUE;
+#else
+    return g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL |
+                         G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, pid, NULL);
+#endif
 }
 
 static char *temp_path(const Dataset *d)
@@ -79,8 +96,7 @@ gboolean dl_fetch_async(const Dataset *d, DlDone done, gpointer data)
     char **argv = command(d->url, tmp);
     if (!argv) { g_free(tmp); return FALSE; }
     GPid pid;
-    gboolean ok = g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL |
-                                G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, &pid, NULL);
+    gboolean ok = spawn_bg(argv, &pid);
     g_strfreev(argv);
     if (!ok) { g_free(tmp); return FALSE; }
     Job *j = g_new0(Job, 1);
@@ -103,8 +119,13 @@ int dl_fetch_sync(const Dataset *d, char *err, size_t n)
         return 0;
     }
     int status = 1;
+#ifdef _WIN32
+    status = sas_run(argv);                   /* sin ventana de consola */
+    gboolean ran = status >= 0;
+#else
     gboolean ran = g_spawn_sync(NULL, argv, NULL, G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL,
                                 NULL, NULL, &status, NULL);
+#endif
     g_strfreev(argv);
     int ok = finish(d, tmp, ran && WIFEXITED(status) ? WEXITSTATUS(status) : 1, err, n);
     g_free(tmp);
@@ -146,8 +167,7 @@ gboolean dl_url_async(const char *url, const char *dest, DlUrlDone done, gpointe
     char **argv = command(url, tmp);
     if (!argv) { g_free(tmp); return FALSE; }
     GPid pid;
-    gboolean ok = g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDOUT_TO_DEV_NULL |
-                                G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, &pid, NULL);
+    gboolean ok = spawn_bg(argv, &pid);
     g_strfreev(argv);
     if (!ok) { g_free(tmp); return FALSE; }
     UrlJob *j = g_new0(UrlJob, 1);
@@ -161,7 +181,8 @@ gboolean dl_url_async(const char *url, const char *dest, DlUrlDone done, gpointe
 
 char *dl_cache_path(const char *name)
 {
-    char *dir = g_build_filename(g_get_user_cache_dir(), "ephemerides", NULL);
+    char base[700];                           /* en Windows, la de GLib es la caché de Internet Explorer */
+    char *dir = g_build_filename(sas_user_cache_dir(base, sizeof base), "ephemerides", NULL);
     g_mkdir_with_parents(dir, 0755);
     char *p = g_build_filename(dir, name, NULL);
     g_free(dir);

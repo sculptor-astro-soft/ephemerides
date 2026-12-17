@@ -13,6 +13,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 /* ------------------------------------------------------------------ validaciones */
 static int check_leap(const char *path, char *info, size_t n, double *expires)
@@ -144,9 +145,8 @@ const char *ds_bundled_dir(void) { return bundled_dir; }
 const char *ds_user_dir(void)
 {
     if (!user_dir[0]) {
-        const char *x = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
-        if (x && x[0] == '/') snprintf(user_dir, sizeof user_dir, "%s/ephemerides/data", x);
-        else snprintf(user_dir, sizeof user_dir, "%s/.local/share/ephemerides/data", home ? home : ".");
+        char base[700];
+        snprintf(user_dir, sizeof user_dir, "%s/ephemerides/data", sas_user_data_dir(base, sizeof base));
     }
     return user_dir;
 }
@@ -192,7 +192,7 @@ static int mkdirs(const char *path)
 {
     char d[1200];
     snprintf(d, sizeof d, "%s", path);
-    char *slash = strrchr(d, '/');
+    char *slash = (char *)sas_last_sep(d);
     if (!slash) return 1;
     *slash = 0;
     for (char *c = d + 1; *c; c++)
