@@ -114,7 +114,6 @@ install: $(APP) $(MO)
 	  install -m 644 art/icon/ephemerides-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/ephemerides.png; fi; done
 	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
 	install -m 644 art/icon/ephemerides.svg $(SHARE)/icons/hicolor/scalable/apps/
-	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 # si ya hay una caché de íconos en este PREFIX, se rehace: con una caché vieja el menú no ve el ícono nuevo
 	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
