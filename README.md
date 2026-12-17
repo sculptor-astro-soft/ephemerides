@@ -1,13 +1,15 @@
 # Ephemerides
 
+<img src="docs/banner.png" alt="Ephemerides: la pantalla con la que arranca" width="600">
+
 *The night ahead, computed*
 
-**Ephemerides** es la app de las efemérides para el escritorio (Linux, otros Unix y Windows). Funciona como Ephem Calc de
+**Ephemerides** es la app de las efemérides para el escritorio (GNU/Linux, BSD y Windows). Funciona como Ephem Calc de
 Android: dado el sitio, lo único que calcula de entrada son **los eclipses de Sol y de Luna**; todo lo demás lo
 **genera el usuario** con **Nuevo**: una noche de observación planificada (lo que era Star Planner), y más adelante
 las efemérides de precisión y planetarias. Lo generado queda en la barra de la izquierda, «Mis efemérides». El nombre
-viene de los anuarios astronómicos con las posiciones y los eventos del año. No es una app para usar en el
-telescopio: no tiene visión nocturna.
+viene de los anuarios astronómicos con las posiciones y los eventos del año. No es una app para usar en el telescopio:
+no tiene visión nocturna.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Junta dos apps Android de la familia, **Star Planner** y **Ephem Calc**.
@@ -115,18 +117,13 @@ Star Planner. La Luna nueva y el solsticio de los ejemplos 49.a y 27.a de Meeus 
 
 ## Instalar
 
-### Con la suite
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/ephemerides/releases/download/windows/ephemerides-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh ephemerides`) o [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
-Ephemerides se puede instalar sola o junto con las demás apps con el instalador de
-[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
-
-```sh
-git clone https://github.com/sculptor-astro-soft/observatorium.git
-cd observatorium
-./install.sh ephemerides          # solo Ephemerides; sin nombres, todas las apps
-```
-
-### Windows
+### Windows 7, 8, 8.1, 10 y 11
 
 Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
 que se arman solos con cada cambio en `main`. Están en la versión
@@ -155,6 +152,20 @@ makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" 
          -DOUT="$PWD/ephemerides-win7-setup.exe" windows/installer.nsi   # el instalador
 ```
 
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+
+### Con la suite
+
+Ephemerides se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh ephemerides          # solo Ephemerides; sin nombres, todas las apps
+```
+
 ### Compilar desde el código
 
 ```sh
@@ -166,6 +177,17 @@ make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paque
 
 Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`), zlib y un compilador de C99.
 `curl` (o `wget`) baja los datos que cambian seguido.
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C y zlib.
+
+#### GNU/Linux
 
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
 
@@ -182,27 +204,34 @@ sudo make install          # o ./ephemerides sin instalar
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl zlib-devel`
 
+#### BSD
+
 **FreeBSD** (y GhostBSD), con GNU make (zlib viene con el sistema; `curl`, para los datos y el pronóstico, es un
 paquete):
 
 ```sh
 pkg install gtk2 pkgconf gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/ephemerides.git
+cd ephemerides
 gmake
 gmake test
 gmake install              # en /usr/local
 ```
 
-**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
-Makefile usa `$(shell …)`).
-
-**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
 
 ```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
+pkgin install gtk2+ pkgconf gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/ephemerides.git
+cd ephemerides
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
 ```
 
-Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C y zlib.
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
 
 ### Desinstalar
 
