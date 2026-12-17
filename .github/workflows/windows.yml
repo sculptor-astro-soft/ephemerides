@@ -37,7 +37,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 \
-            mingw-w64-tools autoconf automake libtool gettext autopoint pkg-config zip nsis zlib1g-dev
+            mingw-w64-tools autoconf automake libtool gettext autopoint pkg-config zip nsis zlib1g-dev \
+            libglib2.0-dev-bin
           pip install --break-system-packages meson ninja
 
       - name: La pila GTK2 en caché

@@ -148,7 +148,7 @@ de [observatorium](https://github.com/sculptor-astro-soft/observatorium/tree/mai
 
 ```sh
 sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake libtool gettext \
-                 autopoint pkg-config zip nsis && pip install meson ninja
+                 autopoint pkg-config zip nsis libglib2.0-dev-bin && pip install meson ninja
 sh ../observatorium/windows/build-deps.sh                       # la pila, una sola vez (unos 10 minutos)
 sh ../observatorium/windows/make-app.sh ephemerides "$PWD"      # el zip
 makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" -DOUT="$PWD/ephemerides-setup.exe" \
