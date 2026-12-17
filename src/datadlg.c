@@ -205,9 +205,16 @@ void ep_data_dialog(App *a)
     gtk_box_pack_start(GTK_BOX(bb), g.load, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(bb), g.revert, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), bb, FALSE, FALSE, 0);
-    GtkWidget *autod = gtk_check_button_new_with_label(_("Bajar al iniciar lo que cambia seguido"));
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(autod), a->st.auto_download);
-    gtk_box_pack_start(GTK_BOX(box), autod, FALSE, FALSE, 0);
+    GtkWidget *ah = gtk_hbox_new(FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(ah), gtk_label_new(_("Al iniciar, si lo que cambia seguido venció:")), FALSE, FALSE, 0);
+    GtkWidget *autod = gtk_combo_box_new_text();
+    /* en el orden de DATA_NEVER, DATA_ASK, DATA_AUTO */
+    gtk_combo_box_append_text(GTK_COMBO_BOX(autod), _("no bajar nada"));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(autod), _("preguntar"));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(autod), _("bajarlo sin preguntar"));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(autod), a->st.data_at_start);
+    gtk_box_pack_start(GTK_BOX(ah), autod, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), ah, FALSE, FALSE, 0);
     char *where = g_strdup_printf(_("Copias propias en %s"), ds_user_dir());
     g.status = gtk_label_new(where);
     g_free(where);
@@ -224,7 +231,7 @@ void ep_data_dialog(App *a)
         if (!g.busy) break;
         set_status(&g, _("Esperando que termine la descarga…"));
     }
-    a->st.auto_download = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(autod));
+    a->st.data_at_start = gtk_combo_box_get_active(GTK_COMBO_BOX(autod));
     settings_save(&a->st);
     gtk_widget_destroy(g.dlg);
 }

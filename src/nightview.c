@@ -790,9 +790,12 @@ static void forecast_side(App *a)
             g_string_append(s, _("El seeing de 7Timer llega 3 días antes.\n"));
         g_string_append(s, _("<small>Open-Meteo y 7Timer; arriba de la franja, las nubes de cada hora.</small>"));
     } else if (a->fc_pending) g_string_append(s, _("Pidiendo el pronóstico…"));
+    else if (!a->fc_asked && !a->st.forecast_on_open)
+        g_string_append(s, _("Sin pedir. El botón envía las coordenadas del lugar del plan a Open-Meteo y 7Timer."));
     else g_string_append(s, _("Sin pronóstico: no hay red, o curl y wget faltan."));
     gtk_label_set_markup(GTK_LABEL(a->fc_label), s->str);
     g_string_free(s, TRUE);
+    gtk_button_set_label(GTK_BUTTON(a->fc_button), a->has_fc ? _("_Actualizar") : _("_Pedir el pronóstico"));
     fc_table_resize(a);
 }
 
@@ -847,7 +850,14 @@ void nightview_forecast(App *a, int force)
     const EpPlan *pl = &a->plans[a->cur_plan];
     a->fc_serial++;
     a->fc_pending = 0;
+    a->fc_asked = 0;
     fc_reparse(a);
+    /* sin pedirlo: lo que haya guardado y el botón */
+    if (!force && !a->st.forecast_on_open) {
+        forecast_side(a);
+        return;
+    }
+    a->fc_asked = 1;
     double now = sas_jd_now();
     if (fc_in_range(a->rep->from, a->rep->to, now)) {
         char url[600];

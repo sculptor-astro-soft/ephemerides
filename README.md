@@ -72,6 +72,8 @@ GTK2 y Cairo, sin otras dependencias que zlib (para los `.starplan`).
   Además, **el pronóstico por hora**, a la derecha, hasta 15 días antes: el cielo de cada hora con un ícono, la
   nubosidad total y por capas, la temperatura, el viento, una gota si hay riesgo de rocío (Open-Meteo) y, hasta 3
   días antes, el seeing y la transparencia en colores (7Timer). Las nubes de cada hora también van arriba de la franja.
+  El pronóstico se pide con un botón, porque envía las coordenadas del lugar del plan; con la casilla «Pedirlo al
+  abrir cada plan», se pide solo.
 - **Planes de Star Planner**: **Importar** y **Exportar un `.starplan`**, el mismo archivo que comparte Star Planner
   entre teléfonos (`ephemerides plan.starplan` también lo abre). Los planes quedan en
   `~/.local/share/ephemerides/plans/`, con el formato del `plan.json` de Star Planner.
@@ -202,7 +204,7 @@ datos. Lo que se escribe en archivos (los planes, los `.starplan`) no se traduce
 ## Datos y archivos
 
 **Lo que cambia poco viene incluido** y se renueva en el repositorio cada tanto. **Lo que cambia seguido se baja**:
-al iniciar, si la copia en uso venció (se puede apagar), o cuando se pide. Cualquier conjunto se puede **cargar desde un
+al iniciar, si la copia en uso venció y aceptás bajarla (o elegiste que se baje sin preguntar), o cuando se pide. Cualquier conjunto se puede **cargar desde un
 archivo**. Todo eso se ve y se maneja en **Archivo → Datos**: qué copia está en uso (la incluida o la propia), qué
 contiene, cuándo vence, y los botones para bajarla, cargarla o volver a la incluida. Todo archivo se valida antes de
 usarlo: si lo que llega es una página de error, sigue la copia anterior.
@@ -217,14 +219,14 @@ usarlo: si lo que llega es una página de error, sigue la copia anterior.
 | Segundos intercalares (IERS, Bulletin C) | al iniciar, si venció | `data/time/Leap_Second.dat` |
 | La Gran Mancha Roja: longitud y deriva (JUPOS, tabla de Project Pluto); sin ella, una referencia del programa | al iniciar, si venció (60 días) | `sky/grs_lon.txt` (solo la copia propia) |
 | Cometas: elementos orbitales del MPC (CometEls.txt, ~1 MB) | al iniciar, cada semana | `sky/CometEls.txt` (solo la copia propia) |
-| El pronóstico de cada plan (Open-Meteo, 7Timer) y el Sol (NOAA SWPC) | al abrir el plan, si tiene más de una hora; o con Actualizar | `~/.cache/ephemerides/` |
+| El pronóstico de cada plan (Open-Meteo, 7Timer) y el Sol (NOAA SWPC) | con el botón del pronóstico; o al abrir el plan, si se eligió y tiene más de una hora | `~/.cache/ephemerides/` |
 
 Más adelante van **incluidos** HYG hasta 4.5 y XZ80Q (para las ocultaciones), y los elementos de asteroides se bajan
 **a demanda**.
 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y sitios
-~/.config/ephemerides/desktop.ini            preferencias de esta app (tema, bajar al iniciar)
+~/.config/ephemerides/desktop.ini            preferencias de esta app (tema, bajar al iniciar, pronóstico)
 ~/.local/share/ephemerides/plans/            los planes de noches (el plan.json de Star Planner)
 ~/.local/share/ephemerides/data/             las copias propias (bajadas o cargadas), con la ruta de DATADIR
 DATADIR/                                     los datos incluidos
