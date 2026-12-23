@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "about.h"
 #include "app.h"
+#include "../core/sastime.h"
 #include "mapview.h"
 #include "i18n.h"
 #include "version.h"
@@ -83,6 +84,8 @@ static void on_auto_tz(GtkToggleButton *b, GtkWidget *spin)
 typedef struct {
     App *a;
     GtkWidget *combo, *name, *lat, *lon, *alt, *autotz, *spin, *remove;
+    char   tz_name[48];     /* el huso con nombre del sitio («America/Montevideo»), mientras no se cambie la hora */
+    double tz_shown;        /* la diferencia con UTC de hoy que se muestra para ese huso */
 } SiteForm;
 
 static void set_number(GtkWidget *e, const char *fmt, double v)
@@ -98,9 +101,13 @@ static void fill_site(SiteForm *f, const EpSite *s)
     set_number(f->lat, "%.4f", s->lat);
     set_number(f->lon, "%.4f", s->lon);
     set_number(f->alt, "%.0f", s->height);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(f->autotz), !isfinite(s->tz_hours));
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(f->spin), isfinite(s->tz_hours) ? s->tz_hours : -3);
-    gtk_widget_set_sensitive(f->spin, isfinite(s->tz_hours));
+    snprintf(f->tz_name, sizeof f->tz_name, "%s", s->tz_name);
+    double tz = s->tz_name[0] ? ep_site_offset(s, sas_jd_now()) : s->tz_hours;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(f->autotz), !isfinite(tz));
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(f->spin), isfinite(tz) ? tz : -3);
+    f->tz_shown = gtk_spin_button_get_value(GTK_SPIN_BUTTON(f->spin));
+    gtk_widget_set_sensitive(f->spin, isfinite(tz));
+    gtk_widget_set_tooltip_text(f->spin, s->tz_name[0] ? s->tz_name : NULL);
 }
 
 static void fill_combo(SiteForm *f)
@@ -127,6 +134,7 @@ static void on_site_pick(GtkComboBox *c, SiteForm *f)
     s.lon = e->lon;
     s.height = e->height;
     s.tz_hours = e->tz_hours;
+    snprintf(s.tz_name, sizeof s.tz_name, "%s", e->tz);
     fill_site(f, &s);
 }
 
@@ -164,7 +172,7 @@ int ep_prefs_dialog(App *a)
     gtk_container_set_border_width(GTK_CONTAINER(fh), 4);
     gtk_container_add(GTK_CONTAINER(f), fh);
     gtk_box_pack_start(GTK_BOX(box), f, FALSE, FALSE, 0);
-    SiteForm sf = { a, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+    SiteForm sf = { a, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, "", 0 };
     int r = 0;
     GtkWidget *observer = row(t, r++, _("Observador:"), gtk_entry_new());
     gtk_entry_set_text(GTK_ENTRY(observer), a->st.profile.observer);
@@ -239,6 +247,12 @@ int ep_prefs_dialog(App *a)
         if (!n.name[0]) snprintf(n.name, sizeof n.name, "%.3f, %.3f", n.lat, n.lon);
         n.tz_hours = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sf.autotz)) ? NAN :
                      gtk_spin_button_get_value(GTK_SPIN_BUTTON(sf.spin));
+        memset(n.tz_name, 0, sizeof n.tz_name);
+        /* el huso con nombre sigue si no se tocó la diferencia (así vale también con el horario de verano) */
+        if (sf.tz_name[0] && isfinite(n.tz_hours) && n.tz_hours == sf.tz_shown) {
+            snprintf(n.tz_name, sizeof n.tz_name, "%s", sf.tz_name);
+            n.tz_hours = NAN;
+        }
         int south_up = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(south));
         changed = memcmp(&n, &a->st.site, sizeof n) != 0 || !a->st.has_site || a->st.south_up != south_up;
         a->st.site = n;

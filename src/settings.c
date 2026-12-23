@@ -62,6 +62,7 @@ static void site_from_profile(Settings *s)
     s->site.lon = e->lon;
     s->site.height = e->height;
     s->site.tz_hours = e->tz_hours;
+    snprintf(s->site.tz_name, sizeof s->site.tz_name, "%s", e->tz);
     s->has_site = 1;
 }
 
@@ -74,6 +75,7 @@ static void site_to_profile(Settings *s)
     e.lon = s->site.lon;
     e.height = s->site.height;
     e.tz_hours = s->site.tz_hours;
+    snprintf(e.tz, sizeof e.tz, "%s", s->site.tz_name);
     sas_profile_set_site(&s->profile, &e);
 }
 

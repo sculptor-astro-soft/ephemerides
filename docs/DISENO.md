@@ -55,8 +55,8 @@ dobles, variables y novas (en espera).
   siempre cuenta. Cada objeto dice con qué se ve: el instrumento principal (el telescopio mayor) sigue el criterio
   de Star Planner, y los demás el suyo (a simple vista y con binoculares, margen menor, pero lo chico no se
   reconoce). El horario va en horas enteras, por omisión de 19 a 05 h.
-- **Instrumentos**: en el perfil compartido, con un tipo nuevo `binoculars` (`aperture`, `magnification`, `field` real)
-  además de los de Android (telescope, eyepiece, barlow…). Cada plan elige un instrumento (ninguno: a simple vista) y
+- **Instrumentos**: en el perfil compartido, con los tipos de Android (telescope, binocular, eyepiece, barlow…; en el
+  programa y en los planes, `binoculars`). Cada plan elige un instrumento (ninguno: a simple vista) y
   los oculares y Barlows de esa noche, por id, como Star Planner.
 - **Cronometraje de ocultaciones**: por ahora solo predicción; el cronometraje queda en el teléfono (Ephem Calc) y en la
   bitácora futura. Se puede retomar en la 0.5 sin cambiar la arquitectura.
@@ -114,8 +114,9 @@ dobles, variables y novas (en espera).
 ## Datos
 
 - **Perfil compartido** (decidido el 2-dic-2026): `~/.config/sculptor-astro-soft/profile.json`, con el formato del
-  `sculptor_profile.json` de Android (`format: sculptor-profile`, versión 1: observador y equipo) más `sites` (nombre,
-  lat, lon, height, tz opcional) y `site`, el sitio en uso. Lo maneja `core/profile.{c,h}`, sin GLib, pensado como
+  `sculptor_profile.json` de Android (`format: sculptor-profile`). Desde el 23-dic-2026, versión 2 con los nombres de
+  Android: observador, equipo (`binocular` con `tfov`) y `places` (id, name, lat, lon, elev, tz, `default` el que está
+  en uso). Los `sites` de la versión 1 se leen y pasan a `places` al guardar. Lo maneja `core/profile.{c,h}`, sin GLib, pensado como
   módulo común de la familia: cada app lo lee al iniciar y lo guarda entero, conservando las claves que no conoce. El
   sitio que había en `desktop.ini` se pasa al perfil la primera vez.
 - **Planes**: `~/.local/share/ephemerides/plans/<id>.json`, con el formato del `plan.json` de Star Planner (se leen y se
