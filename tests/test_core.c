@@ -315,9 +315,9 @@ static void test_profile(void)
     ok("perfil de Android: dos equipos, sin sitios", p.ngear == 2 && p.nsites == 0 && p.current == -1);
     near("perfil: abertura", p.gear[0].aperture, 80, 0);
     ok("perfil: el ocular no tiene abertura", isnan(p.gear[1].aperture));
-    SasSite s = { "El Pinar", -34.80, -55.91, 20, NAN };
+    SasSite s = { "El Pinar", -34.80, -55.91, 20, NAN, "", "", 0, 0, 0 };
     sas_profile_set_site(&p, &s);
-    SasSite s2 = { "Montevideo", -34.90, -56.16, 30, -3 };
+    SasSite s2 = { "Montevideo", -34.90, -56.16, 30, -3, "", "", 0, 0, 0 };
     sas_profile_set_site(&p, &s2);
     s.height = 25;
     sas_profile_set_site(&p, &s);   /* reemplaza por nombre y queda en uso */
@@ -348,6 +348,70 @@ static void test_profile(void)
     ok("perfil: equipo nuevo con id inventado", k == 2 && p.gear[2].id[0]);
     sas_profile_free(&p);
     ok("perfil: un archivo que no es perfil no se lee", !sas_profile_load(&p, "data/moon/elpmpp02.txt"));
+    sas_profile_free(&p);
+    unlink(path);
+}
+
+/* El perfil de la versión 2 (los nombres de Android) y la conversión del de escritorio de la versión 1. */
+static size_t slurp(const char *path, char *buf, size_t n)
+{
+    FILE *f = fopen(path, "r");
+    size_t k = f ? fread(buf, 1, n - 1, f) : 0;
+    buf[k] = 0;
+    if (f) fclose(f);
+    return k;
+}
+
+static void test_profile_v2(void)
+{
+    const char *path = tmp("test-profile2.json");
+    char buf[8192];
+    SasProfile p;
+    /* el de Observatory (ProfileTest.kt), con claves que el escritorio no conoce en cada nivel */
+    FILE *f = fopen(path, "w");
+    fputs("{\"format\":\"sculptor-profile\",\"version\":2,\"updated\":1766500000000,\"source\":\"observatory\",\"observer\":\"Yo\","
+          "\"codes\":{\"aavso\":\"ABC\"},\"window\":{\"from\":\"21:00\",\"to\":\"03:00\"},"
+          "\"gear\":[{\"id\":\"b1\",\"kind\":\"binocular\",\"name\":\"10x50\",\"aperture\":50,\"magnification\":10,\"tfov\":6.5},"
+          "{\"id\":\"c1\",\"kind\":\"camera\",\"name\":\"SV205\",\"pixel_um\":1.45}],"
+          "\"places\":[{\"id\":\"p1\",\"name\":\"El Pinar\",\"lat\":-34.8,\"lon\":-55.9,\"elev\":20,\"tz\":\"America/Montevideo\",\"bortle\":5,\"min_alt\":20},"
+          "{\"id\":\"p2\",\"name\":\"Paranal\",\"lat\":-24.63,\"lon\":-70.4,\"elev\":2635,\"tz\":\"GMT-04:30\",\"default\":true}]}", f);
+    fclose(f);
+    ok("perfil v2: se lee", sas_profile_load(&p, path));
+    ok("perfil v2: dos lugares y el de por defecto en uso", p.nsites == 2 && p.current == 1);
+    near("perfil v2: elev", p.sites[1].height, 2635, 0);
+    ok("perfil v2: el huso con nombre", !strcmp(p.sites[0].tz, "America/Montevideo") && isnan(p.sites[0].tz_hours));
+    near("perfil v2: el huso fijo", p.sites[1].tz_hours, -4.5, 0);
+    ok("perfil v2: los prismáticos", !strcmp(p.gear[0].kind, "binoculars") && p.gear[0].afov == 6.5);
+    SasSite s = { "El Pinar", -34.81, -55.9, 21, NAN, "America/Montevideo", "", 0, 0, 0 };
+    sas_profile_set_site(&p, &s);
+    ok("perfil v2: al cambiar un lugar conserva el id", !strcmp(p.sites[0].id, "p1") && p.current == 0);
+    ok("perfil v2: se guarda", sas_profile_save(&p, path, "ephemerides"));
+    sas_profile_free(&p);
+    slurp(path, buf, sizeof buf);
+    ok("perfil v2: versión 2, sin sites", strstr(buf, "\"version\": 2") && !strstr(buf, "sites") && !strstr(buf, "\"site\""));
+    ok("perfil v2: el lugar entero", strstr(buf, "{\"id\": \"p1\", \"name\": \"El Pinar\", \"lat\": -34.81, \"lon\": -55.9, \"elev\": 21, "
+       "\"tz\": \"America/Montevideo\", \"default\": true, \"bortle\": 5, \"min_alt\": 20}") != NULL);
+    ok("perfil v2: el huso fijo, como lo entiende Android", strstr(buf, "\"tz\": \"GMT-04:30\"}") != NULL);
+    ok("perfil v2: binocular con tfov", strstr(buf, "\"kind\": \"binocular\"") && strstr(buf, "\"tfov\": 6.5") && !strstr(buf, "afov"));
+    ok("perfil v2: las claves de un equipo", strstr(buf, "\"pixel_um\": 1.45") != NULL);
+    ok("perfil v2: códigos y franja", strstr(buf, "\"codes\": {\"aavso\": \"ABC\"}") && strstr(buf, "\"window\""));
+
+    /* el de escritorio de la versión 1 */
+    f = fopen(path, "w");
+    fputs("{\"format\":\"sculptor-profile\",\"version\":1,\"observer\":\"Yo\","
+          "\"gear\":[{\"id\":\"b\",\"kind\":\"binoculars\",\"name\":\"7x50\",\"aperture\":50,\"magnification\":7,\"afov\":7.1}],"
+          "\"sites\":[{\"name\":\"Montevideo\",\"lat\":-34.9,\"lon\":-56.16,\"height\":30,\"tz\":-3},"
+          "{\"name\":\"Rocha\",\"lat\":-34.48,\"lon\":-54.33,\"height\":18}],\"site\":\"Rocha\","
+          "\"places\":[{\"id\":\"m\",\"name\":\"Montevideo\",\"lat\":-34.9,\"lon\":-56.16,\"elev\":43,\"default\":true}]}", f);
+    fclose(f);
+    ok("perfil v1 de escritorio: se lee", sas_profile_load(&p, path));
+    ok("perfil v1: sites se suma a places sin repetir", p.nsites == 2 && !strcmp(p.sites[0].id, "m") && p.sites[0].height == 43);
+    ok("perfil v1: el sitio en uso y su id nuevo", p.current == 1 && !strcmp(p.sites[1].name, "Rocha") && p.sites[1].id[0]);
+    ok("perfil v1: se guarda", sas_profile_save(&p, path, "ephemerides"));
+    sas_profile_free(&p);
+    slurp(path, buf, sizeof buf);
+    ok("perfil v1: pasa a places", !strstr(buf, "sites") && strstr(buf, "\"elev\": 18, \"default\": true}") && strstr(buf, "\"tfov\": 7.1"));
+    ok("perfil v1: vuelve a leerse igual", sas_profile_load(&p, path) && p.nsites == 2 && p.current == 1 && p.gear[0].afov == 7.1);
     sas_profile_free(&p);
     unlink(path);
 }
@@ -808,6 +872,7 @@ int main(int argc, char **argv)
     test_night();
     test_plan();
     test_profile();
+    test_profile_v2();
     test_datasets(data);
     test_eclipses();
     test_plans();

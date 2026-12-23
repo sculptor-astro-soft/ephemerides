@@ -174,6 +174,10 @@ double sas_centuries_tt(double jd)
 
 double sas_utc_offset_zone(double jd, const char *zone)
 {
+#ifdef _WIN32
+    /* Windows no conoce los nombres de la base de husos: «America/Montevideo» daría UTC. La hora del sistema. */
+    if (strchr(zone, '/')) return sas_utc_offset(jd, NAN);
+#endif
     /* TZ por un momento: localtime_r la lee con tzset */
     const char *old = getenv("TZ");
     char *saved = old ? strdup(old) : NULL;

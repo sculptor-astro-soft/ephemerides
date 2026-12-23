@@ -310,9 +310,10 @@ ephemerides --update-data                    baja todo lo que se baja (o --updat
 ```
 
 El **perfil compartido** tiene el mismo formato que el `sculptor_profile.json` de las apps Android (`"format":
-"sculptor-profile"`, versión 1: el observador y el equipo), más la lista de sitios y el sitio en uso; el detalle está
-en `core/profile.h`. Las apps de escritorio de la familia lo leen y lo guardan entero, conservando las claves que no
-conocen.
+"sculptor-profile"`, versión 2: el observador, el equipo y los lugares, con el de por defecto); el detalle está en
+`core/profile.h`. Las apps de escritorio de la familia lo leen y lo guardan entero, conservando las claves que no
+conocen. El de la versión 1, con `sites`, se lee igual y pasa a la 2 al guardar; las versiones anteriores de Ephemerides
+y Telescopium no ven los lugares del nuevo, así que conviene actualizar las dos juntas.
 
 El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 

@@ -265,7 +265,7 @@ int ep_cli_run(int argc, char **argv)
         fprintf(stderr, _("ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"), v);
         return 2;
     }
-    if ((v = opt(argc, argv, "--tz"))) site.tz_hours = g_ascii_strtod(v, NULL);
+    if ((v = opt(argc, argv, "--tz"))) { site.tz_hours = g_ascii_strtod(v, NULL); site.tz_name[0] = 0; }
     char err[512];
     if (!ep_load(app_datadir(), err, sizeof err)) {
         fprintf(stderr, "ephemerides: %s\n", err);
