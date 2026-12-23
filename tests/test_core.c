@@ -315,9 +315,9 @@ static void test_profile(void)
     ok("perfil de Android: dos equipos, sin sitios", p.ngear == 2 && p.nsites == 0 && p.current == -1);
     near("perfil: abertura", p.gear[0].aperture, 80, 0);
     ok("perfil: el ocular no tiene abertura", isnan(p.gear[1].aperture));
-    SasSite s = { "El Pinar", -34.80, -55.91, 20, NAN, "", "" };
+    SasSite s = { "El Pinar", -34.80, -55.91, 20, NAN, "", "", 0, 0, 0 };
     sas_profile_set_site(&p, &s);
-    SasSite s2 = { "Montevideo", -34.90, -56.16, 30, -3, "", "" };
+    SasSite s2 = { "Montevideo", -34.90, -56.16, 30, -3, "", "", 0, 0, 0 };
     sas_profile_set_site(&p, &s2);
     s.height = 25;
     sas_profile_set_site(&p, &s);   /* reemplaza por nombre y queda en uso */
@@ -382,7 +382,7 @@ static void test_profile_v2(void)
     ok("perfil v2: el huso con nombre", !strcmp(p.sites[0].tz, "America/Montevideo") && isnan(p.sites[0].tz_hours));
     near("perfil v2: el huso fijo", p.sites[1].tz_hours, -4.5, 0);
     ok("perfil v2: los prismáticos", !strcmp(p.gear[0].kind, "binoculars") && p.gear[0].afov == 6.5);
-    SasSite s = { "El Pinar", -34.81, -55.9, 21, NAN, "America/Montevideo", "" };
+    SasSite s = { "El Pinar", -34.81, -55.9, 21, NAN, "America/Montevideo", "", 0, 0, 0 };
     sas_profile_set_site(&p, &s);
     ok("perfil v2: al cambiar un lugar conserva el id", !strcmp(p.sites[0].id, "p1") && p.current == 0);
     ok("perfil v2: se guarda", sas_profile_save(&p, path, "ephemerides"));
