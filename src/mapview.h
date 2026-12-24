@@ -26,6 +26,8 @@ int  mapview_pin(const MapView *m, double *lat, double *lon);
 /* Un punto fijo de referencia (el sitio de siempre), dibujado como un círculo. */
 void mapview_set_home(MapView *m, double lat, double lon);
 void mapview_redraw(MapView *m);
+/* Visión nocturna, para todos los mapas: los colores invertidos y en rojo. */
+void mapview_set_night(int on);
 
 /* Para la capa de encima: de lat/lon a píxeles y al revés, y lo que se ve. */
 void mapview_xy(const MapView *m, double lat, double lon, double *x, double *y);

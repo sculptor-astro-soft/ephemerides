@@ -42,7 +42,8 @@ dobles, variables y novas (en espera).
   guardado, un clic en el mapa o las coordenadas). El sitio de siempre es sólo el círculo de referencia del mapa.
 - **Un mapa con zoom** (`src/mapview.{c,h}`, 3-dic-2026), el mismo para elegir un lugar (Sitio, el plan) y para los
   eclipses de Sol: equirrectangular con la escala del paralelo central; Natural Earth 1:110m de lejos y, desde 7 px por
-  grado, costas, límites, lagos y pueblos de 1:10m; rueda o + y − (alrededor del puntero), arrastrar para mover, un clic
+  grado, costas, límites, lagos y pueblos de 1:10m (la tierra se rellena con esa misma costa, cerrada en polígonos por
+  `tools/land_rings.py`); rueda o + y − (alrededor del puntero), arrastrar para mover, un clic
   pone el pin. Enlazado a un formulario, el clic llena latitud, longitud y el nombre (el pueblo más cercano a menos de
   25 km, «cerca de …» desde 3 km).
 - **El eclipse de Sol en el mapa**: la magnitud visible en bandas de 0,1 calculada para lo que se ve (celdas de 8 px), la
