@@ -4,6 +4,7 @@
 #include "download.h"
 #include "i18n.h"
 #include "nighttext.h"
+#include "planjson.h"
 #include "settings.h"
 #include "version.h"
 #include "../core/sastime.h"
@@ -26,6 +27,8 @@ static void usage(FILE *f)
         "Uso: ephemerides [opciones]          (sin acciones abre la ventana)\n\n"
         "  --eclipses [AÑOS]           los eclipses de Sol y de Luna de los próximos años (3) desde el sitio\n"
         "  --plan ARCHIVO              la noche de un plan (.starplan de Star Planner o un plan guardado)\n"
+        "  --plan ARCHIVO --json [SALIDA]\n"
+        "                              lo mismo ya calculado, en JSON, para otra app (lo usa Observatorium)\n"
         "  --night [FECHA]             la noche: crepúsculos, la Luna y los planetas con sus salidas,\n"
         "                              tránsitos y puestas, y la mejor hora de cada planeta\n"
         "  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
@@ -286,6 +289,18 @@ int ep_cli_run(int argc, char **argv)
         if (!ok) { fprintf(stderr, _("ephemerides: no se pudo leer el plan %s\n"), v); return 1; }
         EpSite ps;
         plan_site(&pl, &ps);
+        if (flag(argc, argv, "--json")) {           /* ya calculada, para otra app: «-» o sin archivo, a la salida */
+            const char *to = opt(argc, argv, "--json");
+            if (!to || !strncmp(to, "--", 2)) to = "-";
+            load_plan_data();
+            PlReport *rep = g_new(PlReport, 1);
+            planner_build(&pl, rep);
+            int done = planjson_write(&pl, rep, to);
+            if (!done) fprintf(stderr, _("ephemerides: no se pudo escribir %s\n"), to);
+            g_free(rep);
+            plan_free(&pl);
+            return !done;
+        }
         double from, to;
         plan_window(&pl, &from, &to);
         EpNightPlan *p = g_new(EpNightPlan, 1);

@@ -260,10 +260,14 @@ lo instalado.
 ephemerides --eclipses                   # los eclipses de los próximos 3 años desde el sitio de Preferencias
 ephemerides --eclipses 10 --site -34.66,-54.16
 ephemerides --plan star-party.starplan   # la noche de un plan, en su lugar y su horario, con sus fichas
+ephemerides --plan star-party.starplan --json noche.json   # lo mismo, ya calculado, para otra app
 ephemerides --night 2026-12-24 --site -34.90,-56.16,30
 ephemerides --night "2026-12-24 23:00" --tz -3
 ephemerides star-party.starplan          # abre la ventana e importa el plan
 ```
+
+El JSON de `--plan … --json` trae cada objeto con la hora en que está bien ubicado, la mejor y con qué se ve. Es lo que
+lee **Observatorium** para mostrar el plan al lado de la bitácora; el formato está en `src/planjson.h`.
 
 La fecha es la de la tarde en que empieza la noche, en hora local. `--site LAT,LON[,ALT]` (longitud Este positiva) o el
 sitio de Preferencias; `--tz HORAS` fija la diferencia con UTC (si no, la del sistema); `--data DIR` usa otra carpeta de

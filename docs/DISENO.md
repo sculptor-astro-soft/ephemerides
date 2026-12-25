@@ -87,6 +87,7 @@ dobles, variables y novas (en espera).
     descriptores de datos). `jsonout` escribe JSON. Los husos horarios IANA de los planes se resuelven con TZ y tzset.
 - `src/`: la ventana (`app`), Inicio y el detalle de los eclipses (`eclview`), la noche de un plan (`nightview`), el
   diálogo del plan (`plandlg`) y el del equipo (`geardlg`), la línea de comandos (`--eclipses`, `--plan`, `--night`),
+  la noche ya calculada en JSON para Observatorium (`planjson`, `--plan … --json`),
   preferencias y textos.
 - Una sola versión de cada cálculo: donde Star Planner y Ephem Calc tenían dos (`Eclipses.kt`, `EclipseDraw.kt`,
   `Phenomena.kt`), se porta la de Ephem Calc.

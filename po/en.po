@@ -3,8 +3,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ephemerides\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/issues\n"
-"POT-Creation-Date: 2026-12-16 21:06-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ephemerides/"
+"issues\n"
+"POT-Creation-Date: 2026-12-24 19:15-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -158,79 +159,79 @@ msgstr "ridge"
 msgid "domo"
 msgstr "dome"
 
-#: core/datasets.c:26
+#: core/datasets.c:27
 #, c-format
 msgid "TAI − UTC = %.0f s desde el %04d-%02d-%02d"
 msgstr "TAI − UTC = %.0f s since %04d-%02d-%02d"
 
-#: core/datasets.c:49 core/datasets.c:55 core/datasets.c:56
+#: core/datasets.c:50 core/datasets.c:56 core/datasets.c:57
 #, c-format
 msgid "%d términos"
 msgstr "%d terms"
 
-#: core/datasets.c:62
+#: core/datasets.c:63
 #, c-format
 msgid "%d eclipses de Sol"
 msgstr "%d solar eclipses"
 
-#: core/datasets.c:68
+#: core/datasets.c:69
 #, c-format
 msgid "%d costas"
 msgstr "%d coastlines"
 
-#: core/datasets.c:74
+#: core/datasets.c:75
 #, c-format
 msgid "%d localidades"
 msgstr "%d towns"
 
-#: core/datasets.c:80
+#: core/datasets.c:81
 #, c-format
 msgid "%d objetos"
 msgstr "%d objects"
 
-#: core/datasets.c:87
+#: core/datasets.c:88
 #, c-format
 msgid "%.0f° (Sistema II), %+.1f° por mes; %s"
 msgstr "%.0f° (System II), %+.1f° per month; %s"
 
-#: core/datasets.c:98
+#: core/datasets.c:99
 #, c-format
 msgid "%d cometas"
 msgstr "%d comets"
 
-#: core/datasets.c:103
+#: core/datasets.c:104
 msgid "La Luna: ELP/MPP02 truncada"
 msgstr "The Moon: truncated ELP/MPP02"
 
-#: core/datasets.c:105
+#: core/datasets.c:106
 msgid "Los planetas: VSOP87A truncada"
 msgstr "The planets: truncated VSOP87A"
 
-#: core/datasets.c:107
+#: core/datasets.c:108
 msgid "Eclipses de Sol: elementos besselianos 2000–2100"
 msgstr "Solar eclipses: Besselian elements 2000–2100"
 
-#: core/datasets.c:109
+#: core/datasets.c:110
 msgid "Mapa del mundo (costas y fronteras)"
 msgstr "World map (coasts and borders)"
 
-#: core/datasets.c:111
+#: core/datasets.c:112
 msgid "Mapas de detalle (costas, límites, lagos y localidades)"
 msgstr "Detail maps (coasts, borders, lakes and towns)"
 
-#: core/datasets.c:113
+#: core/datasets.c:114
 msgid "Cielo profundo: OpenNGC (el recorte de Star Planner)"
 msgstr "Deep sky: OpenNGC (Star Planner’s selection)"
 
-#: core/datasets.c:115
+#: core/datasets.c:116
 msgid "La Gran Mancha Roja de Júpiter: longitud y deriva (JUPOS)"
 msgstr "Jupiter’s Great Red Spot: longitude and drift (JUPOS)"
 
-#: core/datasets.c:117
+#: core/datasets.c:118
 msgid "Cometas: elementos orbitales del Minor Planet Center"
 msgstr "Comets: orbital elements from the Minor Planet Center"
 
-#: core/datasets.c:119
+#: core/datasets.c:120
 msgid "Segundos intercalares (TAI − UTC)"
 msgstr "Leap seconds (TAI − UTC)"
 
@@ -264,7 +265,7 @@ msgstr "%s: line %d is malformed"
 msgid "Sol"
 msgstr "Sun"
 
-#: core/ephem.c:17 src/cli.c:126
+#: core/ephem.c:17 src/cli.c:129
 msgid "Luna"
 msgstr "Moon"
 
@@ -340,23 +341,23 @@ msgstr "Transit"
 msgid "Puesta"
 msgstr "Set"
 
-#: core/plan.c:21
+#: core/plan.c:22
 msgid "Urbano"
 msgstr "Urban"
 
-#: core/plan.c:21
+#: core/plan.c:22
 msgid "Suburbano"
 msgstr "Suburban"
 
-#: core/plan.c:21
+#: core/plan.c:22
 msgid "Rural"
 msgstr "Rural"
 
-#: core/planner.c:775 core/planner.c:866 src/app.c:644 src/plandlg.c:27
+#: core/planner.c:775 core/planner.c:866 src/app.c:645 src/plandlg.c:27
 msgid "La Luna"
 msgstr "The Moon"
 
-#: core/planner.c:776 src/app.c:647 src/plandlg.c:27
+#: core/planner.c:776 src/app.c:648 src/plandlg.c:27
 msgid "Planetas"
 msgstr "Planets"
 
@@ -384,18 +385,15 @@ msgstr "Nebulae"
 msgid "Galaxias"
 msgstr "Galaxies"
 
-#: core/planner.c:782 core/planner.c:874 src/nightboards.c:192
-#: src/plandlg.c:27
+#: core/planner.c:782 core/planner.c:874 src/nightboards.c:192 src/plandlg.c:27
 msgid "Estrellas dobles"
 msgstr "Double stars"
 
-#: core/planner.c:783 core/planner.c:879 src/nightboards.c:192
-#: src/plandlg.c:28
+#: core/planner.c:783 core/planner.c:879 src/nightboards.c:192 src/plandlg.c:28
 msgid "Cometas"
 msgstr "Comets"
 
-#: core/planner.c:784 core/planner.c:875 src/nightboards.c:193
-#: src/plandlg.c:28
+#: core/planner.c:784 core/planner.c:875 src/nightboards.c:193 src/plandlg.c:28
 msgid "Meteoros"
 msgstr "Meteors"
 
@@ -463,9 +461,9 @@ msgid ""
 "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
 "resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
-"It is free software (GPL v3 or later): free of charge, and it will stay that"
-" way. If you find it useful, you can support its development with a "
-"voluntary contribution."
+"It is free software (GPL v3 or later): free of charge, and it will stay that "
+"way. If you find it useful, you can support its development with a voluntary "
+"contribution."
 
 #: src/about.c:109
 msgid "Contribuir con PayPal"
@@ -476,362 +474,364 @@ msgstr "Contribute with PayPal"
 msgid "Los programas de %s"
 msgstr "The programs of %s"
 
-#: src/app.c:32
+#: src/app.c:33
 msgctxt "día de la semana"
 msgid "lun"
 msgstr "Mon"
 
-#: src/app.c:32
+#: src/app.c:33
 msgctxt "día de la semana"
 msgid "mar"
 msgstr "Tue"
 
-#: src/app.c:32
+#: src/app.c:33
 msgctxt "día de la semana"
 msgid "mié"
 msgstr "Wed"
 
-#: src/app.c:33
+#: src/app.c:34
 msgctxt "día de la semana"
 msgid "jue"
 msgstr "Thu"
 
-#: src/app.c:33
+#: src/app.c:34
 msgctxt "día de la semana"
 msgid "vie"
 msgstr "Fri"
 
-#: src/app.c:33
+#: src/app.c:34
 msgctxt "día de la semana"
 msgid "sáb"
 msgstr "Sat"
 
-#: src/app.c:34
+#: src/app.c:35
 msgctxt "día de la semana"
 msgid "dom"
 msgstr "Sun"
 
-#: src/app.c:36
+#: src/app.c:37
 msgctxt "mes"
 msgid "ene"
 msgstr "Jan"
 
-#: src/app.c:36
+#: src/app.c:37
 msgctxt "mes"
 msgid "feb"
 msgstr "Feb"
 
-#: src/app.c:36
+#: src/app.c:37
 msgctxt "mes"
 msgid "mar"
 msgstr "Mar"
 
-#: src/app.c:36
+#: src/app.c:37
 msgctxt "mes"
 msgid "abr"
 msgstr "Apr"
 
-#: src/app.c:36
+#: src/app.c:37
 msgctxt "mes"
 msgid "may"
 msgstr "May"
 
-#: src/app.c:36
+#: src/app.c:37
 msgctxt "mes"
 msgid "jun"
 msgstr "Jun"
 
-#: src/app.c:37
+#: src/app.c:38
 msgctxt "mes"
 msgid "jul"
 msgstr "Jul"
 
-#: src/app.c:37
+#: src/app.c:38
 msgctxt "mes"
 msgid "ago"
 msgstr "Aug"
 
-#: src/app.c:37
+#: src/app.c:38
 msgctxt "mes"
 msgid "sep"
 msgstr "Sep"
 
-#: src/app.c:37
+#: src/app.c:38
 msgctxt "mes"
 msgid "oct"
 msgstr "Oct"
 
-#: src/app.c:37
+#: src/app.c:38
 msgctxt "mes"
 msgid "nov"
 msgstr "Nov"
 
-#: src/app.c:37
+#: src/app.c:38
 msgctxt "mes"
 msgid "dic"
 msgstr "Dec"
 
-#: src/app.c:204
+#: src/app.c:205
 #, c-format
 msgid "Plan guardado: %s"
 msgstr "Plan saved: %s"
 
-#: src/app.c:205 src/app.c:218 src/app.c:250
+#: src/app.c:206 src/app.c:219 src/app.c:251
 #, c-format
 msgid "No se pudo guardar el plan en %s."
 msgstr "Could not save the plan in %s."
 
-#: src/app.c:228
+#: src/app.c:229
 #, c-format
 msgid "¿Eliminar el plan «%s»?"
 msgstr "Delete the plan “%s”?"
 
-#: src/app.c:230
+#: src/app.c:231
 #, c-format
 msgid "No se pudo eliminar %s."
 msgstr "Could not delete %s."
 
-#: src/app.c:243
+#: src/app.c:244
 #, c-format
 msgid "Ya tenés el plan «%s». ¿Reemplazarlo por el del archivo?"
 msgstr "You already have the plan “%s”. Replace it with the one in the file?"
 
-#: src/app.c:249
+#: src/app.c:250
 #, c-format
 msgid "Plan importado: %s (organiza %s)"
 msgstr "Plan imported: %s (organized by %s)"
 
-#: src/app.c:257
+#: src/app.c:258
 msgid "Planes de Star Planner (*.starplan)"
 msgstr "Star Planner plans (*.starplan)"
 
-#: src/app.c:265
+#: src/app.c:266
 msgid "Importar un .starplan"
 msgstr "Import a .starplan"
 
-#: src/app.c:283
+#: src/app.c:284
 msgid "Exportar como .starplan"
 msgstr "Export as .starplan"
 
-#: src/app.c:296
+#: src/app.c:297
 #, c-format
 msgid ""
 "Exportado: %s (se abre con Star Planner en el teléfono o con Ephemerides)"
 msgstr ""
 "Exported: %s (opens with Star Planner on the phone or with Ephemerides)"
 
-#: src/app.c:322
+#: src/app.c:323
 #, c-format
 msgid "«%s» se usará la próxima vez que se abra el programa."
 msgstr "“%s” will be used the next time the program is opened."
 
-#: src/app.c:340
+#: src/app.c:341
 #, c-format
 msgid "Datos al día: «%s»."
 msgstr "Data up to date: “%s”."
 
-#: src/app.c:341
+#: src/app.c:342
 #, c-format
 msgid "«%s»: %s"
 msgstr "“%s”: %s"
 
-#: src/app.c:370
+#: src/app.c:371
 msgid ""
 "\n"
-"Faltan o vencieron. Son descargas de archivos: no se envía ningún dato tuyo. Sin ellas, Ephemerides sigue con lo que tiene."
+"Faltan o vencieron. Son descargas de archivos: no se envía ningún dato tuyo. "
+"Sin ellas, Ephemerides sigue con lo que tiene."
 msgstr ""
 "\n"
-"They are missing or expired. These are file downloads: none of your data is sent. Without them, Ephemerides keeps what it has."
+"They are missing or expired. These are file downloads: none of your data is "
+"sent. Without them, Ephemerides keeps what it has."
 
-#: src/app.c:373
+#: src/app.c:374
 msgid "¿Bajar los datos que cambian seguido?"
 msgstr "Download the data that changes often?"
 
-#: src/app.c:376
+#: src/app.c:377
 msgid "_Recordar la respuesta (se cambia en Archivo → Datos)"
 msgstr "_Remember the answer (change it in File → Data)"
 
-#: src/app.c:379
+#: src/app.c:380
 msgid "Más _tarde"
 msgstr "_Later"
 
-#: src/app.c:379
+#: src/app.c:380
 msgid "_Bajar"
 msgstr "_Download"
 
-#: src/app.c:429
+#: src/app.c:430
 msgid "_Archivo"
 msgstr "_File"
 
-#: src/app.c:430 src/app.c:434
+#: src/app.c:431 src/app.c:435
 msgid "_Nuevo"
 msgstr "_New"
 
-#: src/app.c:431
+#: src/app.c:432
 msgid "_Ver"
 msgstr "_View"
 
-#: src/app.c:432
+#: src/app.c:433
 msgid "_Preferencias"
 msgstr "_Preferences"
 
-#: src/app.c:433
+#: src/app.c:434
 msgid "Ay_uda"
 msgstr "_Help"
 
-#: src/app.c:434
+#: src/app.c:435
 msgid "Generar: planificar una noche de observación… (N)"
 msgstr "Create: plan an observing night… (N)"
 
-#: src/app.c:435
+#: src/app.c:436
 msgid "_Planificar noche de observación…"
 msgstr "_Plan an observing night…"
 
-#: src/app.c:436
-msgid ""
-"Una noche con su lugar, horario y equipo: crepúsculos, la Luna, los planetas"
-" (N)"
-msgstr ""
-"A night with its place, hours and equipment: twilight, the Moon, the planets"
-" (N)"
-
 #: src/app.c:437
+msgid ""
+"Una noche con su lugar, horario y equipo: crepúsculos, la Luna, los planetas "
+"(N)"
+msgstr ""
+"A night with its place, hours and equipment: twilight, the Moon, the planets "
+"(N)"
+
+#: src/app.c:438
 msgid "_Importar un .starplan…"
 msgstr "_Import a .starplan…"
 
-#: src/app.c:437
+#: src/app.c:438
 msgid "Un plan exportado por Star Planner o por Ephemerides"
 msgstr "A plan exported by Star Planner or by Ephemerides"
 
-#: src/app.c:439
+#: src/app.c:440
 msgid "_Exportar como .starplan…"
 msgstr "_Export as .starplan…"
 
-#: src/app.c:440
+#: src/app.c:441
 msgid "Para abrirlo en otro teléfono o computadora"
 msgstr "To open it on another phone or computer"
 
-#: src/app.c:441
+#: src/app.c:442
 msgid "_Inicio"
 msgstr "_Home"
 
-#: src/app.c:441
+#: src/app.c:442
 msgid "Los eclipses para tu sitio (H)"
 msgstr "The eclipses for your site (H)"
 
-#: src/app.c:442
+#: src/app.c:443
 msgid "_Editar el plan…"
 msgstr "_Edit the plan…"
 
-#: src/app.c:442
+#: src/app.c:443
 msgid "Cambiar el plan abierto (E)"
 msgstr "Change the open plan (E)"
 
-#: src/app.c:443
+#: src/app.c:444
 msgid "E_liminar el plan"
 msgstr "_Delete the plan"
 
-#: src/app.c:443
+#: src/app.c:444
 msgid "Eliminar el plan abierto (Supr)"
 msgstr "Delete the open plan (Del)"
 
-#: src/app.c:445
+#: src/app.c:446
 msgid "_Datos…"
 msgstr "_Data…"
 
-#: src/app.c:445
+#: src/app.c:446
 msgid "Los datos del programa: incluidos, bajados o cargados"
 msgstr "The program’s data: bundled, downloaded or loaded"
 
-#: src/app.c:446
+#: src/app.c:447
 msgid "_Salir"
 msgstr "_Quit"
 
-#: src/app.c:447
+#: src/app.c:448
 msgid "_Sitio…"
 msgstr "_Site…"
 
-#: src/app.c:447
+#: src/app.c:448
 msgid "El lugar del observador y su hora (S)"
 msgstr "The observer’s place and its time (S)"
 
-#: src/app.c:448
+#: src/app.c:449
 msgid "E_quipo…"
 msgstr "E_quipment…"
 
-#: src/app.c:448
+#: src/app.c:449
 msgid "Telescopios, binoculares, oculares y Barlows (Q)"
 msgstr "Telescopes, binoculars, eyepieces and Barlows (Q)"
 
-#: src/app.c:449
+#: src/app.c:450
 msgid "_Pantalla completa"
 msgstr "_Full screen"
 
-#: src/app.c:449
+#: src/app.c:450
 msgid "P o F11; Esc para salir"
 msgstr "P or F11; Esc to leave"
 
-#: src/app.c:450
+#: src/app.c:451
 msgid "_Preferencias…"
 msgstr "_Preferences…"
 
-#: src/app.c:450
+#: src/app.c:451
 msgid "Sitio, hora local, idioma, tema"
 msgstr "Site, local time, language, theme"
 
-#: src/app.c:451
+#: src/app.c:452
 msgid "_Teclas"
 msgstr "_Keys"
 
-#: src/app.c:452
+#: src/app.c:453
 msgid "_Acerca de Ephemerides"
 msgstr "_About Ephemerides"
 
-#: src/app.c:542
+#: src/app.c:543
 msgid "Inicio"
 msgstr "Home"
 
-#: src/app.c:542
+#: src/app.c:543
 msgid "Nuevo"
 msgstr "New"
 
-#: src/app.c:542
+#: src/app.c:543
 msgid "Editar"
 msgstr "Edit"
 
-#: src/app.c:543
+#: src/app.c:544
 msgid "Eliminar"
 msgstr "Delete"
 
-#: src/app.c:543 src/geardlg.c:249
+#: src/app.c:544 src/geardlg.c:249
 msgid "Equipo"
 msgstr "Equipment"
 
-#: src/app.c:543
+#: src/app.c:544
 msgid "Sitio"
 msgstr "Site"
 
-#: src/app.c:578
+#: src/app.c:579
 msgid "Planificar noche…"
 msgstr "Plan a night…"
 
-#: src/app.c:580
+#: src/app.c:581
 msgid "Mis efemérides"
 msgstr "My ephemerides"
 
-#: src/app.c:610
+#: src/app.c:611
 msgid "Exportar…"
 msgstr "Export…"
 
-#: src/app.c:613
+#: src/app.c:614
 msgid "El plan"
 msgstr "The plan"
 
-#: src/app.c:620 src/nightview.c:798
+#: src/app.c:621 src/nightview.c:798
 msgid "_Pedir el pronóstico"
 msgstr "_Get the forecast"
 
-#: src/app.c:621
+#: src/app.c:622
 msgid ""
 "Envía las coordenadas del lugar del plan a Open-Meteo y 7Timer, y baja el "
 "Sol del día de la NOAA"
@@ -839,31 +839,31 @@ msgstr ""
 "Sends the coordinates of the plan’s place to Open-Meteo and 7Timer, and "
 "downloads the Sun of the day from NOAA"
 
-#: src/app.c:625
+#: src/app.c:626
 msgid "Pedirlo al abrir cada plan"
 msgstr "Get it when opening each plan"
 
-#: src/app.c:629
+#: src/app.c:630
 msgid "El pronóstico"
 msgstr "The forecast"
 
-#: src/app.c:636
+#: src/app.c:637
 msgid "Tu sitio"
 msgstr "Your site"
 
-#: src/app.c:640
+#: src/app.c:641
 msgid "Eclipses"
 msgstr "Eclipses"
 
-#: src/app.c:690
+#: src/app.c:693
 msgid "Leyendo la Luna (ELP/MPP02), los planetas (VSOP87) y los eclipses…"
 msgstr "Reading the Moon (ELP/MPP02), the planets (VSOP87) and the eclipses…"
 
-#: src/app.c:693
+#: src/app.c:696
 msgid "Armando la ventana…"
 msgstr "Building the window…"
 
-#: src/app.c:697
+#: src/app.c:700
 #, c-format
 msgid ""
 "No se pudieron leer los datos del programa:\n"
@@ -872,24 +872,24 @@ msgstr ""
 "Could not read the program’s data:\n"
 "%s"
 
-#: src/app.c:707
+#: src/app.c:710
 msgid "Calculando los eclipses para tu sitio…"
 msgstr "Computing the eclipses for your site…"
 
-#: src/app.c:707
+#: src/app.c:710
 msgid "Preparando…"
 msgstr "Getting ready…"
 
-#: src/app.c:709
+#: src/app.c:712
 msgid "Leyendo tus planes…"
 msgstr "Reading your plans…"
 
-#: src/app.c:715
+#: src/app.c:718
 #, c-format
 msgid "Ephemerides %s — F1 muestra las teclas%s"
 msgstr "Ephemerides %s — F1 shows the keys%s"
 
-#: src/app.c:716
+#: src/app.c:719
 msgid " · elegí tu ubicación (Sitio…) para calcular los eclipses"
 msgstr " · choose your location (Site…) to compute the eclipses"
 
@@ -1044,8 +1044,7 @@ msgid ""
 "%.0f %% iluminada · más alta a las %s (%.0f°) · %d formaciones cerca del "
 "terminador"
 msgstr ""
-"%.0f %% illuminated · highest at %s (%.0f°) · %d features near the "
-"terminator"
+"%.0f %% illuminated · highest at %s (%.0f°) · %d features near the terminator"
 
 #: src/cardtext.c:187
 #, c-format
@@ -1115,16 +1114,19 @@ msgstr "Highest at %s: %.0f° to the %s\n"
 msgid ""
 "Colongitud del Sol %.1f° · libración %+.1f° en longitud, %+.1f° en latitud\n"
 msgstr ""
-"Sun’s colongitude %.1f° · libration %+.1f° in longitude, %+.1f° in "
-"latitude\n"
+"Sun’s colongitude %.1f° · libration %+.1f° in longitude, %+.1f° in latitude\n"
 
 #: src/cardtext.c:273
 msgid ""
 "\n"
-"Luna casi llena: el Sol está alto sobre casi todo el disco y aplana el relieve; no es buena noche para cráteres (sí para mares, rayos y libración).\n"
+"Luna casi llena: el Sol está alto sobre casi todo el disco y aplana el "
+"relieve; no es buena noche para cráteres (sí para mares, rayos y "
+"libración).\n"
 msgstr ""
 "\n"
-"Nearly full Moon: the Sun is high over almost the whole disk and flattens the relief; not a good night for craters (but good for maria, rays and libration).\n"
+"Nearly full Moon: the Sun is high over almost the whole disk and flattens "
+"the relief; not a good night for craters (but good for maria, rays and "
+"libration).\n"
 
 #: src/cardtext.c:275
 msgid ""
@@ -1175,8 +1177,8 @@ msgstr "Suggested magnification (aperture and seeing): %s\n"
 #: src/cardtext.c:316
 #, c-format
 msgid ""
-"En oposición (%s): opuesto al Sol, visible toda la noche, en su mayor tamaño"
-" y brillo del año\n"
+"En oposición (%s): opuesto al Sol, visible toda la noche, en su mayor tamaño "
+"y brillo del año\n"
 msgstr ""
 "At opposition (%s): opposite the Sun, visible all night, at its largest and "
 "brightest of the year\n"
@@ -1242,10 +1244,13 @@ msgstr "Jupiter’s moons"
 #: src/cardtext.c:360
 #, c-format
 msgid ""
-"Magnitud límite del instrumento en el mejor momento: %.1f (a ojo %.1f). Visibilidad estricta: lo extendido tiene que estar bastante por encima del límite.\n"
+"Magnitud límite del instrumento en el mejor momento: %.1f (a ojo %.1f). "
+"Visibilidad estricta: lo extendido tiene que estar bastante por encima del "
+"límite.\n"
 "\n"
 msgstr ""
-"Limiting magnitude of the instrument at the best moment: %.1f (naked eye %.1f). Strict visibility: extended objects must be well above the limit.\n"
+"Limiting magnitude of the instrument at the best moment: %.1f (naked eye "
+"%.1f). Strict visibility: extended objects must be well above the limit.\n"
 "\n"
 
 #: src/cardtext.c:362
@@ -1292,10 +1297,12 @@ msgstr " · expected seeing %.1f″"
 
 #: src/cardtext.c:399
 msgid ""
-". El aumento mínimo para separar un par es unas 480 veces su separación en segundos.\n"
+". El aumento mínimo para separar un par es unas 480 veces su separación en "
+"segundos.\n"
 "\n"
 msgstr ""
-". The minimum magnification to split a pair is about 480 divided by its separation in seconds.\n"
+". The minimum magnification to split a pair is about 480 divided by its "
+"separation in seconds.\n"
 "\n"
 
 #: src/cardtext.c:406
@@ -1313,8 +1320,7 @@ msgstr " · from %.0f×"
 msgid ""
 "Código IMO %s · THZ %.0f en el pico, %.0f esta noche (%+.1f días del pico)\n"
 msgstr ""
-"IMO code %s · ZHR %.0f at the peak, %.0f tonight (%+.1f days from the "
-"peak)\n"
+"IMO code %s · ZHR %.0f at the peak, %.0f tonight (%+.1f days from the peak)\n"
 
 #: src/cardtext.c:424
 #, c-format
@@ -1403,8 +1409,8 @@ msgstr "The Earth is %.6f AU from the Sun, the farthest of the year.\n"
 #, c-format
 msgid ""
 "Un efecto de luz y sombra que dura pocas horas, con la colongitud del Sol "
-"cerca de %.1f°. A las %s, la Luna a %.0f°. Cerca de %.0f° de latitud y %.0f°"
-" de longitud selenográficas.\n"
+"cerca de %.1f°. A las %s, la Luna a %.0f°. Cerca de %.0f° de latitud y %.0f° "
+"de longitud selenográficas.\n"
 msgstr ""
 "A play of light and shadow that lasts a few hours, with the Sun’s "
 "colongitude near %.1f°. At %s, the Moon at %.0f°. Near %.0f° selenographic "
@@ -1444,17 +1450,19 @@ msgstr "Altitudes: %s %.0f°, %s %.0f°.\n"
 #: src/cardtext.c:515
 #, c-format
 msgid ""
-"Hasta magnitud %.1f (la luz de un cometa está repartida). Magnitudes con la absoluta y la pendiente del MPC: pueden errar por una o dos.\n"
+"Hasta magnitud %.1f (la luz de un cometa está repartida). Magnitudes con la "
+"absoluta y la pendiente del MPC: pueden errar por una o dos.\n"
 "\n"
 msgstr ""
-"Down to magnitude %.1f (a comet’s light is spread out). Magnitudes from the MPC’s absolute magnitude and slope: they can be off by one or two.\n"
+"Down to magnitude %.1f (a comet’s light is spread out). Magnitudes from the "
+"MPC’s absolute magnitude and slope: they can be off by one or two.\n"
 "\n"
 
 #: src/cardtext.c:522
 #, c-format
 msgid ""
-" — mag %.1f · a %.2f UA del Sol y %.2f de la Tierra · elongación %.0f° · %s,"
-" %.0f° al %s%s\n"
+" — mag %.1f · a %.2f UA del Sol y %.2f de la Tierra · elongación %.0f° · %s, "
+"%.0f° al %s%s\n"
 msgstr ""
 " — mag %.1f · %.2f AU from the Sun and %.2f from the Earth · elongation "
 "%.0f° · %s, %.0f° to the %s%s\n"
@@ -1652,54 +1660,79 @@ msgid ""
 "La Gran Mancha Roja cruza el meridiano central de Júpiter: se ve bien unos "
 "50 min antes y después.\n"
 msgstr ""
-"The Great Red Spot crosses Jupiter’s central meridian: well seen some 50 min"
-" before and after.\n"
+"The Great Red Spot crosses Jupiter’s central meridian: well seen some 50 min "
+"before and after.\n"
 
 #: src/cardtext.c:748
-msgid ""
-"Un fenómeno de las lunas de Júpiter: con un telescopio, desde unos 60×."
+msgid "Un fenómeno de las lunas de Júpiter: con un telescopio, desde unos 60×."
 msgstr "A phenomenon of Jupiter’s moons: with a telescope, from about 60×."
 
-#: src/cli.c:25
+#: src/cli.c:26
 #, c-format
 msgid ""
 "Ephemerides %s — la noche y sus eventos.\n"
 "\n"
 "Uso: ephemerides [opciones]          (sin acciones abre la ventana)\n"
 "\n"
-"  --eclipses [AÑOS]           los eclipses de Sol y de Luna de los próximos años (3) desde el sitio\n"
-"  --plan ARCHIVO              la noche de un plan (.starplan de Star Planner o un plan guardado)\n"
-"  --night [FECHA]             la noche: crepúsculos, la Luna y los planetas con sus salidas,\n"
-"                              tránsitos y puestas, y la mejor hora de cada planeta\n"
-"  --site LAT,LON[,ALT]        sitio del observador (por defecto el de Preferencias)\n"
-"  --tz HORAS                  diferencia de la hora local con UTC (por defecto la del sistema)\n"
-"  --data DIR                  carpeta de los datos incluidos (series de la Luna y los planetas)\n"
-"  --data-status               qué datos usa: la copia incluida o la propia, su contenido y vencimiento\n"
-"  --update-data [ID]          baja los datos que cambian seguido (todos, o solo ID) con curl o wget\n"
+"  --eclipses [AÑOS]           los eclipses de Sol y de Luna de los próximos "
+"años (3) desde el sitio\n"
+"  --plan ARCHIVO              la noche de un plan (.starplan de Star Planner "
+"o un plan guardado)\n"
+"  --plan ARCHIVO --json [SALIDA]\n"
+"                              lo mismo ya calculado, en JSON, para otra app "
+"(lo usa Observatorium)\n"
+"  --night [FECHA]             la noche: crepúsculos, la Luna y los planetas "
+"con sus salidas,\n"
+"                              tránsitos y puestas, y la mejor hora de cada "
+"planeta\n"
+"  --site LAT,LON[,ALT]        sitio del observador (por defecto el de "
+"Preferencias)\n"
+"  --tz HORAS                  diferencia de la hora local con UTC (por "
+"defecto la del sistema)\n"
+"  --data DIR                  carpeta de los datos incluidos (series de la "
+"Luna y los planetas)\n"
+"  --data-status               qué datos usa: la copia incluida o la propia, "
+"su contenido y vencimiento\n"
+"  --update-data [ID]          baja los datos que cambian seguido (todos, o "
+"solo ID) con curl o wget\n"
 "  --version, --help\n"
 "\n"
-"FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 23:30\" (hora local); por defecto, hoy.\n"
+"FECHA: 2026-12-24 (la noche que empieza esa tarde) o \"2026-12-24 "
+"23:30\" (hora local); por defecto, hoy.\n"
 "Longitudes del sitio positivas al Este (Montevideo: -34.90,-56.16).\n"
 msgstr ""
 "Ephemerides %s — the night and its events.\n"
 "\n"
 "Usage: ephemerides [options]          (with no action it opens the window)\n"
 "\n"
-"  --eclipses [YEARS]          the solar and lunar eclipses of the next years (3) from the site\n"
-"  --plan FILE                 the night of a plan (a Star Planner .starplan or a saved plan)\n"
-"  --night [DATE]              the night: twilight, the Moon and the planets with their rises,\n"
-"                              transits and sets, and the best time for each planet\n"
-"  --site LAT,LON[,ALT]        observer's site (by default the one in Preferences)\n"
-"  --tz HOURS                  offset of the local time from UTC (by default the system's)\n"
-"  --data DIR                  folder of the bundled data (series of the Moon and the planets)\n"
-"  --data-status               which data it uses: the bundled copy or your own, its contents and expiry\n"
-"  --update-data [ID]          downloads the data that changes often (all, or just ID) with curl or wget\n"
+"  --eclipses [YEARS]          the solar and lunar eclipses of the next years "
+"(3) from the site\n"
+"  --plan FILE                 the night of a plan (a Star Planner .starplan "
+"or a saved plan)\n"
+"  --plan FILE --json [OUTPUT]\n"
+"                              the same, already computed, as JSON for "
+"another app (Observatorium uses it)\n"
+"  --night [DATE]              the night: twilight, the Moon and the planets "
+"with their rises,\n"
+"                              transits and sets, and the best time for each "
+"planet\n"
+"  --site LAT,LON[,ALT]        observer's site (by default the one in "
+"Preferences)\n"
+"  --tz HOURS                  offset of the local time from UTC (by default "
+"the system's)\n"
+"  --data DIR                  folder of the bundled data (series of the Moon "
+"and the planets)\n"
+"  --data-status               which data it uses: the bundled copy or your "
+"own, its contents and expiry\n"
+"  --update-data [ID]          downloads the data that changes often (all, or "
+"just ID) with curl or wget\n"
 "  --version, --help\n"
 "\n"
-"DATE: 2026-12-24 (the night that starts that evening) or \"2026-12-24 23:30\" (local time); by default, today.\n"
+"DATE: 2026-12-24 (the night that starts that evening) or \"2026-12-24 "
+"23:30\" (local time); by default, today.\n"
 "Site longitudes positive to the East (Montevideo: -34.90,-56.16).\n"
 
-#: src/cli.c:108
+#: src/cli.c:111
 #, c-format
 msgid ""
 "Noche del %s · %s (%s) · hora local %s\n"
@@ -1708,7 +1741,7 @@ msgstr ""
 "Night of %s · %s (%s) · local time %s\n"
 "\n"
 
-#: src/cli.c:109
+#: src/cli.c:112
 #, c-format
 msgid ""
 "Noche del %s · %s · hora local %s\n"
@@ -1717,31 +1750,31 @@ msgstr ""
 "Night of %s · %s · local time %s\n"
 "\n"
 
-#: src/cli.c:110 src/nightview.c:1041
+#: src/cli.c:113 src/nightview.c:1041
 msgid "Hora"
 msgstr "Time"
 
-#: src/cli.c:111 src/nightview.c:1042
+#: src/cli.c:114 src/nightview.c:1042
 msgid "Evento"
 msgstr "Event"
 
-#: src/cli.c:112 src/nightview.c:1043
+#: src/cli.c:115 src/nightview.c:1043
 msgid "Objeto"
 msgstr "Object"
 
-#: src/cli.c:113 src/nightview.c:1044
+#: src/cli.c:116 src/nightview.c:1044
 msgid "Altura"
 msgstr "Altitude"
 
-#: src/cli.c:113 src/nightview.c:1045
+#: src/cli.c:116 src/nightview.c:1045
 msgid "Acimut"
 msgstr "Azimuth"
 
-#: src/cli.c:127
+#: src/cli.c:130
 msgid "Planetas (la mejor hora de la noche):"
 msgstr "Planets (the best time of the night):"
 
-#: src/cli.c:149
+#: src/cli.c:152
 #, c-format
 msgid ""
 "Eclipses de los próximos %.0f años desde %s (%s) · hora local %s\n"
@@ -1750,7 +1783,7 @@ msgstr ""
 "Eclipses of the next %.0f years from %s (%s) · local time %s\n"
 "\n"
 
-#: src/cli.c:151
+#: src/cli.c:154
 #, c-format
 msgid ""
 "Eclipses de los próximos %.0f años desde %s · hora local %s\n"
@@ -1759,142 +1792,147 @@ msgstr ""
 "Eclipses of the next %.0f years from %s · local time %s\n"
 "\n"
 
-#: src/cli.c:160
+#: src/cli.c:163
 msgid "Sol, total"
 msgstr "Sun, total"
 
-#: src/cli.c:160
+#: src/cli.c:163
 msgid "Sol, anular"
 msgstr "Sun, annular"
 
-#: src/cli.c:161
+#: src/cli.c:164
 msgid "Sol, híbrido"
 msgstr "Sun, hybrid"
 
-#: src/cli.c:161
+#: src/cli.c:164
 msgid "Sol, parcial"
 msgstr "Sun, partial"
 
-#: src/cli.c:162
+#: src/cli.c:165
 msgid "Luna, total"
 msgstr "Moon, total"
 
-#: src/cli.c:162
+#: src/cli.c:165
 msgid "Luna, parcial"
 msgstr "Moon, partial"
 
-#: src/cli.c:163
+#: src/cli.c:166
 msgid "Luna, penumbral"
 msgstr "Moon, penumbral"
 
-#: src/cli.c:168
+#: src/cli.c:171
 #, c-format
 msgid "visible desde el sitio: magnitud %.2f, %.0f %%"
 msgstr "visible from the site: magnitude %.2f, %.0f %%"
 
-#: src/cli.c:169
+#: src/cli.c:172
 #, c-format
 msgid ", %s %.0f s"
 msgstr ", %s %.0f s"
 
-#: src/cli.c:169
+#: src/cli.c:172
 msgid "totalidad"
 msgstr "totality"
 
-#: src/cli.c:169
+#: src/cli.c:172
 msgid "anularidad"
 msgstr "annularity"
 
-#: src/cli.c:172
+#: src/cli.c:175
 #, c-format
 msgid "visible cerca: a unos %.0f km al %s (magnitud %.2f)"
 msgstr "visible nearby: some %.0f km to the %s (magnitude %.2f)"
 
-#: src/cli.c:174
+#: src/cli.c:177
 msgid "no visible desde la región"
 msgstr "not visible from the region"
 
-#: src/cli.c:176
+#: src/cli.c:179
 #, c-format
 msgid "magnitud umbral %.2f · "
 msgstr "umbral magnitude %.2f · "
 
-#: src/cli.c:177
+#: src/cli.c:180
 #, c-format
 msgid "magnitud penumbral %.2f · "
 msgstr "penumbral magnitude %.2f · "
 
-#: src/cli.c:178
+#: src/cli.c:181
 #, c-format
 msgid "visible, la Luna a %.0f° en el máximo"
 msgstr "visible, the Moon at %.0f° at maximum"
 
-#: src/cli.c:179
+#: src/cli.c:182
 msgid "solo algo de la fase penumbral"
 msgstr "only part of the penumbral phase"
 
-#: src/cli.c:180
+#: src/cli.c:183
 msgid "no visible: la Luna bajo el horizonte"
 msgstr "not visible: the Moon below the horizon"
 
-#: src/cli.c:194
+#: src/cli.c:197
 #, c-format
 msgid "ephemerides: no se pudo leer el cielo profundo (%s)\n"
 msgstr "ephemerides: could not read the deep sky (%s)\n"
 
-#: src/cli.c:231 src/datadlg.c:57
+#: src/cli.c:234 src/datadlg.c:57
 #, c-format
 msgid "venció el %04d-%02d-%02d"
 msgstr "expired on %04d-%02d-%02d"
 
-#: src/cli.c:234
+#: src/cli.c:237
 #, c-format
 msgid "               copia: %s (%s)\n"
 msgstr "               copy: %s (%s)\n"
 
-#: src/cli.c:234
+#: src/cli.c:237
 msgid "propia"
 msgstr "own"
 
-#: src/cli.c:234
+#: src/cli.c:237
 msgid "incluida"
 msgstr "bundled"
 
-#: src/cli.c:235
+#: src/cli.c:238
 #, c-format
 msgid "               contenido: %s · vence: %s\n"
 msgstr "               contents: %s · expires: %s\n"
 
-#: src/cli.c:235 src/datadlg.c:60
+#: src/cli.c:238 src/datadlg.c:60
 msgid "no válida"
 msgstr "not valid"
 
-#: src/cli.c:236
+#: src/cli.c:239
 #, c-format
 msgid "               se baja de: %s\n"
 msgstr "               downloaded from: %s\n"
 
-#: src/cli.c:249
+#: src/cli.c:252
 #, c-format
 msgid "%s: al día\n"
 msgstr "%s: up to date\n"
 
-#: src/cli.c:252
+#: src/cli.c:255
 #, c-format
 msgid "ephemerides: no hay datos «%s» (ver --data-status)\n"
 msgstr "ephemerides: there is no data “%s” (see --data-status)\n"
 
-#: src/cli.c:265
+#: src/cli.c:268
 #, c-format
 msgid "ephemerides: sitio no válido: %s (LAT,LON[,ALT])\n"
 msgstr "ephemerides: invalid site: %s (LAT,LON[,ALT])\n"
 
-#: src/cli.c:286
+#: src/cli.c:289
 #, c-format
 msgid "ephemerides: no se pudo leer el plan %s\n"
 msgstr "ephemerides: could not read the plan %s\n"
 
-#: src/cli.c:307
+#: src/cli.c:299
+#, c-format
+msgid "ephemerides: no se pudo escribir %s\n"
+msgstr "ephemerides: could not write %s\n"
+
+#: src/cli.c:322
 #, c-format
 msgid "ephemerides: fecha no válida: %s\n"
 msgstr "ephemerides: invalid date: %s\n"
@@ -2020,164 +2058,164 @@ msgstr "Own copies in %s"
 msgid "Esperando que termine la descarga…"
 msgstr "Waiting for the download to finish…"
 
-#: src/dialogs.c:144
+#: src/dialogs.c:152
 msgid "Preferencias"
 msgstr "Preferences"
 
-#: src/dialogs.c:156
+#: src/dialogs.c:164
 msgid ""
 "Observador y sitio de siempre (compartidos con las otras apps de la familia)"
 msgstr "Observer and usual site (shared with the other apps of the family)"
 
-#: src/dialogs.c:169
+#: src/dialogs.c:177
 msgid "Observador:"
 msgstr "Observer:"
 
-#: src/dialogs.c:173
+#: src/dialogs.c:181
 msgid "Quitar"
 msgstr "Remove"
 
-#: src/dialogs.c:174
+#: src/dialogs.c:182
 msgid "Quita el sitio elegido de la lista"
 msgstr "Removes the chosen site from the list"
 
-#: src/dialogs.c:177
+#: src/dialogs.c:185
 msgid "Sitios guardados:"
 msgstr "Saved sites:"
 
-#: src/dialogs.c:178 src/geardlg.c:129 src/plandlg.c:196
+#: src/dialogs.c:186 src/geardlg.c:129 src/plandlg.c:196
 msgid "Nombre:"
 msgstr "Name:"
 
-#: src/dialogs.c:179
+#: src/dialogs.c:187
 msgid "Con otro nombre se guarda como un sitio nuevo"
 msgstr "With another name it is saved as a new site"
 
-#: src/dialogs.c:180 src/plandlg.c:223
+#: src/dialogs.c:188 src/plandlg.c:223
 msgid "Latitud (°, sur negativa):"
 msgstr "Latitude (°, south negative):"
 
-#: src/dialogs.c:181 src/plandlg.c:224
+#: src/dialogs.c:189 src/plandlg.c:224
 msgid "Longitud (°, oeste negativa):"
 msgstr "Longitude (°, west negative):"
 
-#: src/dialogs.c:182 src/plandlg.c:225
+#: src/dialogs.c:190 src/plandlg.c:225
 msgid "Altura (m):"
 msgstr "Altitude (m):"
 
-#: src/dialogs.c:183
+#: src/dialogs.c:191
 msgid "La hora local del sistema"
 msgstr "The system’s local time"
 
-#: src/dialogs.c:184
+#: src/dialogs.c:192
 msgid "Hora local:"
 msgstr "Local time:"
 
-#: src/dialogs.c:188
+#: src/dialogs.c:196
 msgid "Diferencia con UTC (h):"
 msgstr "Offset from UTC (h):"
 
-#: src/dialogs.c:206
+#: src/dialogs.c:214
 msgid "Programa"
 msgstr "Program"
 
-#: src/dialogs.c:212 src/i18n.c:128
+#: src/dialogs.c:220 src/i18n.c:134
 msgid "Idioma:"
 msgstr "Language:"
 
-#: src/dialogs.c:213
+#: src/dialogs.c:221
 msgid "Sur arriba (hemisferio sur)"
 msgstr "South up (southern hemisphere)"
 
-#: src/dialogs.c:216
+#: src/dialogs.c:224
 msgid "Tema «Clásico Unix» (Motif / NeXT)"
 msgstr "“Classic Unix” theme (Motif / NeXT)"
 
-#: src/dialogs.c:219
+#: src/dialogs.c:227
 msgid "Mostrar la presentación al iniciar"
 msgstr "Show the splash screen at start-up"
 
-#: src/dialogs.c:228
+#: src/dialogs.c:236
 msgid "Elegí tu ubicación: un clic en el mapa o sus coordenadas."
 msgstr "Choose your location: a click on the map or its coordinates."
 
-#: src/dialogs.c:233 src/plandlg.c:359
+#: src/dialogs.c:241 src/plandlg.c:359
 msgid "Revisá la latitud (−90 a 90), la longitud (−180 a 180) y la altura."
 msgstr ""
 "Check the latitude (−90 to 90), the longitude (−180 to 180) and the height."
 
-#: src/dialogs.c:252 src/geardlg.c:200
+#: src/dialogs.c:266 src/geardlg.c:200
 #, c-format
 msgid "No se pudo guardar el perfil compartido en %s."
 msgstr "Could not save the shared profile in %s."
 
-#: src/dialogs.c:270
+#: src/dialogs.c:284
 msgid "Inicio: los eclipses para tu sitio"
 msgstr "Home: the eclipses for your site"
 
-#: src/dialogs.c:271
+#: src/dialogs.c:285
 msgid "planificar una noche de observación"
 msgstr "plan an observing night"
 
-#: src/dialogs.c:272
+#: src/dialogs.c:286
 msgid "editar el plan abierto"
 msgstr "edit the open plan"
 
-#: src/dialogs.c:273
+#: src/dialogs.c:287
 msgid "Supr"
 msgstr "Del"
 
-#: src/dialogs.c:273
+#: src/dialogs.c:287
 msgid "eliminar el plan abierto"
 msgstr "delete the open plan"
 
-#: src/dialogs.c:274
+#: src/dialogs.c:288
 msgid "↑ / ↓"
 msgstr "↑ / ↓"
 
-#: src/dialogs.c:274
+#: src/dialogs.c:288
 msgid "el evento anterior / siguiente de la noche"
 msgstr "the previous / next event of the night"
 
-#: src/dialogs.c:275
+#: src/dialogs.c:289
 msgid "el sitio y la hora local"
 msgstr "the site and the local time"
 
-#: src/dialogs.c:276
+#: src/dialogs.c:290
 msgid "el equipo"
 msgstr "the equipment"
 
-#: src/dialogs.c:277
+#: src/dialogs.c:291
 msgid "clic en la franja"
 msgstr "click on the band"
 
-#: src/dialogs.c:277
+#: src/dialogs.c:291
 msgid "el evento más cercano a esa hora"
 msgstr "the event closest to that time"
 
-#: src/dialogs.c:278
+#: src/dialogs.c:292
 msgid "P / F11"
 msgstr "P / F11"
 
-#: src/dialogs.c:278
+#: src/dialogs.c:292
 msgid "pantalla completa"
 msgstr "full screen"
 
-#: src/dialogs.c:279
+#: src/dialogs.c:293
 msgid "Esc"
 msgstr "Esc"
 
-#: src/dialogs.c:279
+#: src/dialogs.c:293
 msgid ""
 "salir de la pantalla completa, soltar el evento o volver de un eclipse a "
 "Inicio"
 msgstr "leave full screen, drop the event or go back from an eclipse to Home"
 
-#: src/dialogs.c:279
+#: src/dialogs.c:293
 msgid "salir"
 msgstr "quit"
 
-#: src/dialogs.c:288
+#: src/dialogs.c:302
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
@@ -2185,38 +2223,47 @@ msgstr ""
 "\n"
 "One-letter keys do nothing while you type in a field."
 
-#: src/dialogs.c:290
+#: src/dialogs.c:304
 msgid "Teclas"
 msgstr "Keys"
 
-#: src/dialogs.c:301
+#: src/dialogs.c:315
 msgid ""
-"Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que planifiques: crepúsculos, la Luna y los planetas. Une Star Planner y Ephem Calc de Android.\n"
+"Los eclipses de Sol y de Luna para tu sitio, y las noches de observación que "
+"planifiques: crepúsculos, la Luna y los planetas. Une Star Planner y Ephem "
+"Calc de Android.\n"
 "\n"
-"La Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A (Bretagnon y Francou). Libración, anillos de Saturno y lunas de Júpiter según J. Meeus, Astronomical Algorithms. Eclipses de Sol con los elementos besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth."
+"La Luna de ELP/MPP02 (Chapront y Francou) y los planetas de VSOP87A "
+"(Bretagnon y Francou). Libración, anillos de Saturno y lunas de Júpiter "
+"según J. Meeus, Astronomical Algorithms. Eclipses de Sol con los elementos "
+"besselianos de Fred Espenak (NASA GSFC). Mapas de Natural Earth."
 msgstr ""
-"Solar and lunar eclipses for your site, and the observing nights you plan: twilight, the Moon and the planets. It brings together Star Planner and Ephem Calc for Android.\n"
+"Solar and lunar eclipses for your site, and the observing nights you plan: "
+"twilight, the Moon and the planets. It brings together Star Planner and "
+"Ephem Calc for Android.\n"
 "\n"
-"The Moon from ELP/MPP02 (Chapront and Francou) and the planets from VSOP87A (Bretagnon and Francou). Libration, Saturn's rings and Jupiter's moons after J. Meeus, Astronomical Algorithms. Solar eclipses with Fred Espenak's Besselian elements (NASA GSFC). Maps from Natural Earth."
+"The Moon from ELP/MPP02 (Chapront and Francou) and the planets from VSOP87A "
+"(Bretagnon and Francou). Libration, Saturn's rings and Jupiter's moons after "
+"J. Meeus, Astronomical Algorithms. Solar eclipses with Fred Espenak's "
+"Besselian elements (NASA GSFC). Maps from Natural Earth."
 
-#: src/download.c:48
+#: src/download.c:65
 #, c-format
 msgid "no se pudo bajar %s (sin red, o el servidor no respondió)"
 msgstr "could not download %s (no network, or the server did not answer)"
 
-#: src/download.c:50
+#: src/download.c:67
 #, c-format
 msgid ""
 "lo que llegó de %s no es un archivo válido de «%s»; sigue la copia anterior"
-msgstr ""
-"what came from %s is not a valid file of “%s”; the previous copy stays"
+msgstr "what came from %s is not a valid file of “%s”; the previous copy stays"
 
-#: src/download.c:97
+#: src/download.c:113
 #, c-format
 msgid "«%s» viene con el programa y no se baja"
 msgstr "“%s” comes with the program and is not downloaded"
 
-#: src/download.c:101
+#: src/download.c:117
 #, c-format
 msgid "hace falta curl o wget para bajar datos"
 msgstr "curl or wget is needed to download data"
@@ -2284,10 +2331,12 @@ msgstr "From your site"
 #: src/eclview.c:204
 msgid ""
 "<big><b>¿Desde dónde observás?</b></big>\n"
-"Elegí tu ubicación en el mapa (clic acá o Sitio…) y se calculan los eclipses de Sol y de Luna que se ven desde ahí."
+"Elegí tu ubicación en el mapa (clic acá o Sitio…) y se calculan los eclipses "
+"de Sol y de Luna que se ven desde ahí."
 msgstr ""
 "<big><b>Where do you observe from?</b></big>\n"
-"Choose your location on the map (click here or Site…) and the solar and lunar eclipses seen from there are computed."
+"Choose your location on the map (click here or Site…) and the solar and "
+"lunar eclipses seen from there are computed."
 
 #: src/eclview.c:208
 msgid ""
@@ -2323,10 +2372,10 @@ msgid ""
 "Los de Sol que no se ven desde el sitio dicen si se ven cerca (hasta 3000 "
 "km). Doble clic para el detalle; lo demás se genera con <b>Nuevo</b>."
 msgstr ""
-"Solar and lunar eclipses of the next %d years seen from <b>%s</b>. The solar"
-" ones not seen from the site say whether they are seen nearby (up to 3000 "
-"km). Double-click for the details; everything else is created with "
-"<b>New</b>."
+"Solar and lunar eclipses of the next %d years seen from <b>%s</b>. The solar "
+"ones not seen from the site say whether they are seen nearby (up to 3000 "
+"km). Double-click for the details; everything else is created with <b>New</"
+"b>."
 
 #: src/eclview.c:494
 #, c-format
@@ -2343,7 +2392,7 @@ msgstr "<b>%s</b> · magnitude %.2f, with the Sun below the horizon"
 msgid "<b>%s</b> · magnitud %.2f (%.0f %%) · Sol a %.0f°"
 msgstr "<b>%s</b> · magnitude %.2f (%.0f %%) · Sun at %.0f°"
 
-#: src/eclview.c:582 src/mapview.c:618
+#: src/eclview.c:582 src/mapview.c:701
 #, c-format
 msgid "cerca de %s"
 msgstr "near %s"
@@ -2456,10 +2505,12 @@ msgstr "The Moon’s shadow does not reach there.\n"
 #, c-format
 msgid ""
 "\n"
-"<b>En la Tierra</b>: magnitud %.3f; máximo general %s UT en %.1f° %s, %.1f° %s · Saros %d"
+"<b>En la Tierra</b>: magnitud %.3f; máximo general %s UT en %.1f° %s, %.1f° "
+"%s · Saros %d"
 msgstr ""
 "\n"
-"<b>On Earth</b>: magnitude %.3f; greatest eclipse %s UT at %.1f° %s, %.1f° %s · Saros %d"
+"<b>On Earth</b>: magnitude %.3f; greatest eclipse %s UT at %.1f° %s, %.1f° "
+"%s · Saros %d"
 
 #: src/eclview.c:767
 #, c-format
@@ -2469,20 +2520,32 @@ msgstr "; path up to %.0f km wide, central phase up to %s"
 #: src/eclview.c:769
 msgid ""
 "\n"
-"Mapa: naranja donde se ve con el Sol arriba (más oscuro, mayor magnitud, en pasos de 0,1); violeta, la franja de la umbra y la línea central con puntos cada 10 minutos y la hora UT; a la hora del deslizador, la penumbra punteada y la umbra llena; cruz, el máximo general; círculo, tu sitio. Un clic pone el pin y calcula el eclipse desde ahí; la rueda hace zoom."
+"Mapa: naranja donde se ve con el Sol arriba (más oscuro, mayor magnitud, en "
+"pasos de 0,1); violeta, la franja de la umbra y la línea central con puntos "
+"cada 10 minutos y la hora UT; a la hora del deslizador, la penumbra punteada "
+"y la umbra llena; cruz, el máximo general; círculo, tu sitio. Un clic pone "
+"el pin y calcula el eclipse desde ahí; la rueda hace zoom."
 msgstr ""
 "\n"
-"Map: orange where it is seen with the Sun up (darker, larger magnitude, in steps of 0.1); violet, the umbral path and the central line with dots every 10 minutes and the UT time; at the slider time, the penumbra dashed and the umbra filled; cross, greatest eclipse; circle, your site. A click sets the pin and computes the eclipse from there; the wheel zooms."
+"Map: orange where it is seen with the Sun up (darker, larger magnitude, in "
+"steps of 0.1); violet, the umbral path and the central line with dots every "
+"10 minutes and the UT time; at the slider time, the penumbra dashed and the "
+"umbra filled; cross, greatest eclipse; circle, your site. A click sets the "
+"pin and computes the eclipse from there; the wheel zooms."
 
 #: src/eclview.c:773
 msgid ""
 "\n"
-"Predicciones de eclipses de Fred Espenak, NASA GSFC (elementos besselianos del Five Millennium Canon).\n"
-"<b>Nunca mires el Sol sin un filtro certificado delante del objetivo (o una cuña de Herschel). Tapá el buscador.</b>"
+"Predicciones de eclipses de Fred Espenak, NASA GSFC (elementos besselianos "
+"del Five Millennium Canon).\n"
+"<b>Nunca mires el Sol sin un filtro certificado delante del objetivo (o una "
+"cuña de Herschel). Tapá el buscador.</b>"
 msgstr ""
 "\n"
-"Eclipse predictions by Fred Espenak, NASA GSFC (Besselian elements of the Five Millennium Canon).\n"
-"<b>Never look at the Sun without a certified filter in front of the objective (or a Herschel wedge). Cover the finder.</b>"
+"Eclipse predictions by Fred Espenak, NASA GSFC (Besselian elements of the "
+"Five Millennium Canon).\n"
+"<b>Never look at the Sun without a certified filter in front of the "
+"objective (or a Herschel wedge). Cover the finder.</b>"
 
 #: src/eclview.c:816
 msgid "P1"
@@ -2521,10 +2584,14 @@ msgstr " · totality of %s"
 #: src/eclview.c:829
 msgid ""
 "\n"
-"P1 y P4: la Luna entra y sale de la penumbra (apenas se nota); U1 y U4: de la umbra; U2 y U3: la totalidad. Sombra agrandada según Danjon, como en el Astronomical Almanac."
+"P1 y P4: la Luna entra y sale de la penumbra (apenas se nota); U1 y U4: de "
+"la umbra; U2 y U3: la totalidad. Sombra agrandada según Danjon, como en el "
+"Astronomical Almanac."
 msgstr ""
 "\n"
-"P1 and P4: the Moon enters and leaves the penumbra (hardly noticeable); U1 and U4: the umbra; U2 and U3: totality. Shadow enlarged after Danjon, as in the Astronomical Almanac."
+"P1 and P4: the Moon enters and leaves the penumbra (hardly noticeable); U1 "
+"and U4: the umbra; U2 and U3: totality. Shadow enlarged after Danjon, as in "
+"the Astronomical Almanac."
 
 #: src/eclview.c:843
 msgid ""
@@ -2649,19 +2716,18 @@ msgstr "A Barlow needs its factor (2, 2.5, 3…)."
 
 #: src/geardlg.c:239
 #, c-format
-msgid ""
-"¿Quitar «%s» del equipo? Las otras apps de la familia tampoco lo verán."
+msgid "¿Quitar «%s» del equipo? Las otras apps de la familia tampoco lo verán."
 msgstr ""
-"Remove “%s” from the equipment? The other apps of the family will not see it"
-" either."
+"Remove “%s” from the equipment? The other apps of the family will not see it "
+"either."
 
 #: src/geardlg.c:255
 msgid ""
 "El equipo es el mismo para todas las apps de la familia, en el escritorio y "
 "en el teléfono. Cada noche se eligen el instrumento y los oculares."
 msgstr ""
-"The equipment is the same for all the apps of the family, on the desktop and"
-" on the phone. Each night you pick the instrument and the eyepieces."
+"The equipment is the same for all the apps of the family, on the desktop and "
+"on the phone. Each night you pick the instrument and the eyepieces."
 
 #: src/geardlg.c:263
 msgid "Tipo"
@@ -2671,11 +2737,11 @@ msgstr "Kind"
 msgid "Nombre"
 msgstr "Name"
 
-#: src/i18n.c:95
+#: src/i18n.c:101
 msgid "Automático (el del sistema)"
 msgstr "Automatic (the system's)"
 
-#: src/i18n.c:98
+#: src/i18n.c:104
 msgid ""
 "El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
 "volver a abrirlas."
@@ -2683,27 +2749,27 @@ msgstr ""
 "The language of all the Sculptor Astro Soft applications. It takes effect "
 "when they are opened again."
 
-#: src/i18n.c:105
+#: src/i18n.c:111
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
-" Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
 msgstr ""
 "The new language will show when the Sculptor Astro Soft applications are "
 "opened again."
 
-#: src/i18n.c:123
+#: src/i18n.c:129
 msgid "Idioma"
 msgstr "Language"
 
-#: src/i18n.c:124
+#: src/i18n.c:130
 msgid "Cancelar"
 msgstr "Cancel"
 
-#: src/i18n.c:124
+#: src/i18n.c:130
 msgid "_Aceptar"
 msgstr "_OK"
 
-#: src/mapview.c:545
+#: src/mapview.c:627
 msgid "Rueda o + y −: zoom · arrastrar: mover · clic: poner el pin"
 msgstr "Wheel or + and −: zoom · drag: move · click: set the pin"
 
@@ -2789,8 +2855,7 @@ msgstr ", its shadow on the disk"
 
 #: src/nighttext.c:102
 #, c-format
-msgid ""
-"anillos inclinados %+.2f° hacia la Tierra; eje mayor %.1f″, menor %.1f″"
+msgid "anillos inclinados %+.2f° hacia la Tierra; eje mayor %.1f″, menor %.1f″"
 msgstr "rings tilted %+.2f° towards the Earth; major axis %.1f″, minor %.1f″"
 
 #: src/nightview.c:190
@@ -2957,8 +3022,8 @@ msgstr "7Timer’s seeing comes 3 days ahead.\n"
 
 #: src/nightview.c:791
 msgid ""
-"<small>Open-Meteo y 7Timer; arriba de la franja, las nubes de cada "
-"hora.</small>"
+"<small>Open-Meteo y 7Timer; arriba de la franja, las nubes de cada hora.</"
+"small>"
 msgstr ""
 "<small>Open-Meteo and 7Timer; at the top of the band, the clouds of each "
 "hour.</small>"
@@ -3178,16 +3243,16 @@ msgstr "The time zone goes like America/Montevideo (or empty: the system’s)."
 msgid "Noche del %s"
 msgstr "Night of %s"
 
-#: src/splash.c:166
+#: src/splash.c:179
 #, c-format
 msgid "versión %s · software libre, GPL v3"
 msgstr "version %s · free software, GPL v3"
 
-#: src/splash.c:217
+#: src/splash.c:230
 #, c-format
 msgid "Iniciando…"
 msgstr "Starting…"
 
-#: src/splash.c:234
+#: src/splash.c:247
 msgid "Listo."
 msgstr "Ready."
