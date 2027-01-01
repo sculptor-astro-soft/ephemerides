@@ -119,15 +119,17 @@ Star Planner. La Luna nueva y el solsticio de los ejemplos 49.a y 27.a de Meeus 
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/ephemerides/releases/download/windows/ephemerides-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/ephemerides.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh ephemerides`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
-que se arman solos con cada cambio en `main`. Están en la versión
-[«windows»](https://github.com/sculptor-astro-soft/ephemerides/releases/tag/windows) del repositorio:
+El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
+los de 64) se consiguen en la [página de Ephemerides](https://sculptor-astro.net/escritorio/ephemerides.html), junto
+con el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Ephemerides`, con acceso
+en el menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**. Como no
+está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
 - **`ephemerides-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor Observatorium\Ephemerides*,
   con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en el escritorio).
@@ -151,9 +153,6 @@ sh ../observatorium/windows/make-app.sh ephemerides "$PWD"      # el zip
 makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" \
          -DOUT="$PWD/ephemerides-win7-setup.exe" windows/installer.nsi   # el instalador
 ```
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
