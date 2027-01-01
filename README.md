@@ -119,41 +119,39 @@ Star Planner. La Luna nueva y el solsticio de los ejemplos 49.a y 27.a de Meeus 
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/ephemerides/releases/download/windows/ephemerides-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | el instalador, a la venta en el [sitio de Sculptor Astro](https://sculptor-astro.net/escritorio/ephemerides.html), o compilarlo desde este repo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh ephemerides`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
-que se arman solos con cada cambio en `main`. Están en la versión
-[«windows»](https://github.com/sculptor-astro-soft/ephemerides/releases/tag/windows) del repositorio:
-
-- **`ephemerides-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor Observatorium\Ephemerides*,
-  con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en el escritorio).
-- **`ephemerides-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
-  `bin\ephemerides.exe`; no instala nada. `pruebas.cmd` corre las pruebas del núcleo.
+Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64), el instalador se vende en el
+[sitio de Sculptor Astro](https://sculptor-astro.net/escritorio/ephemerides.html). Pone el programa en
+*Program Files\Sculptor Observatorium\Ephemerides*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio
+(y, si se elige, en el escritorio).
 
 Trae todo lo que necesita: GTK 2, las traducciones y su propio `curl.exe` para los datos y el pronóstico (Windows 7 no
 lo trae). Tus archivos van en `%LOCALAPPDATA%\ephemerides`, y lo que comparten las apps de la suite, en
 `%LOCALAPPDATA%\sculptor-astro-soft`. Se desinstala desde *Agregar o quitar programas*: pregunta si se borran también
 tus archivos (por omisión, no) y nunca toca lo compartido.
 
-Se arma desde Linux. La acción [`windows.yml`](.github/workflows/windows.yml) compila la pila de GTK 2 para Windows 7
-de [observatorium](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows), el zip con su
-`windows/make-app.sh` y el instalador con NSIS (`windows/installer.nsi`). A mano, con observatorium al lado:
+Todo lo que hace falta para armarlo está en este repo, como parte del código fuente (GPL v3): el Makefile
+(`make windows`) y el script del instalador, `windows/installer.nsi` (NSIS). Se arma desde Linux con la pila de GTK 2
+para Windows 7 de [observatorium](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows). La acción
+[`windows.yml`](.github/workflows/windows.yml) lo compila con cada cambio, solo para comprobar que no se rompe; no
+publica nada. A mano, con observatorium al lado:
 
 ```sh
 sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake libtool gettext \
                  autopoint pkg-config zip nsis libglib2.0-dev-bin && pip install meson ninja
 sh ../observatorium/windows/build-deps.sh                       # la pila, una sola vez (unos 10 minutos)
-sh ../observatorium/windows/make-app.sh ephemerides "$PWD"      # el zip
+sh ../observatorium/windows/make-app.sh ephemerides "$PWD"      # el programa, en una carpeta y un zip portable
 makensis -DSRC="$PWD/../observatorium/windows/build/i686/ephemerides-win7-i686" \
          -DOUT="$PWD/ephemerides-win7-setup.exe" windows/installer.nsi   # el instalador
 ```
 
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles) también está en el
+[sitio](https://sculptor-astro.net/); cómo se arma, en [observatorium](https://github.com/sculptor-astro-soft/observatorium#windows-7-8-81-10-y-11).
 
 ### Con la suite
 
