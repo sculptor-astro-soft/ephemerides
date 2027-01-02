@@ -116,6 +116,7 @@ void ep_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((f
 int  ep_confirm(App *a, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 int  ep_prefs_dialog(App *a);       /* 1 si cambió el sitio */
 void ep_keys_dialog(App *a);
+void ep_help_dialog(App *a);
 void ep_about_dialog(App *a);
 /* datadlg.c: Archivo → Datos */
 void ep_data_dialog(App *a);

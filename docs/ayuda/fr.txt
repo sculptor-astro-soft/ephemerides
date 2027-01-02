@@ -1,0 +1,58 @@
+# Guide d’utilisation de Ephemerides
+
+## Présentation
+
+Ephemerides calcule, pour le site de l’observateur et sans connexion, les éphémérides du Soleil, de la Lune et des planètes, les éclipses des années à venir et le programme d’une nuit d’observation adapté au matériel disponible et aux conditions du ciel.
+
+## Site et matériel
+
+La première étape consiste à indiquer le site d’observation dans **Préférences → Site** (touche `S`), sur la carte ou par ses coordonnées. Tant qu’aucun site n’est défini, l’écran d’accueil le demande.
+
+Le matériel se définit dans **Préférences → Matériel** (touche `Q`) : télescopes, jumelles, oculaires et lentilles de Barlow. Le site et le matériel sont communs à tous les programmes de la suite.
+
+## Accueil : les éclipses
+
+L’écran **Accueil** (touche `H`) présente les éclipses de Soleil et de Lune des trois prochaines années, avec une fiche pour la prochaine visible depuis le site. Pour les éclipses de Soleil, il indique si elles sont visibles depuis le site ou, sinon, à quelle distance et dans quelle direction se trouve la zone de visibilité la plus proche.
+
+Un double clic sur une éclipse ouvre son détail : les contacts en heure locale, avec la hauteur et l’azimut de l’astre, et une représentation de l’éclipse telle qu’on la voit depuis le site. Les éclipses de Soleil sont aussi montrées sur une carte avec la bande de l’ombre ; un curseur fait défiler l’éclipse dans le temps et un clic sur la carte recalcule les contacts pour ce point.
+
+## Préparation d’une nuit
+
+La commande **Fichier → Nouveau → Planifier une nuit d’observation** (touche `N`) crée un programme. On indique le nom, la date, l’horaire, le lieu de la nuit, les instruments emportés, le type de ciel et le seeing attendu, ainsi que les catégories d’objets qui intéressent.
+
+À partir de ces données, le programme réunit ce qui est observable : la Lune et les formations proches du terminateur, les planètes avec le grossissement adapté et les phénomènes des satellites de Jupiter, les objets du ciel profond à la portée de l’instrument, les étoiles doubles séparables, les essaims de météores actifs, les conjonctions et les comètes les plus brillantes.
+
+## Vues du programme
+
+Le programme peut être examiné de plusieurs façons :
+
+- **La nuit** : un agenda avec les heures à la verticale et un bloc par objet, couvrant l’intervalle où il est le mieux placé.
+- **Par instrument** : une colonne par instrument, avec les objets observables et le grossissement recommandé.
+- **Par type** : une colonne par type d’objet, dans l’ordre horaire.
+- **Horaires** : les levers et couchers des astres.
+
+La sélection d’un objet affiche son détail en bas. Les touches `↑` et `↓` parcourent les événements de la nuit, et un clic sur la bande horaire sélectionne l’événement le plus proche de cette heure.
+
+## Prévisions
+
+À droite du programme peuvent s’afficher les prévisions heure par heure : nébulosité, température, vent, risque de rosée et, pour les jours les plus proches, seeing et transparence. Comme la requête envoie les coordonnées du lieu, les prévisions se demandent avec un bouton ; une case permet de les demander automatiquement à l’ouverture de chaque programme.
+
+## Gestion des programmes
+
+Les programmes figurent à gauche, sous **Mes éphémérides**. La touche `E` modifie le programme ouvert et `Suppr` le supprime. Les programmes peuvent être exportés et importés sous forme de fichiers `.starplan`, compatibles avec l’application Star Planner pour Android, et sont transmis à Observatorium pour la nuit d’observation.
+
+## Données
+
+Le programme inclut les données qui changent peu. Celles qui se renouvellent souvent, comme les éléments orbitaux des comètes, sont téléchargées à leur échéance, avec l’autorisation de l’utilisateur. **Fichier → Données** indique quelle copie est utilisée et quand elle expire, et permet de la télécharger, de la charger depuis un fichier ou de revenir à celle qui est incluse.
+
+## Touches
+
+`P` ou `F11` activent le plein écran, et `Échap` le désactive ou revient d’une éclipse à l’Accueil. La touche `F1` affiche la liste complète des touches.
+
+## Emplacement des fichiers
+
+Les programmes et les données téléchargées sont enregistrés dans le dossier de l’utilisateur : sous GNU/Linux et BSD, dans `~/.local/share/ephemerides` ; sous Windows, dans `%LOCALAPPDATA%\ephemerides`.
+
+## Signalement des problèmes
+
+Le programme est en version alpha. Les erreurs ou résultats anormaux peuvent être signalés à info@sculptor-astro.net ou dans le dépôt GitHub, avec une description du problème et, si possible, le programme ou la date en cause.

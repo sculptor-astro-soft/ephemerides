@@ -1,0 +1,58 @@
+# Ephemerides user guide
+
+## Overview
+
+Ephemerides computes, for the observer's site and with no connection needed, the ephemerides of the Sun, the Moon and the planets, the eclipses of the coming years, and the plan of an observing night suited to the available equipment and sky conditions.
+
+## Site and equipment
+
+The first step is to set the observing site in **Preferences → Site** (key `S`), on the map or by its coordinates. As long as no site is defined, the home screen asks for one.
+
+Equipment is defined in **Preferences → Equipment** (key `Q`): telescopes, binoculars, eyepieces and Barlow lenses. The site and the equipment are shared by all the programs of the suite.
+
+## Home: eclipses
+
+The **Home** screen (key `H`) lists the solar and lunar eclipses of the next three years, with a card for the next one visible from the site. For solar eclipses it states whether they are visible from the site or, if not, how far away and in which direction the nearest zone of visibility lies.
+
+Double-clicking an eclipse opens its details: the contacts in local time, with the altitude and azimuth of the body, and a rendering of the eclipse as seen from the site. Solar eclipses are also shown on a map with the path of the shadow; a slider runs the eclipse through time, and a click on the map recomputes the contacts for that point.
+
+## Planning a night
+
+**File → New → Plan an observing night** (key `N`) creates a plan. You give the name, the date, the time window, the place for that night, the instruments you will take, the type of sky and the expected seeing, and the categories of objects of interest.
+
+From those data the program gathers what can be observed: the Moon and the features near the terminator, the planets with a suitable magnification and the phenomena of Jupiter's moons, the deep-sky objects within reach of the instrument, the double stars that can be resolved, active meteor showers, conjunctions and the brightest comets.
+
+## Views of the plan
+
+The plan can be examined in several ways:
+
+- **The night**: an agenda with the hours running down and one block per object, spanning the interval in which it is best placed.
+- **By instrument**: one column per instrument, with the objects that can be observed with it and the recommended magnification.
+- **By type**: one column per type of object, in time order.
+- **Times**: the rising and setting of the bodies.
+
+Selecting an object shows its details at the bottom. `↑` and `↓` move through the events of the night, and a click on the time strip selects the event nearest to that time.
+
+## Forecast
+
+The hourly forecast can be shown to the right of the plan: cloud cover, temperature, wind, dew risk and, for the nearest days, seeing and transparency. Since the request sends the coordinates of the plan's location, the forecast is requested with a button; a checkbox allows it to be requested automatically whenever a plan is opened.
+
+## Managing plans
+
+Plans are listed on the left, under **My ephemerides**. `E` edits the open plan and `Delete` removes it. Plans can be exported and imported as `.starplan` files, compatible with the Star Planner app for Android, and they are passed to Observatorium for the observing night.
+
+## Data
+
+The program includes the data that change little. Data renewed often, such as the orbital elements of comets, are downloaded when they expire, with the user's permission. **File → Data** shows which copy is in use and when it expires, and allows it to be downloaded, loaded from a file or reset to the included one.
+
+## Keys
+
+`P` or `F11` turn full screen on, and `Esc` turns it off or returns from an eclipse to Home. `F1` shows the full list of keys.
+
+## Location of files
+
+Plans and downloaded data are stored in the user's folder: on GNU/Linux and BSD, in `~/.local/share/ephemerides`; on Windows, in `%LOCALAPPDATA%\ephemerides`.
+
+## Reporting problems
+
+The program is in alpha. Errors or unusual results can be reported to info@sculptor-astro.net or in the GitHub repository, with a description of the problem and, if possible, the plan or date that caused it.

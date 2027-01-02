@@ -305,6 +305,7 @@ static void act_quit(GtkAction *x, App *a) { (void)x; (void)a; gtk_main_quit(); 
 static void act_data(GtkAction *x, App *a) { (void)x; ep_data_dialog(a); }
 static void act_gear(GtkAction *x, App *a) { (void)x; ep_gear_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; ep_keys_dialog(a); }
+static void act_guide(GtkAction *x, App *a) { (void)x; ep_help_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; ep_about_dialog(a); }
 
 void app_data_changed(App *a, const Dataset *d)
@@ -449,6 +450,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "Gear", "ep-gear", N_("E_quipo…"), NULL, N_("Telescopios, binoculares, oculares y Barlows (Q)"), G_CALLBACK(act_gear) },
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", GTK_STOCK_PREFERENCES, N_("_Preferencias…"), NULL, N_("Sitio, hora local, idioma, tema"), G_CALLBACK(act_prefs) },
+    { "Guide", GTK_STOCK_HELP, N_("_Guía de uso"), NULL, NULL, G_CALLBACK(act_guide) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
     { "About", GTK_STOCK_ABOUT, N_("_Acerca de Ephemerides"), NULL, NULL, G_CALLBACK(act_about) },
 };
@@ -461,7 +463,7 @@ static const char *UI =
     "<separator/><menuitem action='Data'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='ViewMenu'><menuitem action='Home'/><separator/><menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Gear'/><menuitem action='Site'/><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
+    "<menu action='HelpMenu'><menuitem action='Guide'/><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='Home'/><toolitem action='New'/><toolitem action='EditPlan'/>"
     "<toolitem action='DeletePlan'/><separator/><toolitem action='Gear'/><toolitem action='Site'/>"

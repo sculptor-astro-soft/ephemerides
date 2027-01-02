@@ -84,6 +84,7 @@ GTK2 y Cairo, sin otras dependencias que zlib (para los `.starplan`).
 - **Sitios y observador compartidos** con las otras apps de la familia (`~/.config/sculptor-astro-soft/profile.json`),
   con varios sitios guardados para elegir.
 - **Una tecla por control** (F1 las lista), **pantalla completa** (P o F11).
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 Próximos pasos: los PDF para imprimir o tipo infografía, y en **Nuevo** las efemérides de precisión: ocultaciones por

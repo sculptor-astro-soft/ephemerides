@@ -1,0 +1,58 @@
+# Guía de uso de Ephemerides
+
+## Descripción general
+
+Ephemerides calcula, para el sitio del observador y sin necesidad de conexión, las efemérides del Sol, la Luna y los planetas, los eclipses de los próximos años y el plan de una noche de observación adaptado al equipo disponible y a las condiciones del cielo.
+
+## Sitio y equipo
+
+El primer paso es indicar el sitio de observación en **Preferencias → Sitio** (tecla `S`), sobre el mapa o mediante sus coordenadas. Mientras no haya un sitio definido, la pantalla de inicio lo solicita.
+
+El equipo se define en **Preferencias → Equipo** (tecla `Q`): telescopios, binoculares, oculares y lentes de Barlow. El sitio y el equipo son comunes a todos los programas de la suite.
+
+## Inicio: los eclipses
+
+La pantalla **Inicio** (tecla `H`) presenta los eclipses de Sol y de Luna de los próximos tres años, con una ficha para el próximo visible desde el sitio. Para los eclipses de Sol indica si son visibles desde el sitio o, en caso contrario, a qué distancia y en qué dirección se encuentra la zona de visibilidad más próxima.
+
+Un doble clic sobre un eclipse abre su detalle: los contactos en hora local, con la altura y el acimut del astro, y una representación del eclipse tal como se ve desde el sitio. Los eclipses de Sol se muestran además en un mapa con la franja de la sombra; un control deslizante recorre el eclipse en el tiempo y un clic sobre el mapa recalcula los contactos para ese punto.
+
+## Planificación de una noche
+
+La orden **Archivo → Nuevo → Planificar noche de observación** (tecla `N`) crea un plan. Se indican el nombre, la fecha, el horario, el lugar de esa noche, los instrumentos que se llevarán, el tipo de cielo y el seeing esperado, y las categorías de objetos que interesan.
+
+A partir de esos datos el programa reúne lo observable: la Luna y las formaciones próximas al terminador, los planetas con el aumento adecuado y los fenómenos de los satélites de Júpiter, los objetos de cielo profundo al alcance del instrumento, las estrellas dobles que pueden resolverse, las lluvias de meteoros activas, las conjunciones y los cometas más brillantes.
+
+## Vistas del plan
+
+El plan puede examinarse de varias maneras:
+
+- **La noche**: una agenda con las horas en sentido vertical y un bloque por objeto, que abarca el intervalo en que se encuentra en mejores condiciones.
+- **Por instrumento**: una columna por cada instrumento, con los objetos que pueden observarse con él y el aumento recomendado.
+- **Por tipo**: una columna por tipo de objeto, en orden horario.
+- **Horarios**: las salidas y puestas de los astros.
+
+Al seleccionar un objeto se muestra su detalle en la parte inferior. Las teclas `↑` y `↓` recorren los eventos de la noche, y un clic en la franja horaria selecciona el evento más cercano a esa hora.
+
+## Pronóstico
+
+A la derecha del plan puede mostrarse el pronóstico por hora: nubosidad, temperatura, viento, riesgo de rocío y, para los días más próximos, seeing y transparencia. Como la consulta envía las coordenadas del lugar del plan, el pronóstico se solicita con un botón; la casilla correspondiente permite pedirlo automáticamente al abrir cada plan.
+
+## Administración de los planes
+
+Los planes figuran a la izquierda, en **Mis efemérides**. La tecla `E` edita el plan abierto y `Supr` lo elimina. Los planes pueden exportarse e importarse como archivos `.starplan`, compatibles con la aplicación Star Planner para Android, y se envían a Observatorium para la noche de observación.
+
+## Datos
+
+El programa incluye los datos que cambian poco. Los que se renuevan con frecuencia, como los elementos orbitales de los cometas, se descargan cuando vencen, previa autorización del usuario. **Archivo → Datos** muestra qué copia está en uso y cuándo vence, y permite descargarla, cargarla desde un archivo o volver a la incluida.
+
+## Teclas
+
+`P` o `F11` activan la pantalla completa, y `Esc` la desactiva o vuelve de un eclipse a Inicio. La tecla `F1` muestra la lista completa de teclas.
+
+## Ubicación de los archivos
+
+Los planes y los datos descargados se guardan en la carpeta del usuario: en GNU/Linux y BSD, en `~/.local/share/ephemerides`; en Windows, en `%LOCALAPPDATA%\ephemerides`.
+
+## Comunicación de errores
+
+El programa se encuentra en versión alfa. Los errores o resultados anómalos pueden comunicarse a info@sculptor-astro.net o en el repositorio de GitHub, con una descripción del problema y, de ser posible, el plan o la fecha que lo produjo.
